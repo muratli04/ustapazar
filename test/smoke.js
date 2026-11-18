@@ -6,6 +6,7 @@ const assert = require('assert');
 
 const dbFile = path.join(os.tmpdir(), `ustapazar-test-${Date.now()}.db`);
 process.env.DB_PATH = dbFile;
+process.env.UPLOAD_DIR = path.join(os.tmpdir(), `ustapazar-up-${Date.now()}`);
 process.env.NODE_ENV = 'test';
 const app = require('../src/app');
 
@@ -144,7 +145,7 @@ class Client {
     r = await admin.post('/giris', { email: 'admin@ustapazar.local', password: 'admin123' });
     assert.strictEqual(r.location, '/admin');
     for (const u of ['/admin', '/admin/talepler', `/admin/talepler/${reqId}`, '/admin/kullanicilar', `/admin/kullanicilar/${nid}`, `/admin/kullanicilar/${prov.user_id}`,
-      '/admin/kategoriler', '/admin/sehirler', '/admin/yorumlar', '/admin/islemler', '/admin/odemeler', '/admin/destek', '/admin/ayarlar']) {
+      '/admin/kategoriler', '/admin/sehirler', '/admin/yorumlar', '/admin/islemler', '/admin/siparisler', '/admin/destek', '/admin/ayarlar', '/admin/ilanlar', '/admin/paketler', '/admin/sikayetler']) {
       const x = await admin.get(u); assert.strictEqual(x.status, 200, u + ' ' + x.text.slice(0, 300));
     }
     await admin.post(`/admin/kullanicilar/${nid}/onay`, {}, '/admin');
@@ -164,12 +165,14 @@ class Client {
     // Destek + havale modu
     await cust.post('/destek', { subject: 'Garanti başvurusu (hasar / eksik iş)', body: 'Vazom kırıldı, fotoğraf ekleyeceğim.', request_id: String(reqId) }, '/destek');
     assert.strictEqual(db.prepare('SELECT COUNT(*) c FROM complaints').get().c, 1);
-    await admin.post('/admin/ayarlar', { payment_mode: 'havale' }, '/admin/ayarlar');
-    await np.post('/pro/bakiye/yukle', { amount: '500', reference: 'DEKONT123' }, '/pro/bakiye');
-    const tp = db.prepare("SELECT * FROM topup_requests WHERE status='pending'").get();
-    await admin.post(`/admin/odemeler/${tp.id}/onayla`, {}, '/admin/odemeler');
+    // Kartla bakiye yükleme (demo ödeme)
+    r = await np.post('/pro/bakiye/yukle', { amount: '500' }, '/pro/bakiye');
+    assert.ok(r.location.startsWith('/odeme/demo/'), r.location);
+    const tcode = r.location.split('/').pop();
+    r = await np.post('/odeme/demo/' + tcode, { card: '4242424242424242' }, '/odeme/demo/' + tcode);
     assert.strictEqual(db.prepare('SELECT balance FROM providers WHERE user_id=?').get(nid).balance, 1000);
-    ok('destek başvurusu ve havale onayı');
+    assert.ok((await np.get('/odeme/sonuc/' + tcode)).text.includes('teklif bakiyene eklendi'));
+    ok('destek başvurusu ve kartla bakiye yükleme');
 
     // Yanlış şifre limiti
     const bad = new Client(base);

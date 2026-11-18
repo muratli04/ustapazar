@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <% if (preview) { %><div class="flash info">Önizleme: bu ilan şu an herkese açık değil (durum: <%= util.STATUS_TR[l.status] %>).</div><% } %>
+  <div class="breadcrumb"><a href="/">Ana sayfa</a> › <a href="/<%= l.cat_slug %>"><%= l.cat_name %></a> › <a href="/<%= l.city_slug %>/<%= l.cat_slug %>"><%= l.city_name %></a></div>
+  <div class="side">
+    <div>
+      <div class="gallery">
+        <div class="main" style="<%= photos.length ? `background-image:url('/uploads/${photos[0].filename}')` : '' %>"><%= photos.length ? '' : l.business_name.charAt(0) %></div>
+        <% if (photos.length > 1) { %><div class="thumbs"><% photos.forEach((ph, i) => { %><img src="/uploads/<%= ph.filename %>" class="<%= i === 0 ? 'on' : '' %>" alt=""><% }) %></div><% } %>
+      </div>
+      <div class="card mt">
+        <h1 style="margin-bottom:6px"><%= l.title %> <% if (l.is_featured) { %><span class="badge" style="background:#fef3c7;color:#b45309;border-color:#fde68a">Öne çıkan</span><% } %></h1>
+        <div class="muted small"><%= l.cat_name %> · <%= l.city_name %><%= districts.length ? ' (' + districts.map(d => d.name).join(', ') + ')' : ' (tüm ilçeler)' %> · İlan no: <%= l.id %></div>
+        <div class="price mt" style="color:var(--brand-d)"><%= util.priceText(l) %></div>
+        <h3 class="mt">Açıklama</h3>
+        <p style="white-space:pre-line"><%= l.description %></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" class="mt">
+          <% if (user) { %>
+            <form method="post" action="/ilan/<%= l.id %>/favori" class="inline"><%- include('../partials/csrf') %><button class="btn secondary sm"><%= fav ? '♥ Favorilerde' : '♡ Favorilere ekle' %></button></form>
+          <% } %>
+          <details class="small"><summary class="btn ghost sm" style="list-style:none">⚑ İlanı şikayet et</summary>
+            <form method="post" action="/ilan/<%= l.id %>/sikayet" style="margin-top:8px">
+              <%- include('../partials/csrf') %>
+              <select name="reason"><option>Yanıltıcı bilgi</option><option>Dolandırıcılık şüphesi</option><option>Uygunsuz içerik</option><option>Ulaşılamıyor</option><option>Diğer</option></select>
+              <textarea name="body" placeholder="Açıklama (isteğe bağlı)" style="min-height:60px;margin-top:6px"></textarea>
+              <button class="btn sm danger" style="margin-top:6px">Gönder</button>
+            </form>
+          </details>
+        </div>
+      </div>
+      <h2 class="mt">Yorumlar (<%= p.rating_count %>)</h2>
+      <div class="card">
+        <% if (!reviews.length) { %><p class="muted mb0">Henüz yorum yok.</p><% } %>
+        <% reviews.forEach(r => { %>
+          <div class="list-item" style="display:block">
+            <span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name.split(' ')[0] %> <%= (r.customer_name.split(' ')[1] || '').charAt(0) %>.</b> <span class="small muted">· <%= r.created_at.slice(0, 10) %></span>
+            <p class="mb0"><%= r.comment %></p>
+            <% if (r.reply) { %><p class="small" style="background:var(--bg);padding:8px 12px;border-radius:8px"><b><%= p.business_name %>:</b> <%= r.reply %></p><% } %>
+          </div>
+        <% }) %>
+      </div>
+      <% if (similar.length) { %>
+        <h2 class="mt">Benzer ilanlar</h2>
+        <div class="grid g4"><% similar.forEach(s => { %><%- include('../partials/lcard', { l: s }) %><% }) %></div>
+      <% } %>
+    </div>
+
+    <div class="card sticky contact-card">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="avatar"><%= p.business_name.charAt(0) %></div>
+        <div><a href="/usta/<%= p.user_id %>"><b><%= p.business_name %></b></a>
+          <div class="small"><span class="stars"><%= util.stars(p.rating_avg) %></span> <%= p.rating_avg || '-' %> (<%= p.rating_count %>)</div>
+          <div class="small muted"><%= p.years_experience ? p.years_experience + ' yıl tecrübe · ' : '' %><%= p.member_since.slice(0, 4) %>'ten beri üye</div></div>
+      </div>
+      <% if (!preview) { %>
+        <button class="btn block mt" data-phone="<%= l.id %>">📞 Telefonu göster</button>
+        <a id="wa" class="btn block wa" target="_blank" rel="noopener" style="display:none">WhatsApp ile yaz</a>
+        <h3 class="mt" style="font-size:1rem">Mesaj gönder</h3>
+        <% if (thread) { %>
+          <a class="btn secondary block" href="/mesajlar/<%= thread.id %>">Konuşmaya git</a>
+        <% } else if (user && user.id === l.provider_id) { %>
+          <p class="small muted">Bu sizin ilanınız. <a href="/pro/ilan/<%= l.id %>/duzenle">Düzenle</a> · <a href="/pro/ilan/<%= l.id %>/reklam">Öne çıkar</a></p>
+        <% } else if (user) { %>
+          <form method="post" action="/ilan/<%= l.id %>/mesaj">
+            <%- include('../partials/csrf') %>
+            <textarea name="body" required minlength="5" style="min-height:90px" placeholder="Merhaba, ... için fiyat ve müsaitlik bilgisi alabilir miyim?"></textarea>
+            <button class="btn secondary block">Gönder</button>
+          </form>
+        <% } else { %>
+          <a class="btn secondary block" href="/giris">Mesaj için giriş yap</a>
+        <% } %>
+        <p class="small muted mt">Güvenliğin için işi yaptırmadan önce kapora göndermemeni öneririz.</p>
+        <div class="small" style="border-top:1px solid var(--line);padding-top:10px">Fiyatları karşılaştırmak mı istiyorsun? <a href="/talep/yeni?kategori=<%= l.cat_slug %>&sehir=<%= l.city_slug %>">Ücretsiz teklif al</a>, birden fazla usta sana fiyat göndersin.</div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

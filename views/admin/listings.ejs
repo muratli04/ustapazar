@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>İlanlar</h1>
+    <div class="tabs">
+      <a href="/admin/ilanlar" class="<%= !status ? 'on' : '' %>">Tümü</a>
+      <% ['pending', 'active', 'draft', 'paused', 'rejected'].forEach(s => { %><a href="/admin/ilanlar?durum=<%= s %>" class="<%= status === s ? 'on' : '' %>"><%= util.STATUS_TR[s] %></a><% }) %>
+    </div>
+    <form method="get" style="display:flex;gap:8px;margin-bottom:12px">
+      <% if (status) { %><input type="hidden" name="durum" value="<%= status %>"><% } %>
+      <input type="text" name="q" value="<%= q %>" placeholder="Başlık veya firma ara"><button class="btn secondary">Ara</button>
+    </form>
+    <% if (!rows.length) { %><div class="card center muted">Kayıt yok.</div><% } %>
+    <% rows.forEach(l => { %>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <a href="/ilan/<%= l.id %>" target="_blank"><b><%= l.title %></b></a> <span class="badge <%= l.status %>"><%= util.STATUS_TR[l.status] %></span>
+            <% if (l.featured) { %><span class="badge pending">Öne çıkan</span><% } %><% if (l.showcase) { %><span class="badge">Vitrin</span><% } %>
+            <div class="small muted">#<%= l.id %> · <%= l.business_name %> · <%= l.cat_name %> · <%= l.city_name %> · <%= util.priceText(l) %> · yayın: <%= l.live ? l.expires_at.slice(0, 10) : 'yok' %> · 👁 <%= l.views %> · 📞 <%= l.phone_clicks %></div>
+            <% if (l.status === 'pending') { %><p class="small" style="white-space:pre-line;margin:8px 0 0"><%= l.description.slice(0, 600) %></p><% } %>
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap">
+            <% if (['pending', 'rejected'].includes(l.status)) { %>
+              <form method="post" action="/admin/ilanlar/<%= l.id %>/onayla"><%- include('../partials/csrf') %><button class="btn sm ok">Onayla</button></form>
+            <% } %>
+            <% if (l.status !== 'rejected') { %>
+              <details><summary class="btn sm danger" style="list-style:none">Reddet</summary>
+                <form method="post" action="/admin/ilanlar/<%= l.id %>/reddet" style="margin-top:6px;min-width:240px">
+                  <%- include('../partials/csrf') %>
+                  <input type="text" name="reason" placeholder="Red sebebi" required><button class="btn sm danger" style="margin-top:4px">Gönder</button>
+                </form></details>
+            <% } %>
+            <details><summary class="btn sm secondary" style="list-style:none">Hediye</summary>
+              <form method="post" action="/admin/ilanlar/<%= l.id %>/hediye" style="margin-top:6px;min-width:240px">
+                <%- include('../partials/csrf') %>
+                <select name="type"><option value="listing">Yayın süresi</option><option value="featured">Öne çıkan</option><option value="showcase">Vitrin</option><option value="bump">Yukarı taşı</option></select>
+                <input type="number" name="days" value="7" min="0" max="365" style="margin-top:4px"><button class="btn sm" style="margin-top:4px">Tanımla</button>
+              </form></details>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

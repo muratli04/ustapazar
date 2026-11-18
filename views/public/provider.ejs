@@ -13,18 +13,20 @@
         </div>
         <h3 class="mt">Hakkında</h3>
         <p style="white-space:pre-line"><%= p.bio || 'Henüz bilgi eklenmemiş.' %></p>
-        <h3>Hizmetler</h3>
-        <div class="chips"><% cats.forEach(c => { %><a href="/<%= c.slug %>"><%= c.name %></a><% }) %></div>
-        <h3 class="mt">Hizmet bölgeleri</h3>
-        <div class="chips"><% cities.forEach(c => { %><span class="chip"><%= c.name %></span><% }) %></div>
+        <% if (cats.length) { %><h3>Hizmetler</h3><div class="chips"><% cats.forEach(c => { %><a href="/<%= c.slug %>"><%= c.name %></a><% }) %></div><% } %>
+        <% if (cities.length) { %><h3 class="mt">Hizmet bölgeleri</h3><div class="chips"><% cities.forEach(c => { %><span class="chip"><%= c.name %></span><% }) %></div><% } %>
       </div>
+      <% if (listings.length) { %>
+        <h2 class="mt">İlanları (<%= listings.length %>)</h2>
+        <div class="grid g3"><% listings.forEach(l => { %><%- include('../partials/lcard', { l }) %><% }) %></div>
+      <% } %>
       <h2 class="mt">Yorumlar (<%= reviews.length %>)</h2>
       <div class="card">
-        <% if (!reviews.length) { %><p class="muted">Henüz yorum yok.</p><% } %>
+        <% if (!reviews.length) { %><p class="muted mb0">Henüz yorum yok.</p><% } %>
         <% reviews.forEach(r => { %>
           <div class="list-item" style="display:block">
             <span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name.split(' ')[0] %> <%= (r.customer_name.split(' ')[1] || '').charAt(0) %>.</b>
-            <span class="small muted">· <%= r.cat_name %> · <%= r.created_at.slice(0, 10) %></span>
+            <span class="small muted">· <%= r.cat_name || '' %> · <%= r.created_at.slice(0, 10) %></span>
             <p class="mb0"><%= r.comment %></p>
             <% if (r.reply) { %><p class="small" style="background:var(--bg);padding:8px 12px;border-radius:8px"><b><%= p.business_name %>:</b> <%= r.reply %></p><% } %>
           </div>
@@ -32,9 +34,10 @@
       </div>
     </div>
     <div class="card sticky">
-      <h3>Bu hizmet verenden teklif al</h3>
-      <p class="small muted">Talebini oluştur, <%= p.business_name %> ve bölgendeki diğer uzmanlar sana teklif göndersin.</p>
+      <h3>Bu ustadan teklif al</h3>
+      <p class="small muted">Talebini oluştur, <%= p.business_name %> ve bölgendeki diğer ustalar sana teklif göndersin.</p>
       <% if (cats.length) { %><a class="btn block" href="/talep/yeni?kategori=<%= cats[0].slug %>">Teklif al</a><% } %>
+      <% if (listings.length) { %><p class="small mt mb0">Ya da ilanlarından birini açıp <b>doğrudan ara</b>.</p><% } %>
     </div>
   </div>
 </div>

@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<% const isCustomer = user.id === t.customer_id; %>
+<div class="wrap medium">
+  <div class="breadcrumb"><a href="/mesajlar">Mesajlar</a> › <%= isCustomer ? t.business_name : t.customer_name %></div>
+  <div class="card">
+    <h2 class="mb0"><%= isCustomer ? t.business_name : t.customer_name %></h2>
+    <div class="small muted">İlan: <% if (t.lid) { %><a href="/ilan/<%= t.lid %>"><%= t.title %></a><% } else { %>silinmiş<% } %>
+      <% if (!isCustomer) { %> · Müşteri tel: <a href="tel:<%= t.customer_phone %>"><%= t.customer_phone %></a><% } %></div>
+    <div class="msgs" style="max-height:480px">
+      <% messages.forEach(m => { %>
+        <div class="msg <%= m.sender_id === user.id ? 'me' : '' %>"><span style="white-space:pre-line"><%= m.body %></span><small><%= m.sender_name %> · <%= m.created_at %><%= m.sender_id === user.id && m.read_at ? ' · okundu' : '' %></small></div>
+      <% }) %>
+      <span id="son"></span>
+    </div>
+    <form method="post" action="/mesajlar/<%= t.id %>" style="display:flex;gap:8px">
+      <%- include('../partials/csrf') %>
+      <input type="text" name="body" placeholder="Mesaj yaz…" required maxlength="2000" autofocus>
+      <button class="btn">Gönder</button>
+    </form>
+  </div>
+  <% if (canReview) { %>
+    <div class="card">
+      <h3><%= t.business_name %> ile çalıştın mı? Değerlendir</h3>
+      <form method="post" action="/mesajlar/<%= t.id %>/yorum">
+        <%- include('../partials/csrf') %>
+        <select name="rating"><option value="5">★★★★★ Mükemmel</option><option value="4">★★★★ Çok iyi</option><option value="3">★★★ İdare eder</option><option value="2">★★ Kötü</option><option value="1">★ Çok kötü</option></select>
+        <textarea name="comment" placeholder="Deneyimini anlat" style="margin-top:8px;min-height:80px"></textarea>
+        <button class="btn mt">Gönder</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

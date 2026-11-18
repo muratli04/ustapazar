@@ -4,8 +4,12 @@
   <div>
     <h1>Genel bakış</h1>
     <div class="grid g4">
-      <div class="stat"><b><%= util.tl(stats.revenue30) %></b><span>Son 30 gün net gelir</span></div>
-      <div class="stat"><b><%= util.tl(stats.revenue) %></b><span>Toplam net gelir</span></div>
+      <div class="stat"><b><%= util.tl(stats.revenue30 + stats.adRevenue30) %></b><span>Son 30 gün gelir (teklif ücreti + reklam)</span></div>
+      <div class="stat"><b><%= util.tl(stats.revenue30) %></b><span>Son 30 gün net teklif ücreti</span></div>
+      <div class="stat"><b><%= util.tl(stats.adRevenue30) %></b><span>Son 30 gün reklam paketi satışı</span></div>
+      <div class="stat"><b><%= util.tl(stats.cardTopups30) %></b><span>Son 30 gün kartla bakiye yükleme</span></div>
+      <div class="stat"><b><%= stats.live %></b><span>Yayındaki ilan</span></div>
+      <div class="stat"><b><%= stats.leads30 %></b><span>Son 30 gün ilan mesajı</span></div>
       <div class="stat"><b><%= stats.requests %></b><span>Toplam talep (<%= stats.open %> açık)</span></div>
       <div class="stat"><b><%= stats.requests ? Math.round(stats.hired * 100 / stats.requests) : 0 %>%</b><span>Eşleşme oranı</span></div>
       <div class="stat"><b><%= stats.customers %></b><span>Müşteri</span></div>

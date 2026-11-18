@@ -27,6 +27,24 @@ const CATEGORIES = [
   ['Teknik', 'Uydu / TV Kanal Ayarı', 40], ['Sağlık & Güzellik', 'Diyetisyen', 60],
 ];
 
+const PACKAGES = [
+  ['listing', 'Standart ilan - 30 gün', 'İlanın 30 gün boyunca arama sonuçlarında yayında kalır.', 30, 149, 1],
+  ['listing', 'Standart ilan - 90 gün', '3 ay yayın, %25 indirimli.', 90, 349, 2],
+  ['featured', 'Öne çıkan - 7 gün', 'Kategori ve şehir aramalarında en üstte, "Öne çıkan" rozetiyle.', 7, 199, 3],
+  ['featured', 'Öne çıkan - 30 gün', '30 gün boyunca en üst sıralarda.', 30, 599, 4],
+  ['showcase', 'Ana sayfa vitrini - 7 gün', 'İlanın ana sayfadaki vitrin alanında görünür.', 7, 399, 5],
+  ['bump', 'Yukarı taşı', 'İlanın tarihini yeniler, listede en üste çıkar (tek seferlik).', 0, 49, 6],
+];
+
+// Demo ilanlar: [usta e-postası, kategori, başlık, açıklama, fiyat tipi, fiyat, birim, ilçeler, öne çıkan gün, vitrin gün]
+const LISTINGS = [
+  ['usta@ustapazar.local', 'boya-badana', 'Daire boya badana - temiz, hızlı, garantili işçilik', '3+1 daireler için malzeme dahil komple boya. Eşyalar örtülür, iş sonrası temizlik yapılır. Marshall, Filli Boya, Jotun ile çalışıyoruz.', 'from', 12000, 'daire', ['kadikoy', 'atasehir', 'uskudar'], 7, 7],
+  ['usta@ustapazar.local', 'alcipan', 'Alçıpan asma tavan ve bölme duvar', 'Asma tavan, gizli ışık bandı, bölme duvar uygulamaları. Ücretsiz keşif.', 'from', 450, 'm²', ['kadikoy'], 0, 0],
+  ['temizlik@ustapazar.local', 'ev-temizligi', 'Detaylı ev temizliği - 2 kişilik ekip', 'Mutfak, banyo, cam, dolap içleri dahil detaylı temizlik. Malzemeler bizden.', 'fixed', 2500, 'gün', ['besiktas', 'sisli'], 30, 0],
+  ['temizlik@ustapazar.local', 'koltuk-yikama', 'Yerinde koltuk yıkama', 'Profesyonel makinelerle yerinde koltuk ve yatak yıkama.', 'from', 900, 'takım', [], 0, 0],
+  ['nakliyat@ustapazar.local', 'evden-eve-nakliyat', 'Asansörlü evden eve nakliyat - sigortalı', 'Ambalaj, söküm-takım, asansörlü taşıma. Şehir içi ve şehirler arası.', 'quote', null, null, [], 0, 7],
+];
+
 function seed() {
   const has = db.prepare('SELECT COUNT(*) c FROM users').get().c;
   if (has > 0) return false;
@@ -66,6 +84,19 @@ function seed() {
       insTx.run(uid, 1000);
       insPCity.run(uid, ist);
       for (const c of cats) insPC.run(uid, catId(c));
+    }
+
+    const insPkg = db.prepare('INSERT INTO packages(type,name,description,days,price,sort) VALUES(?,?,?,?,?,?)');
+    PACKAGES.forEach((p) => insPkg.run(...p));
+    const plus = (d) => (d ? db.prepare(`SELECT datetime('now','localtime','+${d} days') t`).get().t : null);
+    const insL = db.prepare(`INSERT INTO listings(provider_id,category_id,city_id,title,description,price_type,price,price_unit,status,expires_at,featured_until,showcase_until)
+      VALUES(?,?,?,?,?,?,?,?,'active',datetime('now','localtime','+30 days'),?,?)`);
+    const insLD = db.prepare("INSERT INTO listing_districts SELECT ?, id FROM districts WHERE city_id=? AND slug=?");
+    for (const [email, catSlug, title, desc, pt, price, unit, dists, feat, show] of LISTINGS) {
+      const uid = db.prepare('SELECT id FROM users WHERE email=?').get(email).id;
+      db.prepare('UPDATE providers SET free_used=1, whatsapp=(SELECT phone FROM users WHERE id=?) WHERE user_id=?').run(uid, uid);
+      const lid = insL.run(uid, catId(catSlug), ist, title, desc, pt, price, unit, plus(feat), plus(show)).lastInsertRowid;
+      dists.forEach((d) => insLD.run(lid, ist, d));
     }
 
     const kad = db.prepare("SELECT id FROM districts WHERE slug='kadikoy'").get().id;

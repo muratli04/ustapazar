@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="paybox">
+    <div class="flash info small"><b>Demo ödeme sayfası.</b> Gerçek para çekilmez. Başarılı ödeme için <code>4242 4242 4242 4242</code>, başarısız için başka bir numara kullan. Canlıya geçerken yönetim panelinden iyzico ya da PayTR'yi seç.</div>
+    <div class="card">
+      <h2 class="mb0"><%= o.package_name %></h2>
+      <div class="price"><%= util.tl(o.amount) %></div>
+      <p class="small muted">Sipariş: <%= o.code %></p>
+      <div class="cardvis">•••• •••• •••• ••••<br><small>AD SOYAD · AA/YY</small></div>
+      <form method="post" action="/odeme/demo/<%= o.code %>">
+        <%- include('../partials/csrf') %>
+        <label>Kart numarası</label><input type="text" name="card" inputmode="numeric" autocomplete="cc-number" value="4242 4242 4242 4242" required>
+        <div class="row">
+          <div><label>Son kullanma</label><input type="text" value="12/30" autocomplete="cc-exp"></div>
+          <div><label>CVC</label><input type="text" value="123" autocomplete="cc-csc"></div>
+        </div>
+        <button class="btn lg block mt">🔒 <%= util.tl(o.amount) %> öde</button>
+      </form>
+      <p class="center small mt"><a href="<%= o.package_type === 'topup' ? '/pro/bakiye' : '/pro/ilanlar' %>">Vazgeç</a></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

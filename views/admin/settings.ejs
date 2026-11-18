@@ -2,16 +2,30 @@
 <div class="wrap admin">
   <%- include('_nav') %>
   <div>
-    <h1>Ayarlar</h1>
+    <h1>Ayarlar ve ödeme</h1>
+    <div class="card">
+      <h3>Ödeme sağlayıcıları</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Sağlayıcı</th><th>Durum</th><th>Gerekli .env değişkenleri</th></tr>
+        <tr><td>Demo</td><td><span class="badge active">Hazır</span></td><td class="small">Gerek yok. Gerçek tahsilat yapmaz, sadece test içindir.</td></tr>
+        <tr><td>iyzico</td><td><span class="badge <%= gateways.iyzico.configured ? 'active' : 'pending' %>"><%= gateways.iyzico.configured ? 'Yapılandırıldı' : 'Anahtar yok' %></span></td>
+          <td class="small"><code>IYZICO_API_KEY</code>, <code>IYZICO_SECRET_KEY</code>, <code>IYZICO_BASE_URL</code> (sandbox ya da canlı)</td></tr>
+        <tr><td>PayTR</td><td><span class="badge <%= gateways.paytr.configured ? 'active' : 'pending' %>"><%= gateways.paytr.configured ? 'Yapılandırıldı' : 'Anahtar yok' %></span></td>
+          <td class="small"><code>PAYTR_MERCHANT_ID</code>, <code>PAYTR_MERCHANT_KEY</code>, <code>PAYTR_MERCHANT_SALT</code>, <code>PAYTR_TEST_MODE</code>. PayTR panelinde Bildirim URL: <code>https://SİTENİZ/odeme/paytr/bildirim</code></td></tr>
+      </table></div>
+      <p class="small muted mb0" style="margin-top:8px">API anahtarları güvenlik için veritabanında değil, sunucudaki <code>.env</code> dosyasında tutulur. Anahtarları girdikten sonra uygulamayı yeniden başlat.</p>
+    </div>
     <div class="card">
       <form method="post" action="/admin/ayarlar">
         <%- include('../partials/csrf') %>
         <% fields.forEach(f => { %>
           <label><%= f.label %></label>
-          <% if (f.k === 'payment_mode') { %>
-            <select name="payment_mode"><option value="demo" <%= f.value === 'demo' ? 'selected' : '' %>>demo (anında yükleme, test için)</option><option value="havale" <%= f.value === 'havale' ? 'selected' : '' %>>havale (yönetici onaylı)</option></select>
+          <% if (f.k === 'payment_gateway') { %>
+            <select name="payment_gateway">
+              <% Object.entries(gateways).forEach(([k, g]) => { %><option value="<%= k %>" <%= f.value === k ? 'selected' : '' %> <%= g.configured ? '' : 'disabled' %>><%= g.label %><%= g.configured ? '' : ' (anahtar yok)' %></option><% }) %>
+            </select>
           <% } else { %>
-            <input type="<%= f.type %>" name="<%= f.k %>" value="<%= f.value %>">
+            <input type="<%= f.type || 'text' %>" name="<%= f.k %>" value="<%= f.value %>">
           <% } %>
         <% }) %>
         <button class="btn mt">Kaydet</button>

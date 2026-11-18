@@ -1,0 +1,13 @@
+<a class="lrow <%= l.is_featured ? 'featured' : '' %>" href="/ilan/<%= l.id %>/<%= util.slugify(l.title) %>">
+  <div class="ph" style="<%= l.photo ? `background-image:url('/uploads/${l.photo}')` : '' %>"><%= l.photo ? '' : l.business_name.charAt(0) %></div>
+  <% if (l.is_featured) { %><span class="tag">ÖNE ÇIKAN</span><% } %>
+  <div class="bd">
+    <div style="font-weight:700;font-size:1.05rem"><%= l.title %></div>
+    <div class="small muted"><%= l.cat_name %> · <%= l.city_name %></div>
+    <div class="small" style="margin-top:6px"><%= l.description.slice(0, 150) %><%= l.description.length > 150 ? '…' : '' %></div>
+  </div>
+  <div class="rt">
+    <div class="pr" style="font-weight:800;color:var(--brand-d)"><%= util.priceText(l) %></div>
+    <div class="small"><b><%= l.business_name %></b><% if (l.rating_count) { %><br><span class="stars">★</span> <%= l.rating_avg %> (<%= l.rating_count %> yorum)<% } %><% if (l.years_experience) { %><br><span class="muted"><%= l.years_experience %> yıl tecrübe</span><% } %></div>
+  </div>
+</a>

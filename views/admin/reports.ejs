@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Şikayetler</h1>
+    <div class="table-wrap">
+      <table>
+        <tr><th>İlan</th><th>Sebep</th><th>Açıklama</th><th>Bildiren</th><th>Durum</th><th>Tarih</th><th></th></tr>
+        <% if (!rows.length) { %><tr><td colspan="7" class="center muted">Şikayet yok.</td></tr><% } %>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td><a href="/ilan/<%= r.listing_id %>" target="_blank"><%= r.title %></a><div class="small"><span class="badge <%= r.listing_status %>"><%= util.STATUS_TR[r.listing_status] %></span> <a href="/admin/ilanlar?q=<%= encodeURIComponent(r.title) %>">yönet</a></div></td>
+            <td><%= r.reason %></td><td class="small"><%= r.body %></td><td class="small"><%= r.user_name || 'Ziyaretçi' %></td>
+            <td><span class="badge <%= r.status %>"><%= r.status === 'open' ? 'Açık' : 'Çözüldü' %></span></td><td class="small"><%= r.created_at %></td>
+            <td><% if (r.status === 'open') { %><form method="post" action="/admin/sikayetler/<%= r.id %>/coz"><%- include('../partials/csrf') %><button class="btn sm secondary">Çözüldü</button></form><% } %></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

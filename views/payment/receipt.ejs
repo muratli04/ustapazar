@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<% const net = o.amount / (1 + vat / 100); %>
+<div class="wrap narrow">
+  <div class="card" id="makbuz">
+    <div style="display:flex;justify-content:space-between;gap:12px">
+      <div><b><%= company.name %></b><div class="small muted"><%= company.address %><br><%= company.tax %></div></div>
+      <div style="text-align:right"><b>Ödeme makbuzu</b><div class="small muted"><%= o.code %><br><%= o.paid_at %></div></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p class="small"><b>Alıcı:</b> <%= p.business_name %> (<%= user.name %>, <%= user.email %>)</p>
+    <table>
+      <tr><th>Hizmet</th><th style="text-align:right">Tutar</th></tr>
+      <tr><td><%= o.package_name %><div class="small muted"><%= l ? 'İlan: ' + l.title : '' %></div></td><td style="text-align:right"><%= util.tl(net.toFixed(2)) %></td></tr>
+      <tr><td style="text-align:right">KDV (%<%= vat %>)</td><td style="text-align:right"><%= util.tl((o.amount - net).toFixed(2)) %></td></tr>
+      <tr><td style="text-align:right"><b>Toplam</b></td><td style="text-align:right"><b><%= util.tl(o.amount) %></b></td></tr>
+    </table>
+    <p class="small muted mt">Ödeme yöntemi: <%= o.gateway === 'demo' ? 'Demo' : o.gateway === 'iyzico' ? 'iyzico (kredi/banka kartı)' : 'PayTR (kredi/banka kartı)' %> · İşlem no: <%= o.gateway_ref %></p>
+    <p class="small muted mb0">Bu belge bilgilendirme amaçlıdır; yasal fatura yerine geçmez.</p>
+  </div>
+  <p class="center mt"><button class="btn secondary" onclick="window.print()">Yazdır / PDF</button></p>
+</div>
+<%- include('../partials/footer') %>

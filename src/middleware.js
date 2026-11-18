@@ -31,8 +31,10 @@ function flash(req, res, next) {
 function csrf(req, res, next) {
   if (!req.session.csrf) req.session.csrf = newToken();
   res.locals.csrf = req.session.csrf;
-  if (req.method === 'POST') {
-    const t = (req.body && req.body._csrf) || req.get('x-csrf-token');
+  // Ödeme sağlayıcı callback'leri CSRF dışında (kendi imza/token doğrulamaları var)
+  const exempt = ['/odeme/iyzico/callback', '/odeme/paytr/bildirim'];
+  if (req.method === 'POST' && !exempt.includes(req.path)) {
+    const t = (req.body && req.body._csrf) || req.query._csrf || req.get('x-csrf-token');
     if (t !== req.session.csrf) {
       return res.status(403).render('error', { title: 'Güvenlik hatası', message: 'Form süresi doldu. Sayfayı yenileyip tekrar deneyin.' });
     }

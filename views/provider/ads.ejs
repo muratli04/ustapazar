@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="breadcrumb"><a href="/pro/ilanlar">İlanlarım</a> › Yayın ve reklam</div>
+  <h1><%= l.title %></h1>
+  <div class="grid g3">
+    <div class="stat"><b><span class="badge <%= l.status %>"><%= l.status === 'active' && !st.live ? 'Süresi doldu' : util.STATUS_TR[l.status] %></span></b>
+      <span><%= st.live ? 'Yayın bitişi: ' + l.expires_at.slice(0, 16) : 'Yayında değil' %></span></div>
+    <div class="stat"><b><%= st.featured ? '⭐ Aktif' : '—' %></b><span>Öne çıkan<%= st.featured ? ': ' + l.featured_until.slice(0, 16) + ' tarihine kadar' : '' %></span></div>
+    <div class="stat"><b><%= st.showcase ? '🏠 Aktif' : '—' %></b><span>Vitrin<%= st.showcase ? ': ' + l.showcase_until.slice(0, 16) + ' tarihine kadar' : '' %></span></div>
+  </div>
+  <% if (l.status === 'pending') { %><div class="flash info mt">İlanın moderasyon onayı bekliyor, genelde birkaç saat içinde onaylanır.</div><% } %>
+  <% if (l.status === 'rejected') { %><div class="flash error mt">İlan reddedildi: <%= l.reject_reason %>. <a href="/pro/ilan/<%= l.id %>/duzenle">Düzenleyip</a> tekrar onaya gönderebilirsin.</div><% } %>
+  <% if (!approved) { %><div class="flash info mt">Hesabın onaylanınca satın alma yapabilirsin.</div><% } %>
+
+  <% if (freeLeft > 0 && !l.expires_at) { %>
+    <div class="card mt" style="border:2px solid var(--ok)">
+      <h3>🎁 Ücretsiz yayınla</h3>
+      <p class="mb0"><%= freeDays %> günlük ücretsiz ilan hakkını bu ilan için kullanabilirsin.</p>
+      <form method="post" action="/pro/ilan/<%= l.id %>/ucretsiz" class="mt"><%- include('../partials/csrf') %><button class="btn ok">Ücretsiz yayınla</button></form>
+    </div>
+  <% } %>
+
+  <% const groups = [['listing', 'Yayın süresi', 'İlanın arama sonuçlarında görünmesi için.'], ['featured', 'Öne çıkan', 'Kategori ve şehir aramalarında en üstte, dikkat çeken çerçeveyle.'], ['showcase', 'Ana sayfa vitrini', 'Ana sayfada en çok görülen alanda.'], ['bump', 'Yukarı taşı', 'İlanın tarihini yenileyip listenin başına çıkarır.']]; %>
+  <% groups.forEach(([type, name, desc]) => { const list = packages.filter(p => p.type === type); if (!list.length) return; const locked = type !== 'listing' && !st.live; %>
+    <h2 class="mt"><%= name %></h2>
+    <p class="muted small"><%= desc %><%= locked ? ' İlan yayında olduğunda satın alınabilir.' : '' %></p>
+    <div class="grid g3">
+      <% list.forEach(pk => { %>
+        <div class="pkg">
+          <b><%= pk.name %></b>
+          <div class="amt"><%= util.tl(pk.price) %></div>
+          <p class="small muted mb0"><%= pk.description %></p>
+          <form method="post" action="/pro/satin-al" data-confirm="<%= pk.name %> - <%= pk.price %> TL ödemeye geçilsin mi?">
+            <%- include('../partials/csrf') %>
+            <input type="hidden" name="listing_id" value="<%= l.id %>"><input type="hidden" name="package_id" value="<%= pk.id %>">
+            <button class="btn block mt" <%= locked || !approved ? 'disabled' : '' %>>Satın al</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  <% }) %>
+  <p class="small muted mt">Fiyatlara KDV dahildir. Satın alarak <a href="/mesafeli-satis-sozlesmesi" target="_blank">mesafeli satış sözleşmesini</a> ve <a href="/iptal-iade" target="_blank">iptal-iade koşullarını</a> kabul etmiş olursun.</p>
+
+  <% if (orders.length) { %>
+    <h2 class="mt">Bu ilanın siparişleri</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Kod</th><th>Paket</th><th>Tutar</th><th>Durum</th><th>Tarih</th></tr>
+      <% orders.forEach(o => { %><tr><td class="small"><%= o.code %></td><td><%= o.package_name %></td><td><%= util.tl(o.amount) %></td>
+        <td><span class="badge <%= o.status %>"><%= util.STATUS_TR[o.status] %></span></td><td class="small"><%= o.created_at %></td></tr><% }) %>
+    </table></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

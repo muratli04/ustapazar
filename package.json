@@ -7,7 +7,7 @@
     "start": "node src/app.js",
     "dev": "node --watch src/app.js",
     "seed": "node src/seed.js",
-    "test": "node test/smoke.js"
+    "test": "node test/smoke.js && node test/listings.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -15,7 +15,9 @@
     "better-sqlite3": "^13.2.0",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
-    "express-session": "^1.19.0"
+    "express-session": "^1.19.0",
+    "iyzipay": "^2.0.71",
+    "multer": "^2.5.0"
   },
   "engines": {
     "node": ">=18"

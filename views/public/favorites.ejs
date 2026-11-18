@@ -1,0 +1,7 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1>Favorilerim</h1>
+  <% if (!rows.length) { %><div class="card center muted">Henüz favori ilanın yok.</div><% } %>
+  <div class="grid g4"><% rows.forEach(l => { %><%- include('../partials/lcard', { l }) %><% }) %></div>
+</div>
+<%- include('../partials/footer') %>

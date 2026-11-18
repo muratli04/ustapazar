@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow center">
+  <div class="card">
+    <% if (o.status === 'paid') { %>
+      <div style="font-size:3rem">✅</div>
+      <h1>Ödeme başarılı</h1>
+      <% if (o.package_type === 'topup') { %><p><b><%= util.tl(o.amount) %></b> teklif bakiyene eklendi.</p><% } else { %>
+      <p><b><%= o.package_name %></b> paketi <% if (l) { %>"<%= l.title %>" ilanına<% } %> tanımlandı.</p><% } %>
+      <% if (l && l.status === 'pending') { %><p class="small muted">İlanın kısa bir moderasyon kontrolünden sonra yayında olacak.</p><% } %>
+      <a class="btn" href="<%= o.package_type === 'topup' ? '/pro' : '/pro/ilanlar' %>"><%= o.package_type === 'topup' ? 'Taleplere dön' : 'İlanlarıma dön' %></a> <a class="btn secondary" href="/pro/siparis/<%= o.code %>">Makbuz</a>
+    <% } else if (o.status === 'pending') { %>
+      <div style="font-size:3rem">⏳</div>
+      <h1>Ödeme kontrol ediliyor</h1>
+      <p class="muted">Bankadan onay bekleniyor. Birkaç saniye sonra sayfayı yenile.</p>
+      <a class="btn" href="/odeme/sonuc/<%= o.code %>">Yenile</a>
+    <% } else { %>
+      <div style="font-size:3rem">❌</div>
+      <h1>Ödeme alınamadı</h1>
+      <p class="muted"><%= o.error || 'İşlem tamamlanamadı.' %> Kartından ücret çekilmedi.</p>
+      <% if (l) { %><a class="btn" href="/pro/ilan/<%= l.id %>/reklam">Tekrar dene</a><% } else { %><a class="btn" href="/pro/bakiye">Tekrar dene</a><% } %>
+    <% } %>
+    <p class="small muted mt">Sipariş no: <%= o.code %></p>
+  </div>
+</div>
+<%- include('../partials/footer') %>

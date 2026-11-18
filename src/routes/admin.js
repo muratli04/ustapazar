@@ -3,13 +3,16 @@ const { db, getSetting, setSetting, recalcProviderRating } = require('../db');
 const { requireRole } = require('../middleware');
 const { refundQuote } = require('../services');
 const { slugify } = require('../util');
+const pay = require('../payments');
+const { NOW } = require('../db');
 const router = express.Router();
 
 router.use(requireRole('admin'));
 router.use((req, res, next) => {
   res.locals.adminCounts = {
     pendingPros: db.prepare('SELECT COUNT(*) c FROM providers WHERE approved=0').get().c,
-    pendingTopups: db.prepare("SELECT COUNT(*) c FROM topup_requests WHERE status='pending'").get().c,
+    pendingListings: db.prepare("SELECT COUNT(*) c FROM listings WHERE status='pending'").get().c,
+    openReports: db.prepare("SELECT COUNT(*) c FROM reports WHERE status='open'").get().c,
     openTickets: db.prepare("SELECT COUNT(*) c FROM complaints WHERE status='open'").get().c,
   };
   next();
@@ -30,6 +33,11 @@ router.get('/', (req, res) => {
       - one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='refund'").s,
     revenue30: -one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='quote_fee' AND created_at > datetime('now','localtime','-30 days')").s
       - one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='refund' AND created_at > datetime('now','localtime','-30 days')").s,
+    adRevenue: one("SELECT COALESCE(SUM(amount),0) s FROM orders WHERE status='paid' AND package_type!='topup'").s,
+    adRevenue30: one("SELECT COALESCE(SUM(amount),0) s FROM orders WHERE status='paid' AND package_type!='topup' AND paid_at > datetime('now','localtime','-30 days')").s,
+    cardTopups30: one("SELECT COALESCE(SUM(amount),0) s FROM orders WHERE status='paid' AND package_type='topup' AND paid_at > datetime('now','localtime','-30 days')").s,
+    live: one(`SELECT COUNT(*) c FROM listings WHERE status='active' AND expires_at > ${NOW}`).c,
+    leads30: one("SELECT COUNT(*) c FROM threads WHERE created_at > datetime('now','localtime','-30 days')").c,
     noQuote: one(`SELECT COUNT(*) c FROM requests r WHERE status='open' AND created_at < datetime('now','localtime','-1 day')
       AND NOT EXISTS (SELECT 1 FROM quotes q WHERE q.request_id=r.id)`).c,
   };
@@ -204,6 +212,89 @@ router.post('/teklif/:id/iade', (req, res) => {
   back(req, res, '/admin/islemler');
 });
 
+// İlanlar ve moderasyon
+router.get('/ilanlar', (req, res) => {
+  const status = ['draft', 'pending', 'active', 'paused', 'rejected'].includes(req.query.durum) ? req.query.durum : null;
+  const q = String(req.query.q || '').trim();
+  const where = []; const args = [];
+  if (status) { where.push('l.status=?'); args.push(status); }
+  if (q) { where.push('(l.title LIKE ? OR p.business_name LIKE ?)'); args.push(`%${q}%`, `%${q}%`); }
+  const rows = db.prepare(`SELECT l.*, p.business_name, c.name cat_name, ci.name city_name,
+      (l.expires_at > ${NOW}) live, (l.featured_until > ${NOW}) featured, (l.showcase_until > ${NOW}) showcase
+    FROM listings l JOIN providers p ON p.user_id=l.provider_id JOIN categories c ON c.id=l.category_id JOIN cities ci ON ci.id=l.city_id
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY l.status='pending' DESC, l.id DESC LIMIT 300`).all(...args);
+  res.render('admin/listings', { title: 'İlanlar', rows, status, q });
+});
+
+router.post('/ilanlar/:id/onayla', (req, res) => {
+  db.prepare("UPDATE listings SET status='active', reject_reason=NULL WHERE id=? AND status IN ('pending','rejected')").run(Number(req.params.id));
+  req.flash('success', 'İlan onaylandı.');
+  back(req, res, '/admin/ilanlar?durum=pending');
+});
+
+router.post('/ilanlar/:id/reddet', (req, res) => {
+  db.prepare("UPDATE listings SET status='rejected', reject_reason=? WHERE id=?").run(String(req.body.reason || 'Kurallara aykırı içerik').slice(0, 300), Number(req.params.id));
+  req.flash('info', 'İlan reddedildi.');
+  back(req, res, '/admin/ilanlar?durum=pending');
+});
+
+// Ücretsiz süre / reklam tanımla (kampanya, telafi vb.)
+router.post('/ilanlar/:id/hediye', (req, res) => {
+  const type = ['listing', 'featured', 'showcase', 'bump'].includes(req.body.type) ? req.body.type : 'listing';
+  const days = Math.max(0, Math.min(365, Number(req.body.days) || 0));
+  pay.applyPackage(Number(req.params.id), type, days);
+  if (type === 'listing') db.prepare("UPDATE listings SET status='active' WHERE id=? AND status='pending'").run(Number(req.params.id));
+  req.flash('success', 'Tanımlandı.');
+  back(req, res, '/admin/ilanlar');
+});
+
+// Paketler
+router.get('/paketler', (req, res) => {
+  const rows = db.prepare(`SELECT pk.*, (SELECT COUNT(*) FROM orders o WHERE o.package_id=pk.id AND o.status='paid') sold,
+    (SELECT COALESCE(SUM(amount),0) FROM orders o WHERE o.package_id=pk.id AND o.status='paid') revenue FROM packages pk ORDER BY sort, id`).all();
+  res.render('admin/packages', { title: 'Reklam paketleri', rows });
+});
+
+function pkgFromBody(b) {
+  return [
+    ['listing', 'featured', 'showcase', 'bump'].includes(b.type) ? b.type : 'listing',
+    String(b.name || '').trim().slice(0, 80) || 'Paket', String(b.description || '').trim().slice(0, 300),
+    Math.max(0, Number(b.days) || 0), Math.max(1, Math.round(Number(b.price) || 0)), Number(b.sort) || 0,
+  ];
+}
+router.post('/paketler', (req, res) => {
+  db.prepare('INSERT INTO packages(type,name,description,days,price,sort) VALUES(?,?,?,?,?,?)').run(...pkgFromBody(req.body));
+  req.flash('success', 'Paket eklendi.');
+  res.redirect('/admin/paketler');
+});
+router.post('/paketler/:id', (req, res) => {
+  db.prepare('UPDATE packages SET type=?, name=?, description=?, days=?, price=?, sort=?, is_active=? WHERE id=?')
+    .run(...pkgFromBody(req.body), req.body.is_active ? 1 : 0, Number(req.params.id));
+  req.flash('success', 'Paket güncellendi.');
+  res.redirect('/admin/paketler');
+});
+
+// Siparişler
+router.get('/siparisler', (req, res) => {
+  const status = ['pending', 'paid', 'failed', 'refunded', 'cancelled'].includes(req.query.durum) ? req.query.durum : null;
+  const rows = db.prepare(`SELECT o.*, p.business_name, l.title FROM orders o JOIN providers p ON p.user_id=o.provider_id
+    LEFT JOIN listings l ON l.id=o.listing_id ${status ? 'WHERE o.status=?' : ''} ORDER BY o.id DESC LIMIT 500`).all(...(status ? [status] : []));
+  res.render('admin/orders', { title: 'Siparişler', rows, status });
+});
+
+// Not: iade işlemi ödeme sağlayıcının panelinden yapılır; burada yalnızca kayıt güncellenir
+router.post('/siparisler/:id/iade', (req, res) => {
+  db.prepare("UPDATE orders SET status='refunded' WHERE id=? AND status='paid'").run(Number(req.params.id));
+  req.flash('info', 'Sipariş iade edildi olarak işaretlendi. Para iadesini ödeme sağlayıcının panelinden yapmayı unutmayın.');
+  back(req, res, '/admin/siparisler');
+});
+router.post('/siparisler/:id/onayla', (req, res) => {
+  // Bildirim gelmeyen ama sağlayıcı panelinde ödendiği görülen siparişi elle onaylama
+  pay.fulfillOrder(Number(req.params.id), 'MANUEL-' + req.user.id);
+  req.flash('success', 'Sipariş ödendi olarak işaretlendi ve paket uygulandı.');
+  back(req, res, '/admin/siparisler');
+});
+
 // Yorumlar
 router.get('/yorumlar', (req, res) => {
   const rows = db.prepare(`SELECT rv.*, u.name customer_name, p.business_name FROM reviews rv
@@ -227,27 +318,6 @@ router.get('/islemler', (req, res) => {
   res.render('admin/transactions', { title: 'Bakiye hareketleri', rows });
 });
 
-router.get('/odemeler', (req, res) => {
-  const rows = db.prepare(`SELECT t.*, p.business_name FROM topup_requests t JOIN providers p ON p.user_id=t.provider_id ORDER BY t.status='pending' DESC, t.id DESC LIMIT 200`).all();
-  res.render('admin/topups', { title: 'Havale bildirimleri', rows });
-});
-
-router.post('/odemeler/:id/:action', (req, res) => {
-  const t = db.prepare("SELECT * FROM topup_requests WHERE id=? AND status='pending'").get(Number(req.params.id));
-  if (t && req.params.action === 'onayla') {
-    db.transaction(() => {
-      db.prepare("UPDATE topup_requests SET status='approved' WHERE id=?").run(t.id);
-      db.prepare('UPDATE providers SET balance=balance+? WHERE user_id=?').run(t.amount, t.provider_id);
-      db.prepare("INSERT INTO transactions(provider_id,amount,type,note) VALUES(?,?,'topup',?)").run(t.provider_id, t.amount, `Havale #${t.id} ${t.reference || ''}`.trim());
-    })();
-    req.flash('success', 'Ödeme onaylandı, bakiye yüklendi.');
-  } else if (t && req.params.action === 'reddet') {
-    db.prepare("UPDATE topup_requests SET status='rejected' WHERE id=?").run(t.id);
-    req.flash('info', 'Ödeme bildirimi reddedildi.');
-  }
-  res.redirect('/admin/odemeler');
-});
-
 // Destek
 router.get('/destek', (req, res) => {
   const rows = db.prepare(`SELECT c.*, u.name user_name, u.email, u.role FROM complaints c JOIN users u ON u.id=c.user_id
@@ -262,26 +332,46 @@ router.post('/destek/:id', (req, res) => {
   res.redirect('/admin/destek');
 });
 
+router.get('/sikayetler', (req, res) => {
+  const rows = db.prepare(`SELECT r.*, l.title, l.status listing_status, u.name user_name FROM reports r JOIN listings l ON l.id=r.listing_id
+    LEFT JOIN users u ON u.id=r.user_id ORDER BY r.status='open' DESC, r.id DESC LIMIT 300`).all();
+  res.render('admin/reports', { title: 'Şikayetler', rows });
+});
+router.post('/sikayetler/:id/coz', (req, res) => {
+  db.prepare("UPDATE reports SET status='resolved' WHERE id=?").run(Number(req.params.id));
+  res.redirect('/admin/sikayetler');
+});
+
 // Ayarlar
 const SETTINGS = [
   ['site_name', 'Site adı', 'UstaPazar', 'text'],
   ['site_phone', 'Destek telefonu', '0850 000 00 00', 'text'],
   ['site_email', 'Destek e-postası', 'destek@ustapazar.com', 'text'],
+  ['payment_gateway', 'Ödeme sağlayıcı', 'demo', 'text'],
   ['max_quotes', 'Talep başına en fazla teklif', '5', 'number'],
-  ['signup_bonus', 'Yeni hizmet verene hoş geldin bakiyesi (TL)', '200', 'number'],
-  ['refund_unviewed_hours', 'Müşteri görmezse otomatik iade süresi (saat, 0 = kapalı)', '72', 'number'],
-  ['auto_approve_providers', 'Hizmet verenleri otomatik onayla (1/0)', '0', 'number'],
-  ['payment_mode', 'Ödeme modu (demo / havale)', 'demo', 'text'],
-  ['iban', 'Havale IBAN', '', 'text'],
-  ['iban_name', 'IBAN alıcı adı', '', 'text'],
+  ['signup_bonus', 'Yeni ustaya hoş geldin teklif bakiyesi (TL)', '200', 'number'],
+  ['refund_unviewed_hours', 'Müşteri görmezse teklif ücreti iade süresi (saat, 0 = kapalı)', '72', 'number'],
+  ['auto_approve_providers', 'Ustaları otomatik onayla (1/0)', '0', 'number'],
+  ['listing_moderation', 'İlanlar yayından önce onaylansın (1/0)', '1', 'number'],
+  ['free_listings', 'Usta başına ücretsiz ilan hakkı', '1', 'number'],
+  ['free_listing_days', 'Ücretsiz ilan süresi (gün)', '30', 'number'],
   ['guarantee_limit', 'Garanti üst limiti (TL)', '10000', 'number'],
+  ['company_name', 'Firma ünvanı (makbuz ve sözleşmelerde)', 'UstaPazar Teknoloji A.Ş.', 'text'],
+  ['company_address', 'Firma adresi', '', 'text'],
+  ['company_tax', 'Vergi dairesi / no', '', 'text'],
+  ['vat_rate', 'KDV oranı (%) - fiyatlar KDV dahil', '20', 'number'],
 ];
 
 router.get('/ayarlar', (req, res) => {
-  res.render('admin/settings', { title: 'Ayarlar', fields: SETTINGS.map(([k, label, def, type]) => ({ k, label, type, value: getSetting(k, def) })) });
+  res.render('admin/settings', { title: 'Ayarlar', fields: SETTINGS.map(([k, label, def, type]) => ({ k, label, type, value: getSetting(k, def) })), gateways: pay.gatewayStatus() });
 });
 
 router.post('/ayarlar', (req, res) => {
+  const gw = pay.gatewayStatus()[req.body.payment_gateway];
+  if (req.body.payment_gateway && (!gw || !gw.configured)) {
+    req.flash('error', 'Seçilen ödeme sağlayıcının API anahtarları .env dosyasında tanımlı değil.');
+    return res.redirect('/admin/ayarlar');
+  }
   for (const [k] of SETTINGS) if (k in req.body) setSetting(k, String(req.body[k]).trim());
   req.flash('success', 'Ayarlar kaydedildi.');
   res.redirect('/admin/ayarlar');

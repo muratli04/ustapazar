@@ -25,6 +25,10 @@ function maskPhone(p) {
 }
 
 const STATUS_TR = {
+  draft: 'Taslak', pending: 'Onay bekliyor', active: 'Yayında', paused: 'Durduruldu', expired: 'Süresi doldu',
+  paid: 'Ödendi', failed: 'Başarısız', resolved: 'Çözüldü',
+  listing: 'İlan yayını', featured: 'Öne çıkan', showcase: 'Vitrin', bump: 'Yukarı taşı',
+  fixed: 'Sabit fiyat', from: 'Başlangıç fiyatı', quote: 'Fiyat için görüşülür',
   open: 'Teklif bekliyor', hired: 'Usta seçildi', completed: 'Tamamlandı', cancelled: 'İptal edildi',
   sent: 'Gönderildi', accepted: 'Kabul edildi', rejected: 'Reddedildi', refunded: 'İade edildi',
   topup: 'Bakiye yükleme', quote_fee: 'Teklif ücreti', refund: 'İade', adjust: 'Düzeltme',
@@ -34,4 +38,9 @@ function newToken() {
   return crypto.randomBytes(24).toString('hex');
 }
 
-module.exports = { slugify, tl, stars, maskPhone, STATUS_TR, newToken };
+function priceText(l) {
+  if (l.price_type === 'quote' || !l.price) return 'Fiyat için görüşülür';
+  return (l.price_type === 'from' ? 'Başlangıç ' : '') + tl(l.price) + (l.price_unit ? ' / ' + l.price_unit : '');
+}
+
+module.exports = { priceText, slugify, tl, stars, maskPhone, STATUS_TR, newToken };

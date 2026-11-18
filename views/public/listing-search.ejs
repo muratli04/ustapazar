@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="breadcrumb">
+    <a href="/">Ana sayfa</a>
+    <% if (cat) { %> › <a href="/<%= cat.slug %>"><%= cat.name %></a><% } %>
+    <% if (city && cat) { %> › <a href="/<%= city.slug %>/<%= cat.slug %>"><%= city.name %></a><% } %>
+    <% if (district) { %> › <%= district.name %><% } %>
+  </div>
+  <h1><%= heading %><%= cat ? ' fiyatları ve ustaları' : '' %> <span class="muted" style="font-size:1rem;font-weight:400">(<%= total %> ilan)</span></h1>
+  <div class="side" style="grid-template-columns:260px 1fr">
+    <form class="filters" method="get" action="/ara">
+      <label style="margin-top:0">Kelime</label>
+      <input type="text" name="q" value="<%= q %>" placeholder="Örn. asma tavan">
+      <label>Kategori</label>
+      <select name="kategori">
+        <option value="">Tümü</option>
+        <% cats.forEach(c => { %><option value="<%= c.id %>" <%= cat && cat.id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+      </select>
+      <label>Şehir</label>
+      <select name="sehir" data-districts="flt-ilce">
+        <option value="">Tüm Türkiye</option>
+        <% cities.forEach(c => { %><option value="<%= c.id %>" <%= city && city.id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+      </select>
+      <label>İlçe</label>
+      <select name="ilce" id="flt-ilce" data-selected="<%= district ? district.id : '' %>"><option value="">Tümü</option></select>
+      <label>Sırala</label>
+      <select name="sirala">
+        <% [['default', 'Önerilen'], ['price_asc', 'Fiyat (düşük → yüksek)'], ['price_desc', 'Fiyat (yüksek → düşük)'], ['rating', 'En yüksek puan']].forEach(([k, t]) => { %>
+          <option value="<%= k %>" <%= sort === k ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+      <button class="btn block mt">Filtrele</button>
+    </form>
+    <div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;border:2px solid var(--brand)">
+        <div><b>📝 <%= cat ? cat.name + ' için' : 'İşin için' %> ücretsiz teklif al</b>
+          <div class="small muted">İşini anlat, <%= place ? place + ' bölgesindeki' : 'bölgendeki' %> ustalar sana fiyat göndersin. Seçtiğin iş garanti kapsamında.</div></div>
+        <a class="btn" href="/talep/yeni<%= cat ? '?kategori=' + cat.slug + (city ? '&sehir=' + city.slug : '') : '' %>">Teklif al</a>
+      </div>
+      <% if (prices && prices.n >= 3) { %>
+        <div class="grid g3" style="margin-bottom:14px">
+          <div class="stat"><b><%= util.tl(prices.mn) %></b><span>En düşük teklif</span></div>
+          <div class="stat"><b><%= util.tl(Math.round(prices.av)) %></b><span>Ortalama teklif (<%= prices.n %> teklif)</span></div>
+          <div class="stat"><b><%= util.tl(prices.mx) %></b><span>En yüksek teklif</span></div>
+        </div>
+      <% } %>
+      <% if (!rows.length) { %>
+        <div class="card center"><p class="muted">Aramana uygun ilan bulunamadı. Filtreleri genişlet ya da yukarıdan ücretsiz teklif al.</p></div>
+      <% } %>
+      <% rows.forEach(l => { %><%- include('../partials/lrow', { l }) %><% }) %>
+      <% if (pages > 1) { %>
+        <div class="pagination">
+          <% for (let i = 1; i <= pages; i++) { const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(sort !== 'default' ? { sirala: sort } : {}), sayfa: i }); %>
+            <% if (i === page) { %><span><%= i %></span><% } else { %><a href="?<%= qs %>"><%= i %></a><% } %>
+          <% } %>
+        </div>
+      <% } %>
+      <% if (reviews && reviews.length) { %>
+        <h3 class="mt">Son yorumlar</h3>
+        <div class="card">
+          <% reviews.forEach(r => { %>
+            <div class="list-item" style="display:block"><span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name.split(' ')[0] %></b>
+              <span class="small muted">· <a href="/usta/<%= r.pid %>"><%= r.business_name %></a> · <%= r.created_at.slice(0, 10) %></span><p class="mb0"><%= r.comment %></p></div>
+          <% }) %>
+        </div>
+      <% } %>
+      <% if (cat && city && !district && districts.length) { %>
+        <h3 class="mt"><%= city.name %> ilçelerinde <%= cat.name %></h3>
+        <div class="chips"><% districts.forEach(d => { %><a href="/<%= city.slug %>/<%= d.slug %>/<%= cat.slug %>"><%= d.name %></a><% }) %></div>
+      <% } %>
+      <% if (cat && !city) { %>
+        <h3 class="mt">Şehirlere göre <%= cat.name %></h3>
+        <div class="chips"><% cities.forEach(c => { %><a href="/<%= c.slug %>/<%= cat.slug %>"><%= c.name %></a><% }) %></div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

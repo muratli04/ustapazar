@@ -3,7 +3,9 @@ const fs = require('fs');
 const Database = require('better-sqlite3');
 
 const dataDir = path.join(__dirname, '..', 'data');
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+const uploadDir = process.env.UPLOAD_DIR || path.join(dataDir, 'uploads');
+fs.mkdirSync(uploadDir, { recursive: true });
+const NOW = "datetime('now','localtime')";
 
 const db = new Database(process.env.DB_PATH || path.join(dataDir, 'ustapazar.db'));
 db.pragma('journal_mode = WAL');
@@ -55,7 +57,9 @@ CREATE TABLE IF NOT EXISTS providers (
   approved INTEGER NOT NULL DEFAULT 0,
   rating_avg REAL NOT NULL DEFAULT 0,
   rating_count INTEGER NOT NULL DEFAULT 0,
-  jobs_done INTEGER NOT NULL DEFAULT 0
+  jobs_done INTEGER NOT NULL DEFAULT 0,
+  whatsapp TEXT,
+  free_used INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS provider_categories (
@@ -105,9 +109,103 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
+CREATE TABLE IF NOT EXISTS listings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
+  category_id INTEGER NOT NULL REFERENCES categories(id),
+  city_id INTEGER NOT NULL REFERENCES cities(id),
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  price_type TEXT NOT NULL DEFAULT 'from' CHECK (price_type IN ('fixed','from','quote')),
+  price INTEGER,
+  price_unit TEXT,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','pending','active','paused','rejected')),
+  reject_reason TEXT,
+  expires_at TEXT,
+  featured_until TEXT,
+  showcase_until TEXT,
+  bumped_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  views INTEGER NOT NULL DEFAULT 0,
+  phone_clicks INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS listing_districts (
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  district_id INTEGER NOT NULL REFERENCES districts(id) ON DELETE CASCADE,
+  PRIMARY KEY (listing_id, district_id)
+);
+CREATE TABLE IF NOT EXISTS listing_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  filename TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS packages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type TEXT NOT NULL CHECK (type IN ('listing','featured','showcase','bump')),
+  name TEXT NOT NULL,
+  description TEXT,
+  days INTEGER NOT NULL DEFAULT 0,
+  price INTEGER NOT NULL,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
+  listing_id INTEGER REFERENCES listings(id) ON DELETE SET NULL,
+  package_id INTEGER REFERENCES packages(id),
+  package_name TEXT NOT NULL,
+  package_type TEXT NOT NULL,
+  days INTEGER NOT NULL DEFAULT 0,
+  amount INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','failed','refunded','cancelled')),
+  gateway TEXT NOT NULL,
+  gateway_token TEXT,
+  gateway_ref TEXT,
+  error TEXT,
+  paid_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS threads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  listing_id INTEGER REFERENCES listings(id) ON DELETE SET NULL,
+  provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
+  customer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  last_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(listing_id, customer_id)
+);
+CREATE TABLE IF NOT EXISTS thread_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  read_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  PRIMARY KEY (user_id, listing_id)
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  reason TEXT NOT NULL, body TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','resolved')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+
+-- Yorum iki kaynaktan gelir: teklifle yapılan iş (request_id) ya da ilan üzerinden yazışma (listing_id)
 CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  request_id INTEGER NOT NULL UNIQUE REFERENCES requests(id) ON DELETE CASCADE,
+  request_id INTEGER UNIQUE REFERENCES requests(id) ON DELETE CASCADE,
+  listing_id INTEGER REFERENCES listings(id) ON DELETE SET NULL,
   provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
   customer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
@@ -138,15 +236,6 @@ CREATE TABLE IF NOT EXISTS complaints (
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
-CREATE TABLE IF NOT EXISTS topup_requests (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
-  amount INTEGER NOT NULL,
-  reference TEXT,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
-  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
-);
-
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
@@ -155,6 +244,10 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status, category_id, city_id);
 CREATE INDEX IF NOT EXISTS idx_quotes_provider ON quotes(provider_id);
 CREATE INDEX IF NOT EXISTS idx_messages_quote ON messages(quote_id);
+CREATE INDEX IF NOT EXISTS idx_listings_pub ON listings(status, category_id, city_id, expires_at);
+CREATE INDEX IF NOT EXISTS idx_orders_provider ON orders(provider_id);
+CREATE INDEX IF NOT EXISTS idx_tm_thread ON thread_messages(thread_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_listing_review ON reviews(provider_id, customer_id) WHERE request_id IS NULL;
 `);
 
 function getSetting(key, def) {
@@ -171,4 +264,7 @@ function recalcProviderRating(providerId) {
     .run(r.a ? Math.round(r.a * 10) / 10 : 0, r.c, providerId);
 }
 
-module.exports = { db, getSetting, setSetting, recalcProviderRating };
+// Herkese açık ilan koşulu (tablo takma adları: l = listings, p = providers, u = users)
+const PUBLIC_WHERE = `l.status='active' AND l.expires_at > ${NOW} AND p.approved=1 AND u.is_active=1`;
+
+module.exports = { db, getSetting, setSetting, recalcProviderRating, uploadDir, PUBLIC_WHERE, NOW };

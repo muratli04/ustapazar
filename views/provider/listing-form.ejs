@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <div class="breadcrumb"><a href="/pro/ilanlar">İlanlarım</a> › <%= l ? 'Düzenle' : 'Yeni ilan' %></div>
+  <h1><%= title %></h1>
+  <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+  <% if (l) { %>
+    <p class="small">Durum: <span class="badge <%= l.status %>"><%= util.STATUS_TR[l.status] %></span> · <a href="/ilan/<%= l.id %>" target="_blank">Önizle</a> · <a href="/pro/ilan/<%= l.id %>/reklam">Yayın ve reklam</a></p>
+  <% } %>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" action="<%= l ? `/pro/ilan/${l.id}/duzenle` : '/pro/ilan/yeni' %>?_csrf=<%= csrf %>">
+      <label>İlan başlığı</label>
+      <input type="text" name="title" value="<%= v.title || '' %>" maxlength="120" required placeholder="Örn. Daire boya badana - malzeme dahil, temiz işçilik">
+      <div class="row">
+        <div>
+          <label>Kategori</label>
+          <select name="category_id" required>
+            <option value="">Seç</option>
+            <% let g = null; categories.forEach(c => { if (c.group_name !== g) { if (g) { %></optgroup><% } g = c.group_name; %><optgroup label="<%= g %>"><% } %>
+              <option value="<%= c.id %>" <%= v.category_id == c.id ? 'selected' : '' %>><%= c.name %></option>
+            <% }) %></optgroup>
+          </select>
+        </div>
+        <div>
+          <label>Şehir</label>
+          <select name="city_id" data-district-checks="dchecks" required>
+            <% cities.forEach(c => { %><option value="<%= c.id %>" <%= v.city_id == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <label>Hizmet verdiğin ilçeler <span class="muted">(hiçbirini seçmezsen tüm şehir)</span></label>
+      <div class="checks" id="dchecks" data-selected="<%= (v.districts || []).join(',') %>"></div>
+      <label>Açıklama</label>
+      <textarea name="description" required minlength="30" style="min-height:180px" placeholder="Hizmete neler dahil? Malzeme kimden? Garanti veriyor musun? Ne kadar sürede bitirirsin?"><%= v.description || '' %></textarea>
+      <div class="row">
+        <div>
+          <label>Fiyat tipi</label>
+          <select name="price_type">
+            <% ['from', 'fixed', 'quote'].forEach(t => { %><option value="<%= t %>" <%= v.price_type === t ? 'selected' : '' %>><%= util.STATUS_TR[t] %></option><% }) %>
+          </select>
+        </div>
+        <div id="price-fields" class="row" style="gap:0 8px">
+          <div><label>Fiyat (TL)</label><input type="number" name="price" min="1" value="<%= v.price || '' %>"></div>
+          <div><label>Birim</label><input type="text" name="price_unit" value="<%= v.price_unit || '' %>" placeholder="m², saat, daire…"></div>
+        </div>
+      </div>
+      <label>Fotoğraflar <span class="muted">(en fazla 8, JPG/PNG/WEBP, 4 MB)</span></label>
+      <% if (photos.length) { %>
+        <div class="photo-edit" style="margin-bottom:10px">
+          <% photos.forEach((ph, i) => { %>
+            <div><img src="/uploads/<%= ph.filename %>" alt="">
+              <% if (i > 0) { %><button class="btn ghost sm" form="kapak<%= ph.id %>">Kapak yap</button><% } else { %><div class="small muted">Kapak</div><% } %>
+              <button class="btn ghost sm" style="color:var(--err)" form="sil<%= ph.id %>">Sil</button></div>
+          <% }) %>
+        </div>
+      <% } %>
+      <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple>
+      <button class="btn lg block mt"><%= l ? 'Kaydet' : 'Kaydet ve devam et' %></button>
+    </form>
+    <% photos.forEach(ph => { %>
+      <form id="sil<%= ph.id %>" method="post" action="/pro/ilan/<%= l.id %>/foto/<%= ph.id %>/sil" data-confirm="Fotoğraf silinsin mi?"><%- include('../partials/csrf') %></form>
+      <form id="kapak<%= ph.id %>" method="post" action="/pro/ilan/<%= l.id %>/foto/<%= ph.id %>/kapak"><%- include('../partials/csrf') %></form>
+    <% }) %>
+  </div>
+  <% if (l) { %>
+    <form method="post" action="/pro/ilan/<%= l.id %>/sil" data-confirm="İlan kalıcı olarak silinsin mi? Kalan reklam süreleri de silinir." class="mt">
+      <%- include('../partials/csrf') %><button class="btn danger sm">İlanı sil</button>
+    </form>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

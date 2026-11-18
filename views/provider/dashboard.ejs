@@ -13,6 +13,10 @@
     <div class="stat"><b><span class="stars">★</span> <%= p.rating_avg || '-' %></b><span><%= p.rating_count %> yorum</span></div>
   </div>
 
+  <div class="card mt" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><b>📣 Kendi ilanını aç, müşteri seni doğrudan arasın.</b><div class="small muted">Talepleri beklemeden görünür ol; öne çıkan ve vitrin paketleriyle rakiplerinin önüne geç.</div></div>
+    <a class="btn secondary" href="/pro/ilanlar">İlanlarım</a>
+  </div>
   <h2 class="mt">Sana uygun yeni talepler (<%= requests.length %>)</h2>
   <div class="card">
     <% if (!requests.length) { %>

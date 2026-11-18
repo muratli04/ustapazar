@@ -2,16 +2,20 @@
   <% [
     ['/admin', 'Genel bakış'],
     ['/admin/talepler', 'Talepler'],
-    ['/admin/kullanicilar', 'Kullanıcılar', 0],
-    ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyenler', adminCounts.pendingPros],
-    ['/admin/kategoriler', 'Kategoriler & ücretler'],
+    ['/admin/ilanlar?durum=pending', 'Onay bekleyen ilanlar', adminCounts.pendingListings],
+    ['/admin/ilanlar', 'Tüm ilanlar'],
+    ['/admin/siparisler', 'Siparişler (kartla ödemeler)'],
+    ['/admin/islemler', 'Teklif bakiyesi hareketleri'],
+    ['/admin/paketler', 'Reklam paketleri'],
+    ['/admin/kategoriler', 'Kategoriler & teklif ücretleri'],
+    ['/admin/kullanicilar', 'Kullanıcılar'],
+    ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyen ustalar', adminCounts.pendingPros],
     ['/admin/sehirler', 'Şehirler'],
     ['/admin/yorumlar', 'Yorumlar'],
-    ['/admin/islemler', 'Bakiye hareketleri'],
-    ['/admin/odemeler', 'Havale bildirimleri', adminCounts.pendingTopups],
+    ['/admin/sikayetler', 'İlan şikayetleri', adminCounts.openReports],
     ['/admin/destek', 'Destek', adminCounts.openTickets],
-    ['/admin/ayarlar', 'Ayarlar'],
+    ['/admin/ayarlar', 'Ayarlar & ödeme'],
   ].forEach(([href, label, n]) => { %>
-    <a href="<%= href %>" class="<%= path === href.split('?')[0] && (href.indexOf('?') < 0) ? 'on' : '' %>"><span><%= label %></span><% if (n) { %><span class="pill"><%= n %></span><% } %></a>
+    <a href="<%= href %>" class="<%= path === href ? 'on' : '' %>"><span><%= label %></span><% if (n) { %><span class="pill"><%= n %></span><% } %></a>
   <% }) %>
 </nav>

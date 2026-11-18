@@ -103,8 +103,9 @@ router.post('/profil', (req, res) => {
     return res.redirect('/pro/profil');
   }
   db.transaction(() => {
-    db.prepare('UPDATE providers SET business_name=?, bio=?, city_id=?, years_experience=? WHERE user_id=?')
-      .run(business, String(req.body.bio || '').trim().slice(0, 1500), cityId, Math.max(0, Math.min(60, Number(req.body.years) || 0)), req.user.id);
+    const wa = String(req.body.whatsapp || '').replace(/\D/g, '');
+    db.prepare('UPDATE providers SET business_name=?, bio=?, city_id=?, years_experience=?, whatsapp=? WHERE user_id=?')
+      .run(business, String(req.body.bio || '').trim().slice(0, 1500), cityId, Math.max(0, Math.min(60, Number(req.body.years) || 0)), wa || null, req.user.id);
     db.prepare('DELETE FROM provider_categories WHERE provider_id=?').run(req.user.id);
     db.prepare('DELETE FROM provider_cities WHERE provider_id=?').run(req.user.id);
     const iC = db.prepare('INSERT OR IGNORE INTO provider_categories VALUES(?,?)');
@@ -116,43 +117,20 @@ router.post('/profil', (req, res) => {
   res.redirect('/pro/profil');
 });
 
-// Bakiye
-const PACKAGES = [250, 500, 1000, 2500];
-
+// Bakiye (yükleme /pro/bakiye/yukle -> routes/payment.js, kartla ödeme)
 router.get('/bakiye', (req, res) => {
+  const { TOPUP_PACKAGES } = require('./payment');
+  const { activeGatewayName } = require('../payments');
   const p = db.prepare('SELECT * FROM providers WHERE user_id=?').get(req.user.id);
   const txs = db.prepare('SELECT * FROM transactions WHERE provider_id=? ORDER BY id DESC LIMIT 100').all(req.user.id);
-  const pending = db.prepare("SELECT * FROM topup_requests WHERE provider_id=? ORDER BY id DESC LIMIT 20").all(req.user.id);
-  res.render('provider/balance', {
-    title: 'Bakiyem', p, txs, pending, packages: PACKAGES,
-    mode: getSetting('payment_mode', 'demo'), iban: getSetting('iban', ''), ibanName: getSetting('iban_name', ''),
-  });
-});
-
-router.post('/bakiye/yukle', (req, res) => {
-  const amount = Number(req.body.amount);
-  if (!PACKAGES.includes(amount)) { req.flash('error', 'Geçersiz paket.'); return res.redirect('/pro/bakiye'); }
-  const mode = getSetting('payment_mode', 'demo');
-  if (mode === 'demo') {
-    // DEMO: gerçek ödeme altyapısı (iyzico / PayTR) bağlanana kadar bakiye anında yüklenir
-    db.transaction(() => {
-      db.prepare('UPDATE providers SET balance=balance+? WHERE user_id=?').run(amount, req.user.id);
-      db.prepare("INSERT INTO transactions(provider_id,amount,type,note) VALUES(?,?,'topup','Demo ödeme')").run(req.user.id, amount);
-    })();
-    req.flash('success', `${amount} TL bakiye yüklendi (demo mod).`);
-  } else {
-    const ref = String(req.body.reference || '').trim().slice(0, 100);
-    db.prepare('INSERT INTO topup_requests(provider_id,amount,reference) VALUES(?,?,?)').run(req.user.id, amount, ref);
-    req.flash('success', 'Havale bildiriminiz alındı. Ödeme kontrol edildikten sonra bakiyenize eklenecek.');
-  }
-  res.redirect('/pro/bakiye');
+  res.render('provider/balance', { title: 'Teklif bakiyem', p, txs, packages: TOPUP_PACKAGES, gateway: activeGatewayName() });
 });
 
 // Yorumlar ve cevap
 router.get('/yorumlar', (req, res) => {
-  const rows = db.prepare(`SELECT rv.*, u.name customer_name, c.name cat_name FROM reviews rv
-    JOIN users u ON u.id=rv.customer_id JOIN requests r ON r.id=rv.request_id JOIN categories c ON c.id=r.category_id
-    WHERE rv.provider_id=? ORDER BY rv.id DESC`).all(req.user.id);
+  const rows = db.prepare(`SELECT rv.*, u.name customer_name, COALESCE(c.name, l.title) cat_name FROM reviews rv
+    JOIN users u ON u.id=rv.customer_id LEFT JOIN requests r ON r.id=rv.request_id LEFT JOIN categories c ON c.id=r.category_id
+    LEFT JOIN listings l ON l.id=rv.listing_id WHERE rv.provider_id=? ORDER BY rv.id DESC`).all(req.user.id);
   res.render('provider/reviews', { title: 'Yorumlarım', rows });
 });
 

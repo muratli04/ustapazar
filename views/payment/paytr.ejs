@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <h1>Güvenli ödeme</h1>
+  <p class="muted"><%= o.package_name %> · <b><%= util.tl(o.amount) %></b> · Sipariş <%= o.code %></p>
+  <script src="https://www.paytr.com/js/iframeResizer.min.js"></script>
+  <iframe src="<%= src %>" id="paytriframe" frameborder="0" scrolling="no" style="width:100%;min-height:600px;border:0"></iframe>
+  <script>if (window.iFrameResize) iFrameResize({}, '#paytriframe');</script>
+</div>
+<%- include('../partials/footer') %>

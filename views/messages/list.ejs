@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <h1>Mesajlar</h1>
+  <div class="card">
+    <% if (!rows.length) { %><p class="center muted mb0">Henüz mesajın yok.</p><% } %>
+    <% rows.forEach(t => { const other = user.id === t.customer_id ? t.business_name : t.customer_name; %>
+      <a class="list-item" href="/mesajlar/<%= t.id %>" style="color:inherit;text-decoration:none">
+        <div style="display:flex;gap:12px">
+          <div class="avatar"><%= other.charAt(0) %></div>
+          <div><b><%= other %></b><% if (t.unread) { %> <span class="badge open"><%= t.unread %> yeni</span><% } %>
+            <div class="small muted"><%= t.title || 'Silinmiş ilan' %></div>
+            <div class="small"><%= (t.last_body || '').slice(0, 90) %></div></div>
+        </div>
+        <div class="small muted"><%= t.last_at %></div>
+      </a>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

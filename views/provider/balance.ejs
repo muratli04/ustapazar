@@ -1,6 +1,7 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <h1>Bakiyem: <%= util.tl(p.balance) %></h1>
+  <h1>Teklif bakiyem: <%= util.tl(p.balance) %></h1>
+  <p class="muted">Bakiye yalnızca taleplere teklif verirken kullanılır. İlan ve reklam paketleri ilan sayfasından ayrıca satın alınır.</p>
   <div class="side">
     <div>
       <h2>Hesap hareketleri</h2>
@@ -20,24 +21,15 @@
       </div>
     </div>
     <div class="card sticky">
-      <h3>Bakiye yükle</h3>
-      <% if (mode === 'demo') { %><p class="small flash info">Demo mod: ödeme altyapısı bağlanana kadar bakiye anında yüklenir.</p><% } else { %>
-        <p class="small">Aşağıdaki hesaba havale/EFT yap, açıklamaya e-posta adresini yaz ve bildirim gönder.</p>
-        <p class="small"><b><%= ibanName %></b><br><code><%= iban %></code></p>
-      <% } %>
+      <h3>Kartla bakiye yükle</h3>
+      <% if (gateway === 'demo') { %><p class="small flash info">Demo mod: gerçek ödeme alınmaz. Test kartı 4242 4242 4242 4242.</p><% } %>
       <form method="post" action="/pro/bakiye/yukle">
         <%- include('../partials/csrf') %>
-        <label>Paket</label>
-        <select name="amount">
-          <% packages.forEach(a => { %><option value="<%= a %>"><%= util.tl(a) %></option><% }) %>
-        </select>
-        <% if (mode !== 'demo') { %><label>Dekont / referans no</label><input type="text" name="reference" required><% } %>
-        <button class="btn block mt"><%= mode === 'demo' ? 'Yükle' : 'Havale bildirimi gönder' %></button>
+        <label>Tutar</label>
+        <select name="amount"><% packages.forEach(a => { %><option value="<%= a %>"><%= util.tl(a) %></option><% }) %></select>
+        <button class="btn block mt">🔒 Ödemeye geç</button>
       </form>
-      <% if (pending.length) { %>
-        <h3 class="mt">Bildirimlerim</h3>
-        <% pending.forEach(t => { %><div class="small"><%= util.tl(t.amount) %> · <span class="badge <%= t.status %>"><%= t.status === 'pending' ? 'Bekliyor' : t.status === 'approved' ? 'Onaylandı' : 'Reddedildi' %></span> · <%= t.created_at.slice(0, 10) %></div><% }) %>
-      <% } %>
+      <p class="small muted mt mb0">Kredi ve banka kartı kabul edilir. Fiyatlar KDV dahildir. <a href="/pro/siparisler">Makbuzlarım</a></p>
     </div>
   </div>
 </div>

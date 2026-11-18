@@ -1,0 +1,10 @@
+<a class="lcard <%= l.is_featured ? 'featured' : '' %>" href="/ilan/<%= l.id %>/<%= util.slugify(l.title) %>">
+  <div class="ph" style="<%= l.photo ? `background-image:url('/uploads/${l.photo}')` : '' %>"><%= l.photo ? '' : l.business_name.charAt(0) %></div>
+  <% if (l.is_showcase && typeof vitrin !== 'undefined') { %><span class="tag vitrin">VİTRİN</span><% } else if (l.is_featured) { %><span class="tag">ÖNE ÇIKAN</span><% } %>
+  <div class="bd">
+    <div class="t"><%= l.title %></div>
+    <div class="small muted"><%= l.business_name %> · <%= l.city_name %></div>
+    <% if (l.rating_count) { %><div class="small"><span class="stars">★</span> <%= l.rating_avg %> (<%= l.rating_count %>)</div><% } %>
+    <div class="pr"><%= util.priceText(l) %></div>
+  </div>
+</a>

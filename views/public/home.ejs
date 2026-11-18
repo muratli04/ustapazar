@@ -2,26 +2,50 @@
 <% const icons = { 'Ev Hizmetleri': '🧽', 'Tadilat': '🛠️', 'Nakliyat': '🚚', 'Özel Ders': '📚', 'Organizasyon': '🎉', 'Teknik': '💻', 'Sağlık & Güzellik': '🥗' }; %>
 <section class="hero" style="margin-top:-28px">
   <div class="wrap">
-    <h1>İhtiyacını anlat, en iyi ustalar sana teklif versin.</h1>
-    <p class="lead">Temizlik, tadilat, nakliyat, özel ders ve <%= counts.categories %>+ hizmette ücretsiz teklif al, yorumları oku, en uygununu seç.</p>
+    <h1>Ustanı iki yoldan bul: teklif al ya da ilanlardan seç.</h1>
+    <p class="lead">İşini anlat, bölgendeki ustalar sana fiyat teklifi göndersin. Ya da <%= counts.listings %> usta ilanını incele, beğendiğine hemen ulaş.</p>
     <form class="search" action="/ara" method="get">
-      <input type="text" name="q" list="catlist" placeholder="Hangi hizmeti arıyorsun? (örn. boya badana)" required>
+      <input type="text" name="q" list="catlist" placeholder="Hangi hizmeti arıyorsun? (örn. boya badana)">
       <datalist id="catlist"><% cats.forEach(c => { %><option value="<%= c.name %>"><% }) %></datalist>
       <select name="sehir">
         <option value="">Tüm Türkiye</option>
         <% cities.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
       </select>
-      <button class="btn lg">Teklif al</button>
+      <button class="btn lg">Ara</button>
     </form>
+    <div style="margin-top:14px"><a class="btn secondary" href="/talep/yeni">📝 Ücretsiz teklif al</a></div>
     <div class="trust">
-      <div><b><%= counts.providers %>+</b>onaylı hizmet veren</div>
+      <div><b><%= counts.providers %>+</b>onaylı usta</div>
+      <div><b><%= counts.listings %></b>yayında ilan</div>
       <div><b><%= counts.requests %>+</b>hizmet talebi</div>
-      <div><b>%100</b>ücretsiz teklif</div>
     </div>
   </div>
 </section>
 
 <div class="wrap">
+  <% if (showcase.length) { %>
+  <section class="section">
+    <h2>Vitrin</h2>
+    <div class="grid g4"><% showcase.forEach(l => { %><%- include('../partials/lcard', { l, vitrin: true }) %><% }) %></div>
+  </section>
+  <% } %>
+
+  <section class="section">
+    <h2>İki yol, tek hedef: doğru usta</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>📝 Teklif al</h3>
+        <p class="muted">Ne istediğini bilmiyorsan ya da fiyat karşılaştırmak istiyorsan: işini anlat, en fazla 5 usta sana fiyat teklifi göndersin. Platform üzerinden anlaştığın işler <a href="/garanti">garanti</a> kapsamında.</p>
+        <a class="btn" href="/talep/yeni">Talep oluştur</a>
+      </div>
+      <div class="card">
+        <h3>🔎 İlanlardan seç</h3>
+        <p class="muted">Ustaların fotoğraflı ilanlarını, fiyatlarını ve yorumlarını incele. Beğendiğin ustayı hemen ara, WhatsApp'tan yaz ya da mesaj gönder.</p>
+        <a class="btn secondary" href="/ara">İlanlara göz at</a>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <h2>Popüler hizmetler</h2>
     <div class="grid g4">
@@ -29,17 +53,15 @@
         <a class="cat-card" href="/<%= c.slug %>"><div class="ic"><%= icons[c.group_name] || '⭐' %></div><b><%= c.name %></b><div class="small muted"><%= c.group_name %></div></a>
       <% }) %>
     </div>
-    <p class="mt"><a href="/hizmetler">Tüm hizmetleri gör →</a></p>
   </section>
 
+  <% if (latest.length) { %>
   <section class="section">
-    <h2>Nasıl çalışır?</h2>
-    <div class="grid g3 steps">
-      <div class="card"><div class="n">1</div><h3>İhtiyacını anlat</h3><p class="muted mb0">Birkaç soruyu yanıtla, talebini 2 dakikada oluştur.</p></div>
-      <div class="card"><div class="n">2</div><h3>Teklifleri karşılaştır</h3><p class="muted mb0">Uygun hizmet verenlerden fiyat teklifleri gelsin, profil ve yorumları incele.</p></div>
-      <div class="card"><div class="n">3</div><h3>Seç ve garantili çalış</h3><p class="muted mb0">Beğendiğin teklifi kabul et, platform üzerinden anlaştığın iş garanti kapsamında.</p></div>
-    </div>
+    <h2>Son eklenen ilanlar</h2>
+    <div class="grid g4"><% latest.forEach(l => { %><%- include('../partials/lcard', { l }) %><% }) %></div>
+    <p class="mt"><a href="/ara">Tüm ilanları gör →</a></p>
   </section>
+  <% } %>
 
   <% if (reviews.length) { %>
   <section class="section">
@@ -49,8 +71,7 @@
         <div class="card">
           <div class="stars"><%= util.stars(r.rating) %></div>
           <p><%= (r.comment || '').slice(0, 180) %></p>
-          <div class="small muted"><%= r.customer_name.split(' ')[0] %> · <%= r.cat_name %> · <%= r.city_name %></div>
-          <div class="small"><a href="/usta/<%= r.pid %>"><%= r.business_name %></a></div>
+          <div class="small muted"><%= r.customer_name.split(' ')[0] %> · <a href="/usta/<%= r.pid %>"><%= r.business_name %></a></div>
         </div>
       <% }) %>
     </div>
@@ -68,8 +89,8 @@
 
   <section class="section">
     <div class="cta-band">
-      <div><h2 style="color:#fff">Usta mısın? Müşteri bulmak bu kadar kolay.</h2><p>Bölgendeki işleri gör, sadece istediğine teklif ver. Müşteri teklifini görmezse ücretin iade.</p></div>
-      <a class="btn lg" href="/hizmet-ver">Hizmet vermeye başla</a>
+      <div><h2 style="color:#fff">Usta mısın? İki kanaldan müşteri kazan.</h2><p>Gelen taleplere teklif ver, kendi ilanını aç ve öne çıkar. İlk ilanın ücretsiz.</p></div>
+      <a class="btn lg" href="/hizmet-ver">Hemen başla</a>
     </div>
   </section>
 </div>

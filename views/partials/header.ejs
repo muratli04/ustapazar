@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title ? title + ' | ' + siteName : siteName + ' - Hizmet al, teklifleri karşılaştır' %></title>
-  <meta name="description" content="<%= metaDesc || 'Temizlikten tadilata, nakliyattan özel derse yüzlerce hizmet için güvenilir profesyonellerden ücretsiz teklif al, karşılaştır, garantili çalış.' %>">
+  <title><%= title ? title + ' | ' + siteName : siteName + ' - Teklif al ya da ustayı doğrudan bul' %></title>
+  <meta name="description" content="<%= metaDesc || 'Temizlikten tadilata, nakliyattan özel derse: ücretsiz teklif al ya da usta ilanlarını inceleyip doğrudan ulaş.' %>">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23e8590c%22/><text x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22>U</text></svg>">
 </head>
@@ -14,24 +14,27 @@
     <a class="logo" href="/"><span class="dot">U</span><%= siteName %></a>
     <button class="menu-toggle" aria-label="Menü">☰</button>
     <nav class="nav">
-      <a href="/hizmetler">Hizmetler</a>
+      <a href="/ara">İlanlar</a>
       <% if (!user) { %>
-        <a href="/nasil-calisir">Nasıl çalışır?</a>
-        <a href="/hizmet-ver">Hizmet ver</a>
+        <a href="/hizmetler">Hizmetler</a>
+        <a href="/hizmet-ver">Usta mısın?</a>
         <a href="/giris">Giriş yap</a>
-        <a class="btn sm" href="/talep/yeni">Teklif al</a>
+        <a class="btn sm" href="/talep/yeni">Ücretsiz teklif al</a>
       <% } else if (user.role === 'customer') { %>
         <a href="/taleplerim">Taleplerim<% if (newQuoteCount) { %><span class="pill"><%= newQuoteCount %></span><% } %></a>
+        <a href="/mesajlar">Mesajlar<% if (unread) { %><span class="pill"><%= unread %></span><% } %></a>
+        <a href="/favorilerim">Favoriler</a>
         <a href="/destek">Destek</a>
         <a href="/hesabim">Hesabım</a>
-        <form class="inline" method="post" action="/cikis"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike nav-out" style="padding:8px 12px">Çıkış</button></form>
-        <a class="btn sm" href="/talep/yeni">Yeni talep</a>
+        <form class="inline" method="post" action="/cikis"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike" style="padding:8px 12px">Çıkış</button></form>
+        <a class="btn sm" href="/talep/yeni">Teklif al</a>
       <% } else if (user.role === 'provider') { %>
-        <a href="/pro">İşler</a>
+        <a href="/pro">Talepler</a>
         <a href="/pro/tekliflerim">Tekliflerim</a>
-        <a href="/pro/yorumlar">Yorumlar</a>
-        <a href="/pro/profil">Profilim</a>
+        <a href="/pro/ilanlar">İlanlarım</a>
+        <a href="/mesajlar">Mesajlar<% if (unread) { %><span class="pill"><%= unread %></span><% } %></a>
         <a href="/pro/bakiye">Bakiye: <b><%= util.tl(provider ? provider.balance : 0) %></b></a>
+        <a href="/pro/profil">Profil</a>
         <form class="inline" method="post" action="/cikis"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike" style="padding:8px 12px">Çıkış</button></form>
       <% } else { %>
         <a href="/admin">Yönetim</a>
