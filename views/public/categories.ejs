@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1>Tüm hizmetler</h1>
+  <div class="grid g3">
+    <% Object.entries(groups).forEach(([g, list]) => { %>
+      <div class="card">
+        <h3><%= g %></h3>
+        <% list.forEach(c => { %><div style="padding:4px 0"><a href="/<%= c.slug %>"><%= c.name %></a></div><% }) %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

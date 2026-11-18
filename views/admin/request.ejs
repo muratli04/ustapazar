@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <div class="breadcrumb"><a href="/admin/talepler">Talepler</a> › #<%= r.id %></div>
+    <h1><%= r.cat_name %> <span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></h1>
+    <div class="card">
+      <p style="white-space:pre-line"><%= r.details %></p>
+      <p class="small"><b>Konum:</b> <%= r.city_name %> <%= r.district_name || '' %> · <b>Zaman:</b> <%= r.when_text %> · <b>Bütçe:</b> <%= r.budget || '-' %></p>
+      <p class="small"><b>Müşteri:</b> <a href="/admin/kullanicilar/<%= r.customer_id %>"><%= r.customer_name %></a> · <%= r.customer_phone %> · <%= r.customer_email %></p>
+      <% if (!['cancelled', 'completed'].includes(r.status)) { %>
+        <form method="post" action="/admin/talepler/<%= r.id %>/iptal" data-confirm="Talep iptal edilsin mi?">
+          <%- include('../partials/csrf') %>
+          <label class="check"><input type="checkbox" name="refund_all" value="1" checked> Kabul edilmemiş tüm tekliflerin ücretini iade et</label>
+          <button class="btn sm danger">Talebi iptal et</button>
+        </form>
+      <% } %>
+    </div>
+    <h2 class="mt">Teklifler (<%= quotes.length %>)</h2>
+    <% quotes.forEach(q => { %>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div><a href="/admin/kullanicilar/<%= q.provider_id %>"><b><%= q.business_name %></b></a> · <%= util.tl(q.price) %> · ücret <%= util.tl(q.fee_paid) %>
+            · <span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span> <span class="small muted"><%= q.viewed_at ? 'görüldü ' + q.viewed_at : 'görülmedi' %></span></div>
+          <% if (['sent', 'rejected'].includes(q.status) && q.fee_paid > 0) { %>
+            <form method="post" action="/admin/teklif/<%= q.id %>/iade" data-confirm="Ücret iade edilsin mi?"><%- include('../partials/csrf') %><button class="btn sm secondary">Ücreti iade et</button></form>
+          <% } %>
+        </div>
+        <p class="small"><%= q.message %></p>
+        <% if (q.messages.length) { %>
+          <div class="msgs"><% q.messages.forEach(m => { %><div class="msg <%= m.sender_id === r.customer_id ? '' : 'me' %>"><%= m.body %><small><%= m.sender_name %> · <%= m.created_at %></small></div><% }) %></div>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

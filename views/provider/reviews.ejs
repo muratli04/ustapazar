@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <h1>Yorumlarım</h1>
+  <div class="card">
+    <% if (!rows.length) { %><p class="center muted">Henüz yorum yok. İşini bitirdiğin müşterilerden değerlendirme istemeyi unutma.</p><% } %>
+    <% rows.forEach(r => { %>
+      <div class="list-item" style="display:block">
+        <div><span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name %></b> · <span class="muted small"><%= r.cat_name %> · <%= r.created_at.slice(0, 10) %></span>
+          <% if (!r.is_visible) { %><span class="badge cancelled">Gizlendi</span><% } %></div>
+        <p><%= r.comment || '' %></p>
+        <form method="post" action="/pro/yorumlar/<%= r.id %>/cevap" style="display:flex;gap:8px">
+          <%- include('../partials/csrf') %>
+          <input type="text" name="reply" value="<%= r.reply || '' %>" placeholder="Yoruma herkese açık cevap yaz…" maxlength="1000">
+          <button class="btn secondary sm">Kaydet</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

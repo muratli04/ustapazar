@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1>Tekliflerim</h1>
+  <div class="table-wrap">
+    <table>
+      <tr><th>#</th><th>Hizmet</th><th>Müşteri</th><th>Fiyat</th><th>Ücret</th><th>Durum</th><th>Görüldü</th><th>Mesaj</th><th>Tarih</th></tr>
+      <% if (!rows.length) { %><tr><td colspan="9" class="center muted">Henüz teklif vermedin. <a href="/pro">Uygun taleplere göz at</a></td></tr><% } %>
+      <% rows.forEach(q => { %>
+        <tr>
+          <td><a href="/pro/teklif/<%= q.id %>"><%= q.id %></a></td>
+          <td><a href="/pro/teklif/<%= q.id %>"><%= q.cat_name %></a><div class="small muted"><%= q.city_name %></div></td>
+          <td><%= q.customer_name %></td>
+          <td><%= util.tl(q.price) %></td>
+          <td><%= util.tl(q.fee_paid) %></td>
+          <td><span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span></td>
+          <td><%= q.viewed_at ? '✓' : '-' %></td>
+          <td><%= q.msg_count %></td>
+          <td class="small"><%= q.created_at %></td>
+        </tr>
+      <% }) %>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

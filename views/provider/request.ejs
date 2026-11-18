@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="breadcrumb"><a href="/pro">İşler</a> › Talep #<%= r.id %></div>
+  <div class="side">
+    <div class="card">
+      <h1><%= r.cat_name %></h1>
+      <p class="small muted"><%= r.city_name %><%= r.district_name ? ' / ' + r.district_name : '' %> · <%= r.created_at %> · <%= r.quote_count %>/<%= r.max_quotes %> teklif verildi</p>
+      <p style="white-space:pre-line"><%= r.details %></p>
+      <p class="small"><b>Zaman:</b> <%= r.when_text || '-' %> · <b>Bütçe:</b> <%= r.budget || '-' %></p>
+      <p class="small"><b>Müşteri:</b> <%= r.customer_name %> · <b>Tel:</b> <%= r.customer_phone %> <span class="muted">(teklif verince açılır)</span></p>
+
+      <% if (r.status !== 'open') { %>
+        <div class="flash info">Bu talep artık teklif almıyor.</div>
+      <% } else { %>
+        <h3 class="mt">Teklifini gönder</h3>
+        <form method="post" action="/pro/talep/<%= r.id %>/teklif" data-confirm="Teklif ücreti olarak bakiyenden <%= r.quote_fee %> TL düşülecek. Onaylıyor musun?">
+          <%- include('../partials/csrf') %>
+          <label>Fiyatın (TL)</label>
+          <input type="number" name="price" min="1" required placeholder="Örn. 18000">
+          <label>Müşteriye mesajın</label>
+          <textarea name="message" required minlength="15" placeholder="Fiyata neler dahil, ne zaman başlayabilirsin, kaç günde bitirirsin? Kendini kısaca tanıt."></textarea>
+          <button class="btn lg block mt" <%= !p.approved || p.balance < r.quote_fee ? 'disabled' : '' %>>Teklif gönder (<%= util.tl(r.quote_fee) %>)</button>
+        </form>
+        <% if (!p.approved) { %><p class="small" style="color:var(--err)">Profilin onaylanınca teklif verebilirsin.</p><% } %>
+        <% if (p.balance < r.quote_fee) { %><p class="small" style="color:var(--err)">Bakiyen yetersiz. <a href="/pro/bakiye">Bakiye yükle</a></p><% } %>
+      <% } %>
+    </div>
+    <div class="card sticky">
+      <h3>Bakiyen: <%= util.tl(p.balance) %></h3>
+      <ul class="small" style="padding-left:18px">
+        <li>Bu kategoride teklif ücreti <b><%= util.tl(r.quote_fee) %></b>.</li>
+        <li>Bir talebe en fazla <%= r.max_quotes %> hizmet veren teklif verebilir.</li>
+        <% if (refundHours > 0) { %><li>Müşteri teklifini <%= refundHours %> saat içinde görmezse ya da talebi iptal ederse ücret <b>otomatik iade</b> edilir.</li><% } %>
+        <li>Teklif verince müşterinin telefonu ve mesajlaşma açılır.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

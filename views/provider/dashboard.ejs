@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1>Merhaba <%= user.name.split(' ')[0] %> 👋</h1>
+  <% if (!p.approved) { %>
+    <div class="flash info">Profilin inceleniyor. Onaylandıktan sonra taleplere teklif verebileceksin. Bu sırada <a href="/pro/profil">profilini</a> eksiksiz doldur.</div>
+  <% } %>
+  <% if (!catCount) { %><div class="flash error">Hiç kategori seçmemişsin, talep göremezsin. <a href="/pro/profil">Kategori ekle</a></div><% } %>
+
+  <div class="grid g4">
+    <div class="stat"><b><%= util.tl(p.balance) %></b><span>Bakiye · <a href="/pro/bakiye">Yükle</a></span></div>
+    <div class="stat"><b><%= stats.total || 0 %></b><span>Verilen teklif</span></div>
+    <div class="stat"><b><%= stats.won || 0 %></b><span>Kazanılan iş</span></div>
+    <div class="stat"><b><span class="stars">★</span> <%= p.rating_avg || '-' %></b><span><%= p.rating_count %> yorum</span></div>
+  </div>
+
+  <h2 class="mt">Sana uygun yeni talepler (<%= requests.length %>)</h2>
+  <div class="card">
+    <% if (!requests.length) { %>
+      <p class="center muted">Şu an hizmet alanında açık talep yok. Daha fazla iş görmek için <a href="/pro/profil">kategori ve şehir ekleyebilirsin</a>.</p>
+    <% } %>
+    <% requests.forEach(r => { %>
+      <div class="list-item">
+        <div>
+          <a href="/pro/talep/<%= r.id %>"><b><%= r.cat_name %></b></a> · <%= r.city_name %><%= r.district_name ? ' / ' + r.district_name : '' %>
+          <div class="small"><%= r.details.slice(0, 160) %><%= r.details.length > 160 ? '…' : '' %></div>
+          <div class="small muted"><%= r.when_text || '' %><%= r.budget ? ' · Bütçe: ' + r.budget : '' %> · <%= r.created_at %></div>
+        </div>
+        <div style="text-align:right;min-width:150px">
+          <div class="small muted"><%= r.quote_count %>/<%= r.max_quotes %> teklif</div>
+          <div class="small">Teklif ücreti: <b><%= util.tl(r.quote_fee) %></b></div>
+          <a class="btn sm" style="margin-top:6px" href="/pro/talep/<%= r.id %>">İncele</a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

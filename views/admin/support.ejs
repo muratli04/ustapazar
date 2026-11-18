@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Destek talepleri</h1>
+    <% if (!rows.length) { %><div class="card center muted">Destek talebi yok.</div><% } %>
+    <% rows.forEach(c => { %>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div><b><%= c.subject %></b> <span class="badge <%= c.status %>"><%= c.status === 'open' ? 'Açık' : 'Çözüldü' %></span>
+            <div class="small muted"><a href="/admin/kullanicilar/<%= c.user_id %>"><%= c.user_name %></a> (<%= c.email %>) · <%= c.created_at %>
+              <% if (c.request_id) { %> · <a href="/admin/talepler/<%= c.request_id %>">Talep #<%= c.request_id %></a><% } %></div></div>
+        </div>
+        <p style="white-space:pre-line"><%= c.body %></p>
+        <form method="post" action="/admin/destek/<%= c.id %>">
+          <%- include('../partials/csrf') %>
+          <textarea name="admin_note" placeholder="Kullanıcıya görünecek cevap" style="min-height:70px"><%= c.admin_note || '' %></textarea>
+          <label class="check"><input type="checkbox" name="resolve" value="1" <%= c.status === 'resolved' ? 'checked' : '' %>> Çözüldü olarak işaretle</label>
+          <button class="btn sm">Kaydet</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

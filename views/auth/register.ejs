@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow">
+  <div class="card">
+    <h1>Üye ol</h1>
+    <p class="muted">Ücretsiz üye ol, ihtiyacın olan hizmet için dakikalar içinde teklif al.</p>
+    <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+    <form method="post" action="/kayit">
+      <%- include('../partials/csrf') %>
+      <label>Ad soyad</label>
+      <input type="text" name="name" value="<%= v.name || '' %>" required>
+      <label>E-posta</label>
+      <input type="email" name="email" value="<%= v.email || '' %>" required>
+      <label>Cep telefonu</label>
+      <input type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required>
+      <label>Şifre</label>
+      <input type="password" name="password" minlength="6" required autocomplete="new-password">
+      <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">KVKK metnini</a> okudum, kabul ediyorum.</span></label>
+      <button class="btn block mt">Üye ol</button>
+    </form>
+    <p class="center small mt">Zaten üye misin? <a href="/giris">Giriş yap</a></p>
+  </div>
+</div>
+<%- include('../partials/footer') %>

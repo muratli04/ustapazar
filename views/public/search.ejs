@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <h1>"<%= q %>" için sonuçlar</h1>
+  <div class="card">
+    <% if (!results.length) { %>
+      <p>Aradığın hizmeti bulamadık. <a href="/hizmetler">Tüm hizmetlere göz at</a> ya da <a href="/talep/yeni">genel bir talep oluştur</a>.</p>
+    <% } %>
+    <div class="chips"><% results.forEach(c => { %><a href="/<%= c.slug %>"><%= c.name %></a><% }) %></div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

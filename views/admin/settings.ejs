@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Ayarlar</h1>
+    <div class="card">
+      <form method="post" action="/admin/ayarlar">
+        <%- include('../partials/csrf') %>
+        <% fields.forEach(f => { %>
+          <label><%= f.label %></label>
+          <% if (f.k === 'payment_mode') { %>
+            <select name="payment_mode"><option value="demo" <%= f.value === 'demo' ? 'selected' : '' %>>demo (anında yükleme, test için)</option><option value="havale" <%= f.value === 'havale' ? 'selected' : '' %>>havale (yönetici onaylı)</option></select>
+          <% } else { %>
+            <input type="<%= f.type %>" name="<%= f.k %>" value="<%= f.value %>">
+          <% } %>
+        <% }) %>
+        <button class="btn mt">Kaydet</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

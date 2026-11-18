@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Kategoriler ve teklif ücretleri</h1>
+    <div class="card">
+      <h3>Yeni kategori</h3>
+      <form method="post" action="/admin/kategoriler">
+        <%- include('../partials/csrf') %>
+        <div class="row">
+          <div><label>Ad</label><input type="text" name="name" required></div>
+          <div><label>Grup</label><input type="text" name="group_name" list="groups" value="Diğer"></div>
+        </div>
+        <datalist id="groups"><% [...new Set(rows.map(r => r.group_name))].forEach(g => { %><option value="<%= g %>"><% }) %></datalist>
+        <div class="row">
+          <div><label>Teklif ücreti (TL)</label><input type="number" name="quote_fee" min="0" value="50"></div>
+          <div><label>Açıklama</label><input type="text" name="description"></div>
+        </div>
+        <button class="btn mt">Ekle</button>
+      </form>
+    </div>
+    <div class="table-wrap mt">
+      <table>
+        <tr><th>Ad / Grup / Açıklama</th><th>Ücret</th><th>Aktif</th><th>Talep</th><th>Usta</th><th></th></tr>
+        <% rows.forEach(c => { %>
+          <tr>
+              <td>
+                <form method="post" action="/admin/kategoriler/<%= c.id %>" id="cf<%= c.id %>"><%- include('../partials/csrf') %></form>
+                <input form="cf<%= c.id %>" type="text" name="name" value="<%= c.name %>" style="margin-bottom:4px">
+                <input form="cf<%= c.id %>" type="text" name="group_name" value="<%= c.group_name %>" style="margin-bottom:4px">
+                <input form="cf<%= c.id %>" type="text" name="description" value="<%= c.description || '' %>">
+                <div class="small muted">/<%= c.slug %></div>
+              </td>
+              <td style="width:110px"><input form="cf<%= c.id %>" type="number" name="quote_fee" min="0" value="<%= c.quote_fee %>"></td>
+              <td><input form="cf<%= c.id %>" type="checkbox" name="is_active" value="1" <%= c.is_active ? 'checked' : '' %>></td>
+              <td><%= c.req_count %></td>
+              <td><%= c.pro_count %></td>
+              <td><button class="btn sm secondary" form="cf<%= c.id %>">Kaydet</button></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

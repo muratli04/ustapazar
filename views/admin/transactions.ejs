@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Bakiye hareketleri</h1>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Tarih</th><th>Hizmet veren</th><th>Tür</th><th>Not</th><th>Tutar</th><th></th></tr>
+        <% rows.forEach(t => { %>
+          <tr>
+            <td class="small"><%= t.created_at %></td>
+            <td><a href="/admin/kullanicilar/<%= t.provider_id %>"><%= t.business_name %></a></td>
+            <td><span class="badge <%= t.type %>"><%= util.STATUS_TR[t.type] %></span></td>
+            <td class="small"><%= t.note %></td>
+            <td><b><%= util.tl(t.amount) %></b></td>
+            <td><% if (t.type === 'quote_fee' && t.quote_id && ['sent', 'rejected'].includes(t.quote_status)) { %>
+              <form method="post" action="/admin/teklif/<%= t.quote_id %>/iade" data-confirm="İade edilsin mi?"><%- include('../partials/csrf') %><button class="btn sm secondary">İade</button></form>
+            <% } %></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

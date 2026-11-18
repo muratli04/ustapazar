@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Yorumlar</h1>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Puan</th><th>Hizmet veren</th><th>Müşteri</th><th>Yorum</th><th>Tarih</th><th></th></tr>
+        <% rows.forEach(r => { %>
+          <tr style="<%= r.is_visible ? '' : 'opacity:.55' %>">
+            <td class="stars"><%= util.stars(r.rating) %></td>
+            <td><a href="/admin/kullanicilar/<%= r.provider_id %>"><%= r.business_name %></a></td>
+            <td><%= r.customer_name %></td>
+            <td class="small"><%= r.comment %><% if (r.reply) { %><div class="muted">↳ <%= r.reply %></div><% } %></td>
+            <td class="small"><%= r.created_at %></td>
+            <td><form method="post" action="/admin/yorumlar/<%= r.id %>/gorunurluk"><%- include('../partials/csrf') %><button class="btn sm secondary"><%= r.is_visible ? 'Gizle' : 'Yayınla' %></button></form></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

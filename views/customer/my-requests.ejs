@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1 class="mb0">Taleplerim</h1>
+    <a class="btn" href="/talep/yeni">+ Yeni talep</a>
+  </div>
+  <div class="card mt">
+    <% if (!rows.length) { %>
+      <p class="center muted">Henüz talebin yok. <a href="/talep/yeni">İlk talebini oluştur</a>, dakikalar içinde teklif gelsin.</p>
+    <% } %>
+    <% rows.forEach(r => { %>
+      <div class="list-item">
+        <div>
+          <a href="/talep/<%= r.id %>"><b><%= r.cat_name %></b></a> · <span class="muted"><%= r.city_name %></span>
+          <div class="small muted"><%= r.details.slice(0, 110) %><%= r.details.length > 110 ? '…' : '' %></div>
+          <div class="small muted">#<%= r.id %> · <%= r.created_at %></div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span>
+          <div class="small mt" style="margin-top:6px"><b><%= r.quote_count %></b> teklif<% if (r.new_count) { %> · <span style="color:var(--brand)"><%= r.new_count %> yeni</span><% } %></div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

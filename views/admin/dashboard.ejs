@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Genel bakış</h1>
+    <div class="grid g4">
+      <div class="stat"><b><%= util.tl(stats.revenue30) %></b><span>Son 30 gün net gelir</span></div>
+      <div class="stat"><b><%= util.tl(stats.revenue) %></b><span>Toplam net gelir</span></div>
+      <div class="stat"><b><%= stats.requests %></b><span>Toplam talep (<%= stats.open %> açık)</span></div>
+      <div class="stat"><b><%= stats.requests ? Math.round(stats.hired * 100 / stats.requests) : 0 %>%</b><span>Eşleşme oranı</span></div>
+      <div class="stat"><b><%= stats.customers %></b><span>Müşteri</span></div>
+      <div class="stat"><b><%= stats.providers %></b><span>Hizmet veren</span></div>
+      <div class="stat"><b><%= stats.quotes %></b><span>Teklif</span></div>
+      <div class="stat"><b style="color:<%= stats.noQuote ? 'var(--err)' : 'inherit' %>"><%= stats.noQuote %></b><span>24 saattir teklifsiz talep</span></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3>Son 14 gün talepler</h3>
+        <% const mx = Math.max(1, ...daily.map(d => d.c)); %>
+        <div class="bars"><% daily.forEach(d => { %><div style="height:<%= Math.round(d.c * 100 / mx) %>%" title="<%= d.d %>"><span><%= d.c %></span></div><% }) %></div>
+        <% if (!daily.length) { %><p class="muted small">Veri yok.</p><% } %>
+      </div>
+      <div class="card">
+        <h3>En çok talep alan kategoriler</h3>
+        <% topCats.forEach(c => { %><div style="display:flex;justify-content:space-between;padding:4px 0"><span><%= c.name %></span><b><%= c.c %></b></div><% }) %>
+      </div>
+    </div>
+    <h2 class="mt">Son talepler</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Hizmet</th><th>Şehir</th><th>Müşteri</th><th>Teklif</th><th>Durum</th><th>Tarih</th></tr>
+        <% latest.forEach(r => { %>
+          <tr><td><a href="/admin/talepler/<%= r.id %>"><%= r.id %></a></td><td><%= r.cat_name %></td><td><%= r.city_name %></td><td><%= r.customer_name %></td>
+            <td><%= r.quote_count %>/<%= r.max_quotes %></td><td><span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></td><td class="small"><%= r.created_at %></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

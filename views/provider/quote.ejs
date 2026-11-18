@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="breadcrumb"><a href="/pro/tekliflerim">Tekliflerim</a> › #<%= q.id %></div>
+  <div class="side">
+    <div>
+      <div class="card">
+        <h1><%= q.cat_name %> <span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span></h1>
+        <p class="small muted"><%= q.city_name %><%= q.district_name ? ' / ' + q.district_name : '' %> · Talep tarihi <%= q.req_created %></p>
+        <p style="white-space:pre-line"><%= q.details %></p>
+        <p class="small"><b>Zaman:</b> <%= q.when_text || '-' %> · <b>Bütçe:</b> <%= q.budget || '-' %></p>
+        <hr style="border:0;border-top:1px solid var(--line)">
+        <p><b>Teklifin: <%= util.tl(q.price) %></b></p>
+        <p class="small" style="white-space:pre-line"><%= q.message %></p>
+        <p class="small muted">Müşteri teklifi <%= q.viewed_at ? q.viewed_at + ' tarihinde gördü.' : 'henüz görmedi.' %></p>
+        <% if (q.status === 'accepted') { %><div class="flash success">Tebrikler, müşteri teklifini kabul etti! 🎉</div><% } %>
+      </div>
+      <div class="card" id="mesajlar">
+        <h3>Mesajlar</h3>
+        <div class="msgs">
+          <% if (!messages.length) { %><p class="small muted">Henüz mesaj yok. Müşteriye soru sorabilir ya da kendini tanıtabilirsin.</p><% } %>
+          <% messages.forEach(m => { %>
+            <div class="msg <%= m.sender_id === user.id ? 'me' : '' %>"><%= m.body %><small><%= m.sender_name %> · <%= m.created_at %></small></div>
+          <% }) %>
+        </div>
+        <% if (['sent', 'accepted'].includes(q.status) && ['open', 'hired'].includes(q.req_status)) { %>
+          <form method="post" action="/teklif/<%= q.id %>/mesaj" style="display:flex;gap:8px">
+            <%- include('../partials/csrf') %>
+            <input type="text" name="body" placeholder="Mesaj yaz…" required maxlength="2000">
+            <button class="btn">Gönder</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+    <div class="card sticky">
+      <h3>Müşteri</h3>
+      <p><b><%= q.customer_name %></b><br>
+        📞 <a href="tel:<%= q.customer_phone %>"><%= q.customer_phone %></a><br>
+        ✉️ <a href="mailto:<%= q.customer_email %>"><%= q.customer_email %></a></p>
+      <p class="small muted">Ödenen teklif ücreti: <%= util.tl(q.fee_paid) %></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

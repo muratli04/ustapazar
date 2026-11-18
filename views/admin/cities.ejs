@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Şehir ve ilçeler</h1>
+    <div class="card">
+      <h3>Yeni şehir</h3>
+      <form method="post" action="/admin/sehirler">
+        <%- include('../partials/csrf') %>
+        <div class="row">
+          <div><label>Şehir adı</label><input type="text" name="name" required></div>
+          <div><label>İlçeler (virgülle ayır)</label><input type="text" name="districts" placeholder="Merkez, Kuşadası, Didim"></div>
+        </div>
+        <button class="btn mt">Ekle</button>
+      </form>
+    </div>
+    <% cities.forEach(c => { %>
+      <div class="card">
+        <h3><%= c.name %> <span class="muted small">/<%= c.slug %></span></h3>
+        <div class="chips"><% c.districts.forEach(d => { %><span class="chip"><%= d.name %></span><% }) %></div>
+        <form method="post" action="/admin/sehirler/<%= c.id %>/ilce" style="display:flex;gap:8px;margin-top:10px">
+          <%- include('../partials/csrf') %>
+          <input type="text" name="districts" placeholder="İlçe ekle (virgülle birden fazla)">
+          <button class="btn sm secondary">Ekle</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

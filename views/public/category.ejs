@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="breadcrumb">
+    <a href="/">Ana sayfa</a> › <a href="/<%= cat.slug %>"><%= cat.name %></a>
+    <% if (city) { %> › <a href="/<%= city.slug %>/<%= cat.slug %>"><%= city.name %></a><% } %>
+    <% if (district) { %> › <%= district.name %><% } %>
+  </div>
+  <div class="side">
+    <div>
+      <h1><%= place ? place + ' ' : '' %><%= cat.name %> Fiyat Teklifi Al, Karşılaştır</h1>
+      <p class="muted"><%= place ? place + ' civarında ' : '' %><b><%= providers.length %></b> <%= cat.name %> hizmet vereni hazır. <%= cat.description || '' %></p>
+
+      <% if (prices && prices.n >= 3) { %>
+        <div class="card">
+          <h3><%= place || 'Türkiye' %> <%= cat.name %> fiyatları</h3>
+          <div class="grid g3">
+            <div class="stat"><b><%= util.tl(prices.mn) %></b><span>En düşük teklif</span></div>
+            <div class="stat"><b><%= util.tl(Math.round(prices.av)) %></b><span>Ortalama teklif</span></div>
+            <div class="stat"><b><%= util.tl(prices.mx) %></b><span>En yüksek teklif</span></div>
+          </div>
+          <p class="small muted mb0" style="margin-top:8px"><%= prices.n %> gerçek teklife göre hesaplanmıştır.</p>
+        </div>
+      <% } %>
+
+      <h2 class="mt">Öne çıkan hizmet verenler</h2>
+      <div class="card">
+        <% if (!providers.length) { %><p class="muted">Bu bölgede henüz kayıtlı hizmet veren yok. Talep oluşturursan yakın bölgelerdeki ustalar da görebilir.</p><% } %>
+        <% providers.forEach(p => { %>
+          <div class="list-item">
+            <div style="display:flex;gap:12px">
+              <div class="avatar"><%= p.business_name.charAt(0) %></div>
+              <div>
+                <a href="/usta/<%= p.user_id %>"><b><%= p.business_name %></b></a>
+                <div class="small"><span class="stars"><%= util.stars(p.rating_avg) %></span> <%= p.rating_avg || '-' %> (<%= p.rating_count %>) · <%= p.jobs_done %> iş · <%= p.city_name %></div>
+                <div class="small muted"><%= (p.bio || '').slice(0, 140) %><%= (p.bio || '').length > 140 ? '…' : '' %></div>
+              </div>
+            </div>
+            <a class="btn secondary sm" href="/usta/<%= p.user_id %>">Profil</a>
+          </div>
+        <% }) %>
+      </div>
+
+      <% if (reviews.length) { %>
+        <h2 class="mt">Son yorumlar</h2>
+        <div class="card">
+          <% reviews.forEach(r => { %>
+            <div class="list-item" style="display:block">
+              <span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name.split(' ')[0] %></b>
+              <span class="small muted">· <%= r.district_name ? r.district_name + ', ' : '' %><%= r.city_name %> · <%= r.created_at.slice(0, 10) %></span>
+              <p class="mb0"><%= r.comment %></p>
+              <div class="small">Hizmet veren: <a href="/usta/<%= r.pid %>"><%= r.business_name %></a></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (districts.length) { %>
+        <h2 class="mt"><%= city.name %> ilçelerinde <%= cat.name %></h2>
+        <div class="chips"><% districts.forEach(d => { %><a href="/<%= city.slug %>/<%= d.slug %>/<%= cat.slug %>"><%= d.name %></a><% }) %></div>
+      <% } %>
+      <% if (cities.length) { %>
+        <h2 class="mt">Şehirlere göre <%= cat.name %></h2>
+        <div class="chips"><% cities.forEach(c => { %><a href="/<%= c.slug %>/<%= cat.slug %>"><%= c.name %> <%= cat.name %></a><% }) %></div>
+      <% } %>
+      <% if (related.length) { %>
+        <h2 class="mt">İlgili hizmetler</h2>
+        <div class="chips"><% related.forEach(c => { %><a href="/<%= city ? city.slug + '/' : '' %><%= c.slug %>"><%= c.name %></a><% }) %></div>
+      <% } %>
+    </div>
+
+    <div class="card sticky">
+      <h3><%= cat.name %> için ücretsiz teklif al</h3>
+      <p class="small muted">Talebini oluştur, en fazla 5 hizmet verenden fiyat teklifi gelsin.</p>
+      <a class="btn lg block" href="/talep/yeni?kategori=<%= cat.slug %><%= city ? '&sehir=' + city.slug : '' %>">Teklif al</a>
+      <ul class="small" style="padding-left:18px;margin-bottom:0">
+        <li>Teklif almak ücretsiz</li><li>Gerçek müşteri yorumları</li><li>Garantili hizmet</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

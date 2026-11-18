@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Kullanıcılar</h1>
+    <div class="tabs">
+      <a href="/admin/kullanicilar" class="<%= !role ? 'on' : '' %>">Tümü</a>
+      <a href="/admin/kullanicilar?rol=customer" class="<%= role === 'customer' ? 'on' : '' %>">Müşteriler</a>
+      <a href="/admin/kullanicilar?rol=provider" class="<%= role === 'provider' && !pending ? 'on' : '' %>">Hizmet verenler</a>
+      <a href="/admin/kullanicilar?rol=provider&bekleyen=1" class="<%= pending ? 'on' : '' %>">Onay bekleyenler</a>
+      <a href="/admin/kullanicilar?rol=admin" class="<%= role === 'admin' ? 'on' : '' %>">Yöneticiler</a>
+    </div>
+    <form method="get" style="display:flex;gap:8px;margin-bottom:12px">
+      <% if (role) { %><input type="hidden" name="rol" value="<%= role %>"><% } %>
+      <input type="text" name="q" value="<%= q %>" placeholder="Ad, e-posta, telefon, firma ara">
+      <button class="btn secondary">Ara</button>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Ad</th><th>Rol</th><th>İletişim</th><th>Bakiye</th><th>Durum</th><th></th></tr>
+        <% rows.forEach(u => { %>
+          <tr>
+            <td><%= u.id %></td>
+            <td><a href="/admin/kullanicilar/<%= u.id %>"><b><%= u.business_name || u.name %></b></a><% if (u.business_name) { %><div class="small muted"><%= u.name %></div><% } %></td>
+            <td><%= { customer: 'Müşteri', provider: 'Hizmet veren', admin: 'Yönetici' }[u.role] %></td>
+            <td class="small"><%= u.email %><br><%= u.phone %></td>
+            <td><%= u.role === 'provider' ? util.tl(u.balance) : '-' %></td>
+            <td>
+              <% if (!u.is_active) { %><span class="badge cancelled">Askıda</span><% } %>
+              <% if (u.role === 'provider') { %><span class="badge <%= u.approved ? 'approved' : 'pending' %>"><%= u.approved ? 'Onaylı' : 'Onay bekliyor' %></span><% } %>
+            </td>
+            <td style="white-space:nowrap">
+              <% if (u.role === 'provider') { %>
+                <form class="inline" method="post" action="/admin/kullanicilar/<%= u.id %>/onay"><%- include('../partials/csrf') %><button class="btn sm <%= u.approved ? 'secondary' : 'ok' %>"><%= u.approved ? 'Onayı kaldır' : 'Onayla' %></button></form>
+              <% } %>
+              <a class="btn sm secondary" href="/admin/kullanicilar/<%= u.id %>">Detay</a>
+            </td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

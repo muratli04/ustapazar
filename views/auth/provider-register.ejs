@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <div class="side">
+    <div class="card">
+      <h1>Hizmet ver, müşteri kazan</h1>
+      <p class="muted">Bölgendeki müşterilerin taleplerini gör, sadece istediğin işlere teklif ver.</p>
+      <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+      <form method="post" action="/hizmet-ver">
+        <%- include('../partials/csrf') %>
+        <div class="row">
+          <div><label>Ad soyad</label><input type="text" name="name" value="<%= v.name || '' %>" required></div>
+          <div><label>Firma / görünen ad</label><input type="text" name="business_name" value="<%= v.business_name || '' %>" required></div>
+        </div>
+        <div class="row">
+          <div><label>E-posta</label><input type="email" name="email" value="<%= v.email || '' %>" required></div>
+          <div><label>Cep telefonu</label><input type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required></div>
+        </div>
+        <div class="row">
+          <div><label>Şifre</label><input type="password" name="password" minlength="6" required autocomplete="new-password"></div>
+          <div><label>Tecrübe (yıl)</label><input type="number" name="years" min="0" max="60" value="<%= v.years || '' %>"></div>
+        </div>
+        <label>Bulunduğun şehir</label>
+        <select name="city_id" required>
+          <option value="">Seç</option>
+          <% cities.forEach(c => { %><option value="<%= c.id %>" <%= v.city_id == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+        </select>
+        <label>Hizmet verdiğin kategoriler</label>
+        <div class="checks">
+          <% let g = null; categories.forEach(c => { if (c.group_name !== g) { g = c.group_name; %><div class="grp"><%= g %></div><% } %>
+            <label><input type="checkbox" name="cats" value="<%= c.id %>" <%= v.cats.includes(c.id) ? 'checked' : '' %>> <%= c.name %></label>
+          <% }) %>
+        </div>
+        <label>Başka hangi şehirlere hizmet veriyorsun? <span class="muted">(isteğe bağlı)</span></label>
+        <div class="checks">
+          <% cities.forEach(c => { %><label><input type="checkbox" name="cities" value="<%= c.id %>" <%= v.cities.includes(c.id) ? 'checked' : '' %>> <%= c.name %></label><% }) %>
+        </div>
+        <label>Kendini tanıt</label>
+        <textarea name="bio" placeholder="Tecrübeni, çalışma şeklini, neden seni seçmeleri gerektiğini anlat."><%= v.bio || '' %></textarea>
+        <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Hizmet veren sözleşmesini</a> ve <a href="/kvkk" target="_blank">KVKK metnini</a> kabul ediyorum.</span></label>
+        <button class="btn lg block mt">Kaydı tamamla</button>
+      </form>
+    </div>
+    <div class="card sticky">
+      <h3>Nasıl çalışır?</h3>
+      <ol class="small" style="padding-left:18px">
+        <li>Kategorilerini ve hizmet bölgeni seç.</li>
+        <li>Bölgendeki yeni talepleri panelinde gör.</li>
+        <li>Beğendiğin işe fiyatını yaz, teklif gönder. Her teklifin kategoriye göre küçük bir ücreti var.</li>
+        <li>Müşterinin telefonu teklif verince açılır, hemen iletişime geç.</li>
+      </ol>
+      <% if (bonus > 0) { %><div class="flash success small">Yeni üyelere <b><%= util.tl(bonus) %></b> hoş geldin bakiyesi!</div><% } %>
+      <p class="small muted">Müşteri teklifini görmezse teklif ücretin otomatik olarak iade edilir.</p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

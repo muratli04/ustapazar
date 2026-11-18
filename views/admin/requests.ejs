@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Talepler</h1>
+    <div class="tabs">
+      <a href="/admin/talepler" class="<%= !status ? 'on' : '' %>">Tümü</a>
+      <% ['open', 'hired', 'completed', 'cancelled'].forEach(s => { %><a href="/admin/talepler?durum=<%= s %>" class="<%= status === s ? 'on' : '' %>"><%= util.STATUS_TR[s] %></a><% }) %>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Hizmet</th><th>Şehir</th><th>Müşteri</th><th>Detay</th><th>Teklif</th><th>Durum</th><th>Tarih</th></tr>
+        <% rows.forEach(r => { %>
+          <tr><td><a href="/admin/talepler/<%= r.id %>"><%= r.id %></a></td><td><%= r.cat_name %></td><td><%= r.city_name %></td><td><%= r.customer_name %></td>
+            <td class="small"><%= r.details.slice(0, 80) %>…</td><td><%= r.quote_count %>/<%= r.max_quotes %></td>
+            <td><span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></td><td class="small"><%= r.created_at %></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

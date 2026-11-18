@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+<% const icons = { 'Ev Hizmetleri': '🧽', 'Tadilat': '🛠️', 'Nakliyat': '🚚', 'Özel Ders': '📚', 'Organizasyon': '🎉', 'Teknik': '💻', 'Sağlık & Güzellik': '🥗' }; %>
+<section class="hero" style="margin-top:-28px">
+  <div class="wrap">
+    <h1>İhtiyacını anlat, en iyi ustalar sana teklif versin.</h1>
+    <p class="lead">Temizlik, tadilat, nakliyat, özel ders ve <%= counts.categories %>+ hizmette ücretsiz teklif al, yorumları oku, en uygununu seç.</p>
+    <form class="search" action="/ara" method="get">
+      <input type="text" name="q" list="catlist" placeholder="Hangi hizmeti arıyorsun? (örn. boya badana)" required>
+      <datalist id="catlist"><% cats.forEach(c => { %><option value="<%= c.name %>"><% }) %></datalist>
+      <select name="sehir">
+        <option value="">Tüm Türkiye</option>
+        <% cities.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+      </select>
+      <button class="btn lg">Teklif al</button>
+    </form>
+    <div class="trust">
+      <div><b><%= counts.providers %>+</b>onaylı hizmet veren</div>
+      <div><b><%= counts.requests %>+</b>hizmet talebi</div>
+      <div><b>%100</b>ücretsiz teklif</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="section">
+    <h2>Popüler hizmetler</h2>
+    <div class="grid g4">
+      <% popular.forEach(c => { %>
+        <a class="cat-card" href="/<%= c.slug %>"><div class="ic"><%= icons[c.group_name] || '⭐' %></div><b><%= c.name %></b><div class="small muted"><%= c.group_name %></div></a>
+      <% }) %>
+    </div>
+    <p class="mt"><a href="/hizmetler">Tüm hizmetleri gör →</a></p>
+  </section>
+
+  <section class="section">
+    <h2>Nasıl çalışır?</h2>
+    <div class="grid g3 steps">
+      <div class="card"><div class="n">1</div><h3>İhtiyacını anlat</h3><p class="muted mb0">Birkaç soruyu yanıtla, talebini 2 dakikada oluştur.</p></div>
+      <div class="card"><div class="n">2</div><h3>Teklifleri karşılaştır</h3><p class="muted mb0">Uygun hizmet verenlerden fiyat teklifleri gelsin, profil ve yorumları incele.</p></div>
+      <div class="card"><div class="n">3</div><h3>Seç ve garantili çalış</h3><p class="muted mb0">Beğendiğin teklifi kabul et, platform üzerinden anlaştığın iş garanti kapsamında.</p></div>
+    </div>
+  </section>
+
+  <% if (reviews.length) { %>
+  <section class="section">
+    <h2>Müşteriler ne diyor?</h2>
+    <div class="grid g3">
+      <% reviews.forEach(r => { %>
+        <div class="card">
+          <div class="stars"><%= util.stars(r.rating) %></div>
+          <p><%= (r.comment || '').slice(0, 180) %></p>
+          <div class="small muted"><%= r.customer_name.split(' ')[0] %> · <%= r.cat_name %> · <%= r.city_name %></div>
+          <div class="small"><a href="/usta/<%= r.pid %>"><%= r.business_name %></a></div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="section">
+    <h2>Kategoriler</h2>
+    <div class="grid g3">
+      <% Object.entries(groups).forEach(([g, list]) => { %>
+        <div><h3><%= icons[g] || '⭐' %> <%= g %></h3><div class="chips"><% list.forEach(c => { %><a href="/<%= c.slug %>"><%= c.name %></a><% }) %></div></div>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="cta-band">
+      <div><h2 style="color:#fff">Usta mısın? Müşteri bulmak bu kadar kolay.</h2><p>Bölgendeki işleri gör, sadece istediğine teklif ver. Müşteri teklifini görmezse ücretin iade.</p></div>
+      <a class="btn lg" href="/hizmet-ver">Hizmet vermeye başla</a>
+    </div>
+  </section>
+</div>
+<%- include('../partials/footer') %>

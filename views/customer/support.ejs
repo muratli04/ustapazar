@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <h1>Destek ve garanti başvurusu</h1>
+  <div class="card">
+    <form method="post" action="/destek">
+      <%- include('../partials/csrf') %>
+      <% if (requests.length) { %>
+        <label>İlgili talep <span class="muted">(isteğe bağlı)</span></label>
+        <select name="request_id">
+          <option value="">Genel</option>
+          <% requests.forEach(r => { %><option value="<%= r.id %>" <%= preselect === r.id ? 'selected' : '' %>>#<%= r.id %> <%= r.cat_name %> (<%= r.created_at.slice(0, 10) %>)</option><% }) %>
+        </select>
+      <% } %>
+      <label>Konu</label>
+      <select name="subject">
+        <% ['Garanti başvurusu (hasar / eksik iş)', 'Hizmet veren şikayeti', 'Ödeme / bakiye', 'Hesap sorunu', 'Öneri', 'Diğer'].forEach(s => { %><option><%= s %></option><% }) %>
+      </select>
+      <label>Açıklama</label>
+      <textarea name="body" required minlength="10" placeholder="Yaşadığın sorunu tarih ve detaylarıyla anlat."></textarea>
+      <button class="btn mt">Gönder</button>
+    </form>
+  </div>
+  <% if (mine.length) { %>
+    <h2 class="mt">Başvurularım</h2>
+    <div class="card">
+      <% mine.forEach(c => { %>
+        <div class="list-item">
+          <div><b><%= c.subject %></b><div class="small muted"><%= c.body %></div>
+            <% if (c.admin_note) { %><div class="small" style="margin-top:6px"><b>Cevap:</b> <%= c.admin_note %></div><% } %></div>
+          <div><span class="badge <%= c.status %>"><%= c.status === 'open' ? 'İnceleniyor' : 'Çözüldü' %></span><div class="small muted"><%= c.created_at %></div></div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

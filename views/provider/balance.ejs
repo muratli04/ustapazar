@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <h1>Bakiyem: <%= util.tl(p.balance) %></h1>
+  <div class="side">
+    <div>
+      <h2>Hesap hareketleri</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th style="text-align:right">Tutar</th></tr>
+          <% if (!txs.length) { %><tr><td colspan="4" class="center muted">Hareket yok.</td></tr><% } %>
+          <% txs.forEach(t => { %>
+            <tr>
+              <td class="small"><%= t.created_at %></td>
+              <td><span class="badge <%= t.type %>"><%= util.STATUS_TR[t.type] %></span></td>
+              <td class="small"><%= t.note %></td>
+              <td style="text-align:right;font-weight:700;color:<%= t.amount < 0 ? 'var(--err)' : 'var(--ok)' %>"><%= t.amount > 0 ? '+' : '' %><%= util.tl(t.amount) %></td>
+            </tr>
+          <% }) %>
+        </table>
+      </div>
+    </div>
+    <div class="card sticky">
+      <h3>Bakiye yükle</h3>
+      <% if (mode === 'demo') { %><p class="small flash info">Demo mod: ödeme altyapısı bağlanana kadar bakiye anında yüklenir.</p><% } else { %>
+        <p class="small">Aşağıdaki hesaba havale/EFT yap, açıklamaya e-posta adresini yaz ve bildirim gönder.</p>
+        <p class="small"><b><%= ibanName %></b><br><code><%= iban %></code></p>
+      <% } %>
+      <form method="post" action="/pro/bakiye/yukle">
+        <%- include('../partials/csrf') %>
+        <label>Paket</label>
+        <select name="amount">
+          <% packages.forEach(a => { %><option value="<%= a %>"><%= util.tl(a) %></option><% }) %>
+        </select>
+        <% if (mode !== 'demo') { %><label>Dekont / referans no</label><input type="text" name="reference" required><% } %>
+        <button class="btn block mt"><%= mode === 'demo' ? 'Yükle' : 'Havale bildirimi gönder' %></button>
+      </form>
+      <% if (pending.length) { %>
+        <h3 class="mt">Bildirimlerim</h3>
+        <% pending.forEach(t => { %><div class="small"><%= util.tl(t.amount) %> · <span class="badge <%= t.status %>"><%= t.status === 'pending' ? 'Bekliyor' : t.status === 'approved' ? 'Onaylandı' : 'Reddedildi' %></span> · <%= t.created_at.slice(0, 10) %></div><% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

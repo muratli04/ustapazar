@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow">
+  <div class="card">
+    <h1>Hesabım</h1>
+    <form method="post" action="/hesabim">
+      <%- include('../partials/csrf') %>
+      <label>E-posta</label>
+      <input type="email" value="<%= user.email %>" disabled>
+      <label>Ad soyad</label>
+      <input type="text" name="name" value="<%= user.name %>" required>
+      <label>Cep telefonu</label>
+      <input type="tel" name="phone" value="<%= user.phone %>" required>
+      <h3 class="mt">Şifre değiştir</h3>
+      <p class="hint">Değiştirmek istemiyorsan boş bırak.</p>
+      <label>Mevcut şifre</label>
+      <input type="password" name="old_password" autocomplete="current-password">
+      <label>Yeni şifre</label>
+      <input type="password" name="new_password" minlength="6" autocomplete="new-password">
+      <button class="btn block mt">Kaydet</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

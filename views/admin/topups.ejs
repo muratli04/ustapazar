@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Havale bildirimleri</h1>
+    <p class="muted small">Ayarlar'da ödeme modu "havale" olduğunda hizmet verenlerin bildirimleri burada onaylanır.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Hizmet veren</th><th>Tutar</th><th>Referans</th><th>Durum</th><th>Tarih</th><th></th></tr>
+        <% if (!rows.length) { %><tr><td colspan="7" class="center muted">Bildirim yok.</td></tr><% } %>
+        <% rows.forEach(t => { %>
+          <tr><td><%= t.id %></td><td><a href="/admin/kullanicilar/<%= t.provider_id %>"><%= t.business_name %></a></td><td><b><%= util.tl(t.amount) %></b></td>
+            <td><%= t.reference %></td><td><span class="badge <%= t.status %>"><%= t.status === 'pending' ? 'Bekliyor' : t.status === 'approved' ? 'Onaylandı' : 'Reddedildi' %></span></td>
+            <td class="small"><%= t.created_at %></td>
+            <td style="white-space:nowrap"><% if (t.status === 'pending') { %>
+              <form class="inline" method="post" action="/admin/odemeler/<%= t.id %>/onayla"><%- include('../partials/csrf') %><button class="btn sm ok">Onayla</button></form>
+              <form class="inline" method="post" action="/admin/odemeler/<%= t.id %>/reddet"><%- include('../partials/csrf') %><button class="btn sm danger">Reddet</button></form>
+            <% } %></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

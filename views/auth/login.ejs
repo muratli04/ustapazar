@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="wrap narrow">
+  <div class="card">
+    <h1>Giriş yap</h1>
+    <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+    <form method="post" action="/giris">
+      <%- include('../partials/csrf') %>
+      <label>E-posta</label>
+      <input type="email" name="email" value="<%= email %>" required autofocus autocomplete="email">
+      <label>Şifre</label>
+      <input type="password" name="password" required autocomplete="current-password">
+      <button class="btn block mt">Giriş yap</button>
+    </form>
+    <p class="center small mt">Hesabın yok mu? <a href="/kayit">Müşteri olarak üye ol</a> · <a href="/hizmet-ver">Hizmet veren ol</a></p>
+  </div>
+</div>
+<%- include('../partials/footer') %>

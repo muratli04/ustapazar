@@ -1,0 +1,17 @@
+<nav class="admin-nav">
+  <% [
+    ['/admin', 'Genel bakış'],
+    ['/admin/talepler', 'Talepler'],
+    ['/admin/kullanicilar', 'Kullanıcılar', 0],
+    ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyenler', adminCounts.pendingPros],
+    ['/admin/kategoriler', 'Kategoriler & ücretler'],
+    ['/admin/sehirler', 'Şehirler'],
+    ['/admin/yorumlar', 'Yorumlar'],
+    ['/admin/islemler', 'Bakiye hareketleri'],
+    ['/admin/odemeler', 'Havale bildirimleri', adminCounts.pendingTopups],
+    ['/admin/destek', 'Destek', adminCounts.openTickets],
+    ['/admin/ayarlar', 'Ayarlar'],
+  ].forEach(([href, label, n]) => { %>
+    <a href="<%= href %>" class="<%= path === href.split('?')[0] && (href.indexOf('?') < 0) ? 'on' : '' %>"><span><%= label %></span><% if (n) { %><span class="pill"><%= n %></span><% } %></a>
+  <% }) %>
+</nav>

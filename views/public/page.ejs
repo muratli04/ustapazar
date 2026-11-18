@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <h1><%= title %></h1>
+  <div class="card">
+  <% if (slug === 'nasil-calisir') { %>
+    <h3>Hizmet alanlar için</h3>
+    <ol>
+      <li><b>Talebini oluştur:</b> Hizmeti, şehrini ve işin detaylarını yaz. Ücretsizdir.</li>
+      <li><b>Teklifleri al:</b> Bölgendeki uygun hizmet verenler en fazla <%= maxQuotes %> teklif gönderir.</li>
+      <li><b>Karşılaştır:</b> Fiyatları, puanları, yorumları incele; mesajlaşarak soru sor.</li>
+      <li><b>Seç:</b> Beğendiğin teklifi kabul et. Platform üzerinden anlaştığın işler <a href="/garanti">garanti</a> kapsamındadır.</li>
+      <li><b>Değerlendir:</b> İş bitince puan ver, yorum yaz.</li>
+    </ol>
+    <h3>Hizmet verenler için</h3>
+    <ol>
+      <li><b>Ücretsiz kaydol:</b> Kategorilerini ve hizmet verdiğin şehirleri seç.</li>
+      <li><b>Talepleri gör:</b> Panelinde sadece sana uygun talepler listelenir.</li>
+      <li><b>Teklif ver:</b> Her teklif için kategoriye göre küçük bir ücret bakiyenden düşer. Teklif verince müşterinin iletişim bilgileri açılır.</li>
+      <li><b>Adil iade:</b> Müşteri teklifini <%= refundHours %> saat içinde görüntülemezse ya da talebi iptal ederse teklif ücretin otomatik iade edilir.</li>
+    </ol>
+    <a class="btn" href="/talep/yeni">Hemen teklif al</a> <a class="btn secondary" href="/hizmet-ver">Hizmet ver</a>
+  <% } else if (slug === 'garanti') { %>
+    <p><%= siteName %> üzerinden teklifini kabul ederek anlaştığın hizmet verenin, işi yaparken sana doğrudan verdiği maddi zararlar <b><%= util.tl(guaranteeLimit) %></b>'ye kadar garanti kapsamındadır.</p>
+    <h3>Kapsam</h3>
+    <ul>
+      <li>Hizmet sırasında eşyalarına veya evine verilen hasar</li>
+      <li>Ödeme yapıldığı halde işin hiç yapılmaması</li>
+      <li>Kabul edilen teklifte yazan işin yapılmaması</li>
+    </ul>
+    <h3>Kapsam dışı</h3>
+    <ul>
+      <li>Platform dışında anlaşılan işler</li>
+      <li>Hizmet verenin tavsiyesine aykırı kullanımdan doğan zararlar</li>
+      <li>Fiyat anlaşmazlıkları ve beğeni farkları</li>
+    </ul>
+    <h3>Nasıl başvurulur?</h3>
+    <p>İşin bitiminden itibaren 30 gün içinde fotoğraf ve açıklamayla <a href="/destek">destek sayfasından</a> başvur. Ekibimiz 2 iş günü içinde dönüş yapar.</p>
+    <p class="small muted">Bu metin örnek şablondur; yayına almadan önce hukuki danışmanınızla gözden geçirin.</p>
+  <% } else if (slug === 'hakkimizda') { %>
+    <p><%= siteName %>, hizmet almak isteyenleri bölgelerindeki güvenilir profesyonellerle buluşturan bir hizmet pazaryeridir. Amacımız doğru ustayı bulmayı hızlı, şeffaf ve güvenli hale getirmek.</p>
+    <p>İletişim: <%= sitePhone %> · <%= siteEmail %></p>
+  <% } else if (slug === 'kullanim-kosullari') { %>
+    <p class="small muted">Örnek şablondur; yayına almadan önce bir avukata kontrol ettirin.</p>
+    <ol>
+      <li><%= siteName %> hizmet alanlar ile hizmet verenleri buluşturan bir aracı platformdur; hizmetin kendisini sağlamaz.</li>
+      <li>Kullanıcılar doğru ve güncel bilgi vermekle yükümlüdür.</li>
+      <li>Hizmet verenler, verdikleri teklifin ve yaptıkları işin içeriğinden sorumludur.</li>
+      <li>Teklif ücretleri, teklifin müşteriye iletilmesi karşılığıdır. İade koşulları "Nasıl çalışır" sayfasında belirtilmiştir.</li>
+      <li>Hakaret, sahte yorum, platform dışına yönlendirme gibi davranışlar hesap kapatma sebebidir.</li>
+    </ol>
+  <% } else if (slug === 'kvkk') { %>
+    <p class="small muted">Örnek şablondur; yayına almadan önce bir avukata kontrol ettirin.</p>
+    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; ad soyad, e-posta, telefon ve talep içerikleriniz, hizmetin sunulması, hizmet verenlerle eşleştirme ve yasal yükümlülüklerin yerine getirilmesi amacıyla işlenir. Telefon numaranız yalnızca talebinize teklif veren hizmet verenlerle paylaşılır.</p>
+    <p>Verilerinize ilişkin taleplerinizi <%= siteEmail %> adresine iletebilirsiniz.</p>
+  <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

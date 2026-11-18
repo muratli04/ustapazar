@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <div class="breadcrumb"><a href="/admin/kullanicilar">Kullanıcılar</a> › #<%= u.id %></div>
+    <h1><%= u.business_name || u.name %></h1>
+    <div class="card">
+      <p><b><%= u.name %></b> · <%= u.email %> · <%= u.phone %> · Kayıt: <%= u.created_at %></p>
+      <form class="inline" method="post" action="/admin/kullanicilar/<%= u.id %>/aktif" data-confirm="Hesap durumu değişsin mi?">
+        <%- include('../partials/csrf') %><button class="btn sm <%= u.is_active ? 'danger' : 'ok' %>"><%= u.is_active ? 'Hesabı askıya al' : 'Hesabı aktifleştir' %></button>
+      </form>
+      <% if (u.role === 'provider') { %>
+        <form class="inline" method="post" action="/admin/kullanicilar/<%= u.id %>/onay"><%- include('../partials/csrf') %><button class="btn sm <%= u.approved ? 'secondary' : 'ok' %>"><%= u.approved ? 'Onayı kaldır' : 'Onayla' %></button></form>
+        <a class="btn sm secondary" href="/usta/<%= u.id %>" target="_blank">Profili gör</a>
+      <% } %>
+    </div>
+
+    <% if (u.role === 'provider') { %>
+      <div class="grid g2 mt">
+        <div class="card">
+          <h3>Profil</h3>
+          <p class="small"><%= u.bio || '-' %></p>
+          <p class="small"><b>Kategoriler:</b> <%= cats.map(c => c.name).join(', ') %><br><b>Şehirler:</b> <%= cities.map(c => c.name).join(', ') %><br>
+            <b>Puan:</b> <%= u.rating_avg %> (<%= u.rating_count %>) · <b>İş:</b> <%= u.jobs_done %></p>
+        </div>
+        <div class="card">
+          <h3>Bakiye: <%= util.tl(u.balance) %></h3>
+          <form method="post" action="/admin/kullanicilar/<%= u.id %>/bakiye">
+            <%- include('../partials/csrf') %>
+            <label>Tutar (eksi değer düşer)</label><input type="number" name="amount" required>
+            <label>Not</label><input type="text" name="note" placeholder="Örn. Kampanya bakiyesi">
+            <button class="btn sm mt">Uygula</button>
+          </form>
+        </div>
+      </div>
+      <h2 class="mt">Teklifler</h2>
+      <div class="table-wrap"><table>
+        <tr><th>#</th><th>Talep</th><th>Fiyat</th><th>Ücret</th><th>Durum</th><th>Tarih</th><th></th></tr>
+        <% quotes.forEach(q => { %>
+          <tr><td><%= q.id %></td><td><a href="/admin/talepler/<%= q.request_id %>">#<%= q.request_id %> <%= q.cat_name %></a></td><td><%= util.tl(q.price) %></td><td><%= util.tl(q.fee_paid) %></td>
+            <td><span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span></td><td class="small"><%= q.created_at %></td>
+            <td><% if (['sent', 'rejected'].includes(q.status) && q.fee_paid > 0) { %>
+              <form method="post" action="/admin/teklif/<%= q.id %>/iade" data-confirm="Teklif ücreti iade edilsin mi?"><%- include('../partials/csrf') %><button class="btn sm secondary">İade et</button></form>
+            <% } %></td></tr>
+        <% }) %>
+      </table></div>
+      <h2 class="mt">Bakiye hareketleri</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Tarih</th><th>Tür</th><th>Not</th><th>Tutar</th></tr>
+        <% txs.forEach(t => { %><tr><td class="small"><%= t.created_at %></td><td><span class="badge <%= t.type %>"><%= util.STATUS_TR[t.type] %></span></td><td class="small"><%= t.note %></td><td><b><%= util.tl(t.amount) %></b></td></tr><% }) %>
+      </table></div>
+    <% } else if (u.role === 'customer') { %>
+      <h2 class="mt">Talepler</h2>
+      <div class="table-wrap"><table>
+        <tr><th>#</th><th>Hizmet</th><th>Durum</th><th>Tarih</th></tr>
+        <% requests.forEach(r => { %><tr><td><a href="/admin/talepler/<%= r.id %>"><%= r.id %></a></td><td><%= r.cat_name %></td><td><span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></td><td class="small"><%= r.created_at %></td></tr><% }) %>
+      </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>
