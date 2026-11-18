@@ -195,3 +195,8 @@ footer.foot .logo { display: inline-flex; margin-bottom: 8px; }
 }
 .badge.active, .badge.paid { background: var(--ok-l); color: var(--ok); border-color: #bbf7d0; }
 .badge.failed, .badge.paused { background: var(--err-l); color: var(--err); border-color: #fecaca; }
+
+@media (max-width: 560px) {
+  .grid.g4 { grid-template-columns: repeat(2, 1fr); }
+  .stat { padding: 12px 14px; } .stat b { font-size: 1.25rem; }
+}
