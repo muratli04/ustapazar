@@ -1,34 +1,38 @@
 <%- include('../partials/header') %>
 <div class="wrap medium">
-  <h1>Destek ve garanti başvurusu</h1>
-  <div class="card">
-    <form method="post" action="/destek">
+  <%- include('../partials/panel-head', { ttl: 'Destek ve garanti başvurusu', sub: 'Bir sorun mu yaşadın? Bize yaz, en kısa sürede dönüş yapalım.' }) %>
+  <section class="card">
+    <form method="post" action="/destek" data-once>
       <%- include('../partials/csrf') %>
       <% if (requests.length) { %>
-        <label>İlgili talep <span class="muted">(isteğe bağlı)</span></label>
-        <select name="request_id">
+        <div class="fld"><label for="s-req">İlgili talep <span class="opt">isteğe bağlı</span></label>
+        <select id="s-req" name="request_id">
           <option value="">Genel</option>
           <% requests.forEach(r => { %><option value="<%= r.id %>" <%= preselect === r.id ? 'selected' : '' %>>#<%= r.id %> <%= r.cat_name %> (<%= r.created_at.slice(0, 10) %>)</option><% }) %>
-        </select>
+        </select></div>
       <% } %>
-      <label>Konu</label>
-      <select name="subject">
+      <div class="fld"><label for="s-sub">Konu <i class="rq" aria-hidden="true">*</i></label>
+      <select id="s-sub" name="subject">
         <% ['Garanti başvurusu (hasar / eksik iş)', 'Hizmet veren şikayeti', 'Ödeme / bakiye', 'Hesap sorunu', 'Öneri', 'Diğer'].forEach(s => { %><option><%= s %></option><% }) %>
-      </select>
-      <label>Açıklama</label>
-      <textarea name="body" required minlength="10" placeholder="Yaşadığın sorunu tarih ve detaylarıyla anlat."></textarea>
-      <button class="btn mt">Gönder</button>
+      </select></div>
+      <div class="fld"><label for="s-body">Açıklama <i class="rq" aria-hidden="true">*</i></label>
+      <textarea id="s-body" name="body" required minlength="10" placeholder="Yaşadığın sorunu tarih ve detaylarıyla anlat."></textarea>
+      <div class="hint">En az 10 karakter. Ne zaman, kiminle, ne oldu: ne kadar net olursa o kadar hızlı çözülür.</div></div>
+      <button class="btn accent mt">Gönder</button>
     </form>
-  </div>
-  <% if (mine.length) { %>
-    <h2 class="mt">Başvurularım</h2>
-    <div class="card">
+  </section>
+  <h2 class="sec-h">Başvurularım</h2>
+  <% if (!mine.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'help', ttl: 'Henüz başvurun yok', txt: 'Gönderdiğin başvurular ve cevaplarımız burada görünür.' }) %></div>
+  <% } else { %>
+    <div class="tk-list">
       <% mine.forEach(c => { %>
-        <div class="list-item">
-          <div><b><%= c.subject %></b><div class="small muted"><%= c.body %></div>
-            <% if (c.admin_note) { %><div class="small" style="margin-top:6px"><b>Cevap:</b> <%= c.admin_note %></div><% } %></div>
-          <div><span class="badge <%= c.status %>"><%= c.status === 'open' ? 'İnceleniyor' : 'Çözüldü' %></span><div class="small muted"><%= c.created_at %></div></div>
-        </div>
+        <article class="card tk">
+          <header><b><%= c.subject %></b><span class="badge <%= c.status %>"><%= c.status === 'open' ? 'İnceleniyor' : 'Çözüldü' %></span></header>
+          <p><%= c.body %></p>
+          <% if (c.admin_note) { %><div class="tk-reply"><b>Cevap:</b> <%= c.admin_note %></div><% } %>
+          <div class="small muted"><%= c.created_at %></div>
+        </article>
       <% }) %>
     </div>
   <% } %>

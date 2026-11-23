@@ -9,6 +9,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ustapazar-ilan-test-'));
 process.env.DB_PATH = path.join(tmp, 'test.db');
 process.env.UPLOAD_DIR = path.join(tmp, 'uploads');
 process.env.NODE_ENV = 'test';
+process.env.OTP_DEV = '0'; // bu testlerde doğrulama kodu akışı kapalı (test/auth.js ayrıca sınar)
 // Test için sahte PayTR anahtarları (bildirim imzası doğrulamasını denemek için)
 process.env.PAYTR_MERCHANT_ID = '123456';
 process.env.PAYTR_MERCHANT_KEY = 'testkey';
@@ -49,7 +50,7 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
   const ok = (m) => console.log('  ✓', m);
   try {
     const anon = new Client(base);
-    for (const u of ['/', '/hizmetler', '/ara', '/ara?q=ekip', '/boya-badana', '/istanbul/boya-badana', '/istanbul/kadikoy/boya-badana',
+    for (const u of ['/', '/hizmetler', '/ara', '/ara?q=ekip', '/boya-badana', '/lefkosa/boya-badana', '/lefkosa/dereboyu/boya-badana',
       '/ilan/1', '/ilan/1/slug', '/usta/' + db.prepare("SELECT id FROM users WHERE email='usta@ustapazar.local'").get().id,
       '/reklam-paketleri', '/nasil-calisir', '/garanti', '/mesafeli-satis-sozlesmesi', '/iptal-iade', '/kvkk', '/sitemap.xml', '/robots.txt', '/hizmet-ver']) {
       const r = await anon.get(u); assert.strictEqual(r.status, 200, u + ' -> ' + r.status + r.text.slice(0, 300));
@@ -57,26 +58,28 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
     ok('herkese açık sayfalar');
     let r = await anon.get('/ara?q=Boya%20Badana');
     assert.strictEqual(r.location, '/boya-badana');
-    r = await anon.get('/istanbul/boya-badana');
+    r = await anon.get('/lefkosa/boya-badana');
     assert.ok(r.text.indexOf('ÖNE ÇIKAN') > -1, 'öne çıkan rozet');
     const ph3 = db.prepare('SELECT u.phone FROM listings l JOIN users u ON u.id=l.provider_id WHERE l.id=3').get().phone;
     assert.ok(!(await anon.get('/ilan/3')).text.includes(ph3), 'telefon sayfada açık yazmamalı');
-    r = await anon.get('/ilan/1/telefon');
+    assert.strictEqual((await anon.get('/ilan/1/telefon')).status, 401, 'misafir telefon göremez');
+    const pc = new Client(base); await pc.post('/giris', { email: 'musteri@ustapazar.local', password: 'demo123' });
+    r = await pc.get('/ilan/1/telefon');
     assert.ok(JSON.parse(r.text).phone);
-    await anon.get('/ilan/1/telefon');
+    await pc.get('/ilan/1/telefon');
     assert.strictEqual(db.prepare('SELECT phone_clicks FROM listings WHERE id=1').get().phone_clicks, 1, 'tekrar tıklama sayılmamalı');
     ok('arama yönlendirme, öne çıkan sıralama, telefon gösterme sayacı');
 
     // Usta kaydı + ilan + fotoğraf
     const pro = new Client(base);
-    const ist = db.prepare("SELECT id FROM cities WHERE slug='istanbul'").get().id;
+    const ist = db.prepare("SELECT id FROM cities WHERE slug='lefkosa'").get().id;
     const elek = String(db.prepare("SELECT id FROM categories WHERE slug='elektrikci'").get().id);
-    r = await pro.post('/hizmet-ver', { name: 'Kemal Usta', business_name: 'Kemal Elektrik', email: 'kemal@example.com', phone: '05351112233', password: 'secret1', city_id: String(ist), cats: [elek], kvkk: '1' }, '/hizmet-ver');
+    r = await pro.post('/hizmet-ver', { name: 'Kemal Usta', business_name: 'Kemal Elektrik', email: 'kemal@example.com', phone: '05351112233', password: 'secret123', city_id: String(ist), cats: [elek], kvkk: '1' }, '/hizmet-ver');
     assert.strictEqual(r.location, '/pro', r.text.slice(0, 200));
     const kemalId = db.prepare("SELECT id FROM users WHERE email='kemal@example.com'").get().id;
     const tok = await pro.token('/pro/ilan/yeni');
     const cat = db.prepare("SELECT id FROM categories WHERE slug='elektrikci'").get().id;
-    const kad = db.prepare("SELECT id FROM districts WHERE slug='kadikoy'").get().id;
+    const kad = db.prepare("SELECT id FROM districts WHERE slug='dereboyu'").get().id;
     const fd = new FormData();
     Object.entries({ title: 'Elektrik arıza ve tesisat - 7/24 servis', description: 'Sigorta atması, priz, aydınlatma, komple elektrik tesisatı yenileme. Aynı gün servis.', category_id: String(cat), city_id: String(ist), price_type: 'from', price: '750', price_unit: 'servis' })
       .forEach(([k, v]) => fd.append(k, v));
@@ -111,19 +114,19 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
     await admin.post(`/admin/ilanlar/${lid}/onayla`, {}, '/admin');
     assert.strictEqual(db.prepare('SELECT status FROM listings WHERE id=?').get(lid).status, 'active');
     assert.strictEqual((await anon.get('/ilan/' + lid)).status, 200);
-    assert.ok((await anon.get('/istanbul/kadikoy/elektrikci')).text.includes('Elektrik arıza'));
-    assert.ok(!(await anon.get('/istanbul/besiktas/elektrikci')).text.includes('Elektrik arıza'), 'ilçe filtresi');
+    assert.ok((await anon.get('/lefkosa/dereboyu/elektrikci')).text.includes('Elektrik arıza'));
+    assert.ok(!(await anon.get('/lefkosa/gonyeli/elektrikci')).text.includes('Elektrik arıza'), 'ilçe filtresi');
     ok('ücretsiz yayın, moderasyon, ilçe filtresi');
 
     // Demo ödeme: başarısız sonra başarılı öne çıkarma
     const featPkg = db.prepare("SELECT * FROM packages WHERE type='featured' ORDER BY days LIMIT 1").get();
-    r = await pro.post('/pro/satin-al', { listing_id: String(lid), package_id: String(featPkg.id) }, `/pro/ilan/${lid}/reklam`);
+    r = await pro.post('/pro/satin-al', { listing_id: String(lid), package_id: String(featPkg.id), sozlesme: '1' }, `/pro/ilan/${lid}/reklam`);
     assert.ok(r.location.startsWith('/odeme/demo/'), r.location);
     let code = r.location.split('/').pop();
     r = await pro.post('/odeme/demo/' + code, { card: '4000 0000 0000 0002' }, '/odeme/demo/' + code);
     assert.strictEqual(db.prepare('SELECT status FROM orders WHERE code=?').get(code).status, 'failed');
     assert.ok((await pro.get('/odeme/sonuc/' + code)).text.includes('Ödeme alınamadı'));
-    r = await pro.post('/pro/satin-al', { listing_id: String(lid), package_id: String(featPkg.id) }, `/pro/ilan/${lid}/reklam`);
+    r = await pro.post('/pro/satin-al', { listing_id: String(lid), package_id: String(featPkg.id), sozlesme: '1' }, `/pro/ilan/${lid}/reklam`);
     code = r.location.split('/').pop();
     r = await pro.post('/odeme/demo/' + code, { card: '4242424242424242' }, '/odeme/demo/' + code);
     assert.strictEqual(db.prepare('SELECT status FROM orders WHERE code=?').get(code).status, 'paid');
@@ -131,12 +134,12 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
     assert.strictEqual(lf.f, 1);
     r = await pro.get('/odeme/sonuc/' + code); assert.ok(r.text.includes('Ödeme başarılı'));
     r = await pro.get('/pro/siparis/' + code); assert.ok(r.text.includes('KDV'));
-    r = await anon.get('/istanbul/elektrikci'); assert.ok(r.text.includes('ÖNE ÇIKAN'));
+    r = await anon.get('/lefkosa/elektrikci'); assert.ok(r.text.includes('ÖNE ÇIKAN'));
     // Başka kullanıcı siparişe erişemez
     const other = new Client(base);
     await other.post('/giris', { email: 'usta@ustapazar.local', password: 'demo123' });
     assert.strictEqual((await other.get('/odeme/sonuc/' + code)).status, 404);
-    assert.strictEqual((await other.post('/pro/satin-al', { listing_id: String(lid), package_id: String(featPkg.id) }, '/pro/ilanlar')).location, '/pro/ilanlar');
+    assert.strictEqual((await other.post('/pro/satin-al', { listing_id: String(lid), package_id: String(featPkg.id), sozlesme: '1' }, '/pro/ilanlar')).location, '/pro/ilanlar');
     ok('demo ödeme (başarısız/başarılı), öne çıkarma, makbuz, sipariş yetkisi');
 
     // Taslak ilana öne çıkarma alınamaz
@@ -145,12 +148,12 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
     Object.entries({ title: 'İkinci ilan deneme başlığı', description: 'Bu ikinci ilanın açıklaması, en az otuz karakter olmalı.', category_id: String(cat), city_id: String(ist), price_type: 'quote' }).forEach(([k, v]) => fd2.append(k, v));
     r = await pro.req('POST', `/pro/ilan/yeni?_csrf=${t2}`, fd2);
     const lid2 = Number(r.location.split('/')[3]);
-    r = await pro.post('/pro/satin-al', { listing_id: String(lid2), package_id: String(featPkg.id) }, '/pro');
+    r = await pro.post('/pro/satin-al', { listing_id: String(lid2), package_id: String(featPkg.id), sozlesme: '1' }, '/pro');
     assert.strictEqual(r.location, `/pro/ilan/${lid2}/reklam`);
     assert.strictEqual(db.prepare('SELECT COUNT(*) c FROM orders WHERE listing_id=?').get(lid2).c, 0);
     // Yayın paketi satın al -> pending (moderasyon)
     const lp = db.prepare("SELECT * FROM packages WHERE type='listing' ORDER BY days LIMIT 1").get();
-    r = await pro.post('/pro/satin-al', { listing_id: String(lid2), package_id: String(lp.id) }, '/pro');
+    r = await pro.post('/pro/satin-al', { listing_id: String(lid2), package_id: String(lp.id), sozlesme: '1' }, '/pro');
     code = r.location.split('/').pop();
     await pro.post('/odeme/demo/' + code, { card: '4242424242424242' }, '/odeme/demo/' + code);
     assert.strictEqual(db.prepare('SELECT status FROM listings WHERE id=?').get(lid2).status, 'pending');
@@ -190,7 +193,7 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
 
     // Müşteri: mesaj, cevap, yorum, favori, şikayet
     const cust = new Client(base);
-    r = await cust.post('/kayit', { name: 'Deniz Ak', email: 'deniz@example.com', phone: '05367778899', password: 'secret1', kvkk: '1' }, '/kayit');
+    r = await cust.post('/kayit', { name: 'Deniz Ak', email: 'deniz@example.com', phone: '05367778899', password: 'secret123', kvkk: '1' }, '/kayit');
     r = await cust.post(`/ilan/${lid}/mesaj`, { body: 'Merhaba, yarın sabah gelebilir misiniz?' }, '/ilan/' + lid);
     assert.ok(r.location.startsWith('/mesajlar/'));
     const tid = Number(r.location.split('/').pop());

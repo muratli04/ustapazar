@@ -1,0 +1,67 @@
+<%
+const faqs = [
+  { cat: 'Genel', icon: 'help', items: [
+    ['ustada nedir?', siteName + ", Kıbrıs'ta hizmet arayanları usta ve firmalarla buluşturan bir pazaryeridir. Müşteri talep açar, ustalar teklif verir; ya da müşteri ustaların ilanlarından doğrudan seçim yapar."],
+    ['Hangi şehirlerde hizmet veriyorsunuz?', "Lefkoşa, Girne, Gazimağusa, Güzelyurt, İskele ve Lefke başta olmak üzere KKTC genelinde. Usta bulunabilirliği şehre ve hizmete göre değişebilir."],
+    ['Hangi hizmetler var?', 'Klima ve solar kurulumu, boya badana, tesisat, temizlik, havuz bakımı, nakliyat, mutfak dolabı, fotoğrafçılık ve daha birçok hizmet var. Tüm liste "Tüm hizmetler" sayfasındadır.'],
+    [siteName + ' işi kendisi mi yapıyor?', 'Hayır. ' + siteName + ' aracı bir platformdur. İşi, kendi adına ve sorumluluğunda çalışan usta veya firma yapar. Biz doğru kişiyle buluşmanı, güvenli iletişimi, yorumları ve garanti çerçevesini sağlarız.'],
+  ]},
+  { cat: 'Hizmet alanlar için', icon: 'users', items: [
+    ['Talep açmak ücretli mi?', 'Hayır. Talep açmak, teklif almak ve ustalarla mesajlaşmak müşteriler için tamamen ücretsizdir.'],
+    ['Kaç teklif alırım, ne kadar sürede?', 'Bir talebe en fazla ' + maxQuotes + ' teklif gönderilir. Çoğu talebe birkaç saat içinde dönüş olur; süre hizmete ve bölgeye göre değişebilir.'],
+    ['Teklifi kabul etmek zorunda mıyım?', 'Hayır. Teklifleri incelemek, soru sormak ve hiçbirini kabul etmemek senin hakkındır. Teklif kabul edildiğinde iş, senin ve ustanın arasında kurulmuş olur.'],
+    ['Ustaya nasıl güvenebilirim?', 'Ustalar başvuru ve onay sürecinden geçer. Profillerde puanlar, gerçek müşteri yorumları ve iş fotoğrafları görürsün. Platform üzerinden kabul ettiğin işler garanti kapsamındadır.'],
+    ['Telefon numaram herkese açık mı?', 'Hayır. Telefon numaran yalnızca teklif veren ustalarla paylaşılır; herkese açık sayfalarda yayınlanmaz.'],
+  ]},
+  { cat: 'Ustalar için', icon: 'bolt', items: [
+    ['Usta olarak nasıl katılırım?', 'Hizmet ver sayfasından kayıt ol, hizmet kategorilerini ve çalışma bölgelerini seç. Ekibimiz başvurunu inceleyip onayladıktan sonra tekliflere ve ilanlara başlayabilirsin.'],
+    ['Teklif vermenin ücreti ne kadar?', 'Teklif ücreti kategoriye göre değişir; şu an ' + util.tl(fees.mn) + ' ile ' + util.tl(fees.mx) + ' arasındadır. İş başına komisyon alınmaz.'],
+    ['Ücretsiz teklif hakkı var mı?', freeQuotes > 0 ? 'Evet. Yeni ustaların ilk ' + freeQuotes + ' teklifi ücretsizdir.' : 'Şu an tanımlı bir ücretsiz teklif kampanyası yok; güncel durum için fiyat sayfasına bakabilirsin.'],
+    ['Müşteri teklifimi görmezse ne olur?', 'Müşteri teklifini ' + refundHours + ' saat içinde görmezse ya da talebi iptal ederse teklif ücreti bakiyene otomatik iade edilir; ücretsiz hakla verdiysen hakkın geri verilir.'],
+    ['İlan vermek ücretli mi?', free > 0 ? 'İlk ' + free + ' ilanın ' + freeDays + ' gün ücretsizdir. Ek ilanlar ve öne çıkarma, vitrin, yukarı taşıma gibi paketler ücretlidir; fiyatlar "Ustalar için fiyatlar" sayfasındadır.' : 'İlan yayını ve reklam paketlerinin fiyatları "Ustalar için fiyatlar" sayfasındadır.'],
+    ['Müşteriyi platform dışına yönlendirebilir miyim?', 'Hayır. Platformdan edindiğin müşteriyi ücret düzenini ya da güvenlik önlemlerini dolanmak için platform dışına çekmek yasaktır. Mesajlarda telefon, e-posta ve link paylaşımı bazı akışlarda engellenir.'],
+  ]},
+  { cat: 'Ücretler ve ödeme', icon: 'wallet', items: [
+    ['Hangi ödeme yöntemlerini kullanabilirim?', 'Kredi ve banka kartıyla, lisanslı ödeme kuruluşunun güvenli sayfası üzerinden ödeme yapabilirsin.'],
+    ['Kart bilgilerim saklanıyor mu?', 'Hayır. Kart bilgilerin sistemimizde saklanmaz; doğrudan ödeme kuruluşu tarafından işlenir.'],
+    ['Fiyatlara KDV dahil mi?', 'Evet. Sitede gösterilen tüm fiyatlara KDV dahildir.'],
+    ['Satın aldığım paketi iade alabilir miyim?', 'Kullanılmaya başlanmış reklam paketleri iade edilmez. Moderasyonda reddedilen ilanın paket bedeli, teknik hata durumları ve kullanılmamış paketler için iade koşulları "İptal ve iade" sayfasında açıklanmıştır.'],
+  ]},
+  { cat: 'Garanti ve güvenlik', icon: 'shield', items: [
+    ['Garanti neleri kapsıyor?', 'Platform üzerinden kabul ettiğin teklifle yapılan işte, ustanın sana doğrudan verdiği maddi hasar, ödeme yapıldığı hâlde işin yapılmaması ve kabul edilen teklifte yazan işin yapılmaması garanti kapsamındadır. Limit ' + util.tl(guaranteeLimit) + "'dir."],
+    ['Garanti başvurusunu nasıl yaparım?', 'İşin bitiminden itibaren 30 gün içinde, giriş yaptıktan sonra Destek sayfasından fotoğraf ve açıklamayla başvur. Ekibimiz 2 iş günü içinde dönüş yapar.'],
+    ['Mesajlarım okunuyor mu?', 'Mesajlar, kötüye kullanımı önlemek için otomatik filtreden geçer; her mesaj bir kişi tarafından okunmaz. Güvenlik, şikayet veya hukuki zorunluluk durumlarında yetkili ekip inceleme yapabilir.'],
+    ['Bir kullanıcıyı veya yorumu nasıl şikayet ederim?', 'İlan sayfasındaki "İlanı şikayet et" seçeneğini ya da iletişim formunu kullanabilirsin. Giriş yaptıysan Destek sayfasından da başvurabilirsin. Bildirimler gizli tutulur.'],
+  ]},
+  { cat: 'Hesap ve gizlilik', icon: 'settings', items: [
+    ['Hesabımı nasıl silerim?', 'Hesabını kapatmak için iletişim formundan veya destek e-postasından bize yaz. Kapatma sonrası kişisel verilerin, yasal saklama süreleri hariç, silinir veya anonimleştirilir; kullanılmamış teklif bakiyen talebinle iade edilir.'],
+    ['Kişisel verilerim nasıl korunuyor?', 'Verilerin KKTC Kişisel Verilerin Korunması Yasası çerçevesinde işlenir, satılmaz. Ayrıntılar "Gizlilik ve kişisel verilerin korunması" sayfasındadır.'],
+    ['Çerez kullanıyor musunuz?', 'Yalnızca oturumun çalışması için zorunlu olan çerezi (up.sid) kullanıyoruz. Analitik, reklam veya takip çerezi yok.'],
+    ['Yorum yazarken nelere dikkat etmeliyim?', 'Yalnızca gerçek deneyimini, kibar bir dille yaz. Hakaret, kişisel veri ve reklam içeren yorumlar yayınlanmaz; sahte yorum yasaktır ve hesabın kapatılmasına yol açabilir.'],
+    ['Şifremi unuttum, ne yapmalıyım?', 'Giriş sayfasındaki "Şifremi unuttum" bağlantısını kullanarak şifreni sıfırlayabilirsin. Sorun yaşarsan iletişim formu veya destek e-postası ile bize ulaşabilirsin.'],
+  ]},
+];
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.flatMap((g) => g.items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))) };
+%>
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/legal.css">
+<script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+<%- include('../partials/phero', { cyKey: 'lefkosa', kicker: 'Yardım merkezi', ttl: 'Sık sorulan sorular', sub: 'Talep, teklif, ücretler, garanti ve hesap hakkında en çok merak edilenler.', crumbs: [['Sık sorulan sorular']] }) %>
+<div class="wrap lg-wide">
+  <nav class="lg-tabs" aria-label="Kategoriler"><% faqs.forEach((g, i) => { %><a href="#sss-<%= i %>"><%= g.cat %></a><% }) %></nav>
+  <% faqs.forEach((g, i) => { %>
+    <section class="faq-cat" id="sss-<%= i %>">
+      <h2><%- util.icon(g.icon, 22) %> <%= g.cat %></h2>
+      <div class="faq-list">
+        <% g.items.forEach(([q, a]) => { %>
+          <details><summary><%= q %></summary><div class="ans"><p><%= a %></p></div></details>
+        <% }) %>
+      </div>
+    </section>
+  <% }) %>
+  <section class="lg-band">
+    <div><h2>Aradığın cevabı bulamadın mı?</h2><p>Bize yaz, en geç 2 iş günü içinde dönüş yapalım. Detaylar için ilgili sayfalara da göz atabilirsin.</p></div>
+    <div class="lg-cta" style="margin:0"><a class="btn accent lg" href="/iletisim">Bize ulaş</a><a class="btn secondary lg" href="/nasil-calisir">Nasıl çalışır?</a><a class="btn secondary lg" href="/garanti">Garanti</a></div>
+  </section>
+</div>
+<%- include('../partials/footer') %>

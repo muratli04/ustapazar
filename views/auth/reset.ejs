@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; %>
+<div class="login-split">
+  <aside class="login-art" style="--cy:url('<%= util.img(util.cy('bellapais'), 1800) %>')">
+    <span class="place"><%- I('pin', 14) %> Bellapais Manastırı, Girne</span>
+    <h2>Yeni şifreni belirle.</h2>
+    <p>Güçlü bir şifre: en az 8 karakter, harf ve rakam içermeli. Başka sitelerde kullandığın şifreleri kullanma.</p>
+  </aside>
+  <div class="login-form">
+    <div class="login-box">
+      <%- include('../partials/logo', { cls: 'lb-logo' }) %>
+      <h1>Yeni şifre belirle</h1>
+      <p class="muted"><b><%= p.target %></b> adresine gönderdiğimiz 6 haneli kodu ve yeni şifreni gir. Kod <%= ttl %> dakika geçerli.</p>
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+      <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+      <% if (devCode) { %><div class="flash info"><b>Geliştirme modu:</b> kod: <b style="letter-spacing:4px;font-size:1.2rem"><%= devCode %></b></div><% } %>
+      <form method="post" action="/sifre-sifirla" autocomplete="off">
+        <%- include('../partials/csrf') %>
+        <label for="rs-code">Doğrulama kodu</label>
+        <input id="rs-code" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus placeholder="6 haneli kod">
+        <label for="rs-pw">Yeni şifre</label>
+        <input id="rs-pw" type="password" name="password" minlength="8" required autocomplete="new-password">
+        <label for="rs-pw2">Yeni şifre (tekrar)</label>
+        <input id="rs-pw2" type="password" name="password2" minlength="8" required autocomplete="new-password">
+        <button class="btn accent lg block mt">Şifreyi güncelle</button>
+      </form>
+      <form method="post" action="/dogrula/tekrar" class="mt" style="text-align:center">
+        <%- include('../partials/csrf') %>
+        <span class="small muted">Kod gelmedi mi?</span> <button class="linklike" style="color:var(--brand-d);font-weight:700">Yeni kod gönder</button>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

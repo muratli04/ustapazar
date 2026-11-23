@@ -1,0 +1,57 @@
+<p class="lead">Bu sayfa; teklif ücretleri, teklif bakiyesi ve ilan/reklam paketleri için hangi durumda, nasıl ve ne kadar sürede iade alabileceğinizi açıklar. Hizmet bedelleri <b>KDV dahil</b> tutarlardır.</p>
+
+<h2 id="ozet">Kısaca</h2>
+<div class="tbl-scroll"><table class="kv">
+  <tr><th>Durum</th><th>Sonuç</th></tr>
+  <tr><td>Müşteri teklifini <%= refundHours %> saat içinde görmedi</td><td>Teklif ücreti teklif bakiyene otomatik iade edilir</td></tr>
+  <tr><td>Müşteri talebini iptal etti</td><td>Teklif ücreti otomatik iade edilir</td></tr>
+  <% if (freeQuotes > 0) { %><tr><td>Ücretsiz hakla verilen teklif iade koşuluna girdi</td><td>Kullanılan ücretsiz teklif hakkı geri verilir</td></tr><% } %>
+  <tr><td>İlan moderasyonda reddedildi</td><td>İlgili yayın paketi bedeli talebinle iade edilir</td></tr>
+  <tr><td>Teknik hata nedeniyle hizmet sağlanamadı</td><td>Bedel iade edilir veya süre uzatılır</td></tr>
+  <tr><td>Kullanılmaya başlanmış reklam paketi</td><td>İade edilmez</td></tr>
+  <tr><td>Hesabı kapatma, kullanılmamış teklif bakiyesi</td><td>Talebinle iade edilir</td></tr>
+</table></div>
+
+<h2 id="teklif-ucreti">Teklif ücretleri</h2>
+<ol class="cl">
+  <li>Hizmet Veren bir talebe teklif verdiğinde, kategoriye göre belirlenen teklif ücreti teklif bakiyesinden düşer.</li>
+  <li><b>Görülmeyen teklif:</b> Müşteri teklifi <b><%= refundHours %> saat</b> içinde görüntülemezse, ücret sistem tarafından <b>otomatik olarak</b> teklif bakiyene iade edilir; başvuru gerekmez.</li>
+  <li><b>İptal edilen talep:</b> Müşteri talebi iptal ederse, bu talep için ödenen teklif ücretleri otomatik iade edilir.</li>
+  <% if (freeQuotes > 0) { %><li><b>Ücretsiz teklif:</b> Yeni Hizmet Verenlerin ilk <%= freeQuotes %> teklifi ücretsizdir. Ücretsiz hakla verilen teklif, yukarıdaki iade koşullarına girerse, ücret yerine <b>kullanılan ücretsiz teklif hakkı</b> hesabına geri verilir.</li><% } %>
+  <li>Müşteri teklifi gördükten sonra reddederse, başka bir teklifi seçerse ya da iş gerçekleşmezse ücret iade edilmez; çünkü teklif ücreti, talebe erişim ve teklif verme hizmetinin bedelidir.</li>
+</ol>
+
+<h2 id="paketler">İlan ve reklam paketleri</h2>
+<ol class="cl">
+  <li>Ödeme onaylandığında paket anında hesaba tanımlanır ve ilana uygulanır; bu nedenle paketler, <a href="/mesafeli-satis-sozlesmesi#cayma">Mesafeli Satış Sözleşmesindeki</a> dijital hizmet istisnası kapsamındadır. <b>Kullanılmaya başlanmış paketler iade edilmez.</b></li>
+  <li>İlanınız moderasyonda reddedilirse, ilgili yayın paketi bedeli talebiniz üzerine ödeme yönteminize iade edilir.</li>
+  <li>Henüz hiçbir ilana uygulanmamış (kullanılmamış) paket için, satın alma tarihinden itibaren 14 gün içinde iade talep edebilirsiniz.</li>
+  <li>Kullanım Koşullarının veya Hizmet Veren Sözleşmesinin ihlali nedeniyle durdurulan veya kaldırılan ilanların paket bedelleri iade edilmez.</li>
+</ol>
+
+<h2 id="bakiye">Teklif bakiyesi</h2>
+<ol class="cl">
+  <li>Yüklenen bakiye, teklif ücretleri ve paket alımlarında kullanılır. Bakiye, nakde çevrilemez veya başka hesaba aktarılamaz.</li>
+  <li>Teklif bakiyesinin <b>kullanılmamış kısmı</b>, hesabınızı kapatmanız hâlinde talebiniz üzerine, yüklemenin yapıldığı ödeme yöntemine iade edilir. Hoş geldin bakiyesi ve kampanya bakiyeleri iade kapsamı dışındadır.</li>
+  <li>Yanlış veya mükerrer yükleme yaptıysanız, işlemden sonra en kısa sürede bize bildirin; hata doğrulanırsa tutar iade edilir.</li>
+</ol>
+
+<h2 id="teknik-hata">Teknik hatalar</h2>
+<ol class="cl">
+  <li>Satın aldığınız hizmet bizden kaynaklanan teknik bir hata nedeniyle sağlanamazsa, bedel iade edilir ya da hizmet süresi, hizmetin sağlanamadığı süre kadar uzatılır. Seçim, mümkün olduğunca sizin tercihinize göre yapılır.</li>
+  <li>Ödeme alındığı hâlde hizmet hesabınıza yansımadıysa, durumu iletişim kanallarımızdan bildirin; kayıtlar incelenerek hizmet tanımlanır veya bedel iade edilir.</li>
+</ol>
+
+<h2 id="basvuru">İade talebi nasıl yapılır?</h2>
+<ol class="cl">
+  <li>Otomatik iadeler (görülmeyen teklif, iptal edilen talep) için herhangi bir başvuru gerekmez; tutar bakiyende görünür.</li>
+  <li>Diğer iade talepleri için <a href="mailto:<%= company.email %>"><%= company.email %></a> adresine veya <a href="/iletisim">İletişim</a> formuna; hesabınızdaki ad/e-posta, işlem tarihi ve tutarı ile talebinizin gerekçesini yazın. Giriş yaptıysanız <a href="/destek">destek sayfasından</a> da başvurabilirsiniz.</li>
+  <li>Başvurular en geç <b>2 iş günü</b> içinde değerlendirilir ve sonucu e-posta ile bildirilir.</li>
+</ol>
+
+<h2 id="sure">İade süresi</h2>
+<ol class="cl">
+  <li>Teklif bakiyesine yapılan iadeler anında yansır.</li>
+  <li>Kartınıza yapılacak iadeler, onaydan sonra <b>14 gün içinde</b> başlatılır; bankanızın işlem süresine bağlı olarak hesap ekstrenize yansıması farklılık gösterebilir.</li>
+  <li>İade, ödemenin yapıldığı yöntemle yapılır; mevzuatın ya da teknik zorunlulukların gerektirdiği hâller dışında farklı bir yönteme aktarım yapılmaz.</li>
+</ol>

@@ -1,23 +1,59 @@
 <%- include('../partials/header') %>
-<div class="wrap narrow">
-  <div class="card">
-    <h1>Hesabım</h1>
-    <form method="post" action="/hesabim">
-      <%- include('../partials/csrf') %>
-      <label>E-posta</label>
-      <input type="email" value="<%= user.email %>" disabled>
-      <label>Ad soyad</label>
-      <input type="text" name="name" value="<%= user.name %>" required>
-      <label>Cep telefonu</label>
-      <input type="tel" name="phone" value="<%= user.phone %>" required>
-      <h3 class="mt">Şifre değiştir</h3>
-      <p class="hint">Değiştirmek istemiyorsan boş bırak.</p>
-      <label>Mevcut şifre</label>
-      <input type="password" name="old_password" autocomplete="current-password">
-      <label>Yeni şifre</label>
-      <input type="password" name="new_password" minlength="6" autocomplete="new-password">
-      <button class="btn block mt">Kaydet</button>
-    </form>
-  </div>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Hesabım', sub: 'Kişisel bilgilerini ve giriş ayarlarını buradan yönet.' }) %>
+  <nav class="anchors" aria-label="Hesap bölümleri"><a href="#profil">Profil bilgileri</a><a href="#sifre">Şifre</a><a href="#guvenlik">Güvenlik</a></nav>
+  <form method="post" action="/hesabim" data-once>
+    <%- include('../partials/csrf') %>
+    <section class="card acc-sec" id="profil">
+      <div class="acc-h"><span class="acc-ic"><%- util.icon('user', 20) %></span><div><h2>Profil bilgileri</h2><p>Teklif ve mesajlarda bu bilgiler kullanılır.</p></div></div>
+      <div class="fld"><label for="a-mail">E-posta</label><input id="a-mail" type="email" value="<%= user.email %>" disabled><div class="hint">E-posta adresi değiştirilemez.</div></div>
+      <div class="row">
+        <div class="fld"><label for="a-name">Ad soyad <i class="rq" aria-hidden="true">*</i></label><input id="a-name" type="text" name="name" value="<%= user.name %>" required autocomplete="name"></div>
+        <div class="fld"><label for="a-tel">Cep telefonu <i class="rq" aria-hidden="true">*</i></label><input id="a-tel" type="tel" name="phone" value="<%= user.phone %>" required autocomplete="tel"></div>
+      </div>
+    </section>
+    <section class="card acc-sec" id="sifre">
+      <div class="acc-h"><span class="acc-ic"><%- util.icon('lock', 20) %></span><div><h2>Şifre değiştir</h2><p>Değiştirmek istemiyorsan bu bölümü boş bırak.</p></div></div>
+      <div class="row">
+        <div class="fld"><label for="a-old">Mevcut şifre</label><input id="a-old" type="password" name="old_password" autocomplete="current-password"></div>
+        <div class="fld"><label for="a-new">Yeni şifre</label><input id="a-new" type="password" name="new_password" minlength="8" autocomplete="new-password"><div class="hint">En az 8 karakter, harf ve rakam içermeli.</div></div>
+      </div>
+    </section>
+    <div class="save-row"><button class="btn accent lg">Değişiklikleri kaydet</button></div>
+  </form>
+  <section class="card acc-sec" id="guvenlik">
+    <div class="acc-h"><span class="acc-ic"><%- util.icon('shield', 20) %></span><div><h2>Güvenlik</h2><p>Hesabını korumaya yönelik ayarlar.</p></div></div>
+    <% if (typeof security !== 'undefined' && security) { const sc = security;
+       const act = { giris: 'Giriş', giris_hatali: 'Hatalı giriş denemesi', sifre_degisti: 'Şifre değişti', sifre_sifirlandi: 'Şifre sıfırlandı', iki_adim: 'İki adımlı doğrulama' }; %>
+      <ul class="sec-rows">
+        <li><span>E-posta doğrulama</span>
+          <% if (sc.email_verified) { %><span class="badge ok">Doğrulandı</span><% } else { %><span class="badge pending">Doğrulanmadı</span> <a class="btn sm accent" href="/dogrula/baslat">Doğrula</a><% } %></li>
+        <li><span>Son giriş</span><span><%= sc.last_login_at || '-' %><% if (sc.last_login_ip) { %> <small class="muted">· <%= sc.last_login_ip %></small><% } %></span></li>
+        <li><span>Şifre son değişim</span><span><%= sc.password_changed_at || 'Hiç değişmedi' %></span></li>
+      </ul>
+      <div class="twofa <%= sc.twofa ? 'on' : '' %>">
+        <div class="twofa-t"><b>İki adımlı doğrulama</b>
+          <% if (sc.twofa) { %><span class="badge ok">Açık</span><% } else { %><span class="badge">Kapalı</span><% } %>
+          <p>Girişte şifrenin yanında e-postana gelen tek kullanımlık kodu da istenir; şifren çalınsa bile hesabın korunur.</p>
+          <% if (!sc.canOtp) { %><p class="small muted">Şu an kod gönderimi etkin olmadığı için bu özellik kullanılamıyor.</p><% } %>
+          <% if (user.role === 'admin') { %><p class="small"><b>Yönetici hesapları için zorunludur.</b></p><% } %>
+        </div>
+        <% if (user.role !== 'admin' || !sc.twofa) { %>
+        <form method="post" action="/hesabim/guvenlik" data-once>
+          <%- include('../partials/csrf') %>
+          <input type="hidden" name="twofa" value="<%= sc.twofa ? '0' : '1' %>">
+          <div class="fld"><label for="tf-pw">Mevcut şifre <i class="rq" aria-hidden="true">*</i></label><input id="tf-pw" type="password" name="password" required autocomplete="current-password" <%= !sc.canOtp ? 'disabled' : '' %>></div>
+          <button class="btn <%= sc.twofa ? 'secondary' : 'accent' %>" <%= !sc.canOtp ? 'disabled' : '' %>><%= sc.twofa ? 'Kapat' : 'Aç' %></button>
+        </form>
+        <% } %>
+      </div>
+      <% if (sc.events && sc.events.length) { %>
+        <h3 class="sec-sub-h">Son güvenlik olayları</h3>
+        <ul class="sec-ev">
+          <% sc.events.forEach(ev => { %><li><b><%= act[ev.action] || ev.action %></b><span class="muted small"><%= ev.created_at %><%= ev.ip ? ' · ' + ev.ip : '' %><%= ev.detail ? ' · ' + ev.detail : '' %></span></li><% }) %>
+        </ul>
+      <% } %>
+    <% } %>
+  </section>
 </div>
 <%- include('../partials/footer') %>

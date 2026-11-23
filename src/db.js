@@ -1,15 +1,17 @@
 const path = require('path');
 const fs = require('fs');
-const Database = require('better-sqlite3');
+const Database = require('./sqlite');
 
 const dataDir = path.join(__dirname, '..', 'data');
 const uploadDir = process.env.UPLOAD_DIR || path.join(dataDir, 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 const NOW = "datetime('now','localtime')";
 
-const db = new Database(process.env.DB_PATH || path.join(dataDir, 'ustapazar.db'));
+const db = new Database(process.env.DB_PATH || path.join(dataDir, 'kibris.db'));
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+// Türkçe duyarsız arama için: norm('Klima Montajı') = 'klima montaji'
+db.function('norm', { deterministic: true }, (s) => require('./util').norm(s));
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
@@ -241,6 +243,23 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT
 );
 
+-- Ustanın yaptığı işlerin fotoğrafları (portföy)
+CREATE TABLE IF NOT EXISTS portfolio (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
+  filename TEXT NOT NULL,
+  caption TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+-- Yorumlara eklenen fotoğraflar
+CREATE TABLE IF NOT EXISTS review_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+  filename TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_review_photos ON review_photos(review_id);
+CREATE INDEX IF NOT EXISTS idx_portfolio_provider ON portfolio(provider_id);
+
 CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status, category_id, city_id);
 CREATE INDEX IF NOT EXISTS idx_quotes_provider ON quotes(provider_id);
 CREATE INDEX IF NOT EXISTS idx_messages_quote ON messages(quote_id);
@@ -249,6 +268,42 @@ CREATE INDEX IF NOT EXISTS idx_orders_provider ON orders(provider_id);
 CREATE INDEX IF NOT EXISTS idx_tm_thread ON thread_messages(thread_id);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_listing_review ON reviews(provider_id, customer_id) WHERE request_id IS NULL;
 `);
+
+// Eski veritabanları için sütun ekleme
+(function migrate() {
+  const cols = db.prepare('PRAGMA table_info(providers)').all().map((c) => c.name);
+  if (!cols.includes('avatar')) db.exec('ALTER TABLE providers ADD COLUMN avatar TEXT');
+  if (!cols.includes('tagline')) db.exec('ALTER TABLE providers ADD COLUMN tagline TEXT');
+  // İlk teklifler ücretsiz: kullanılan ücretsiz teklif hakkı
+  if (!cols.includes('free_quotes_used')) db.exec('ALTER TABLE providers ADD COLUMN free_quotes_used INTEGER NOT NULL DEFAULT 0');
+  if (!cols.includes('instagram')) db.exec('ALTER TABLE providers ADD COLUMN instagram TEXT');
+  // Ustanın fiyat listesi: "Klima montajı - 1.500 TL / adet"
+  db.exec(`CREATE TABLE IF NOT EXISTS provider_services (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider_id INTEGER NOT NULL REFERENCES providers(user_id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    price INTEGER,
+    price_type TEXT NOT NULL DEFAULT 'fixed' CHECK (price_type IN ('fixed','from','quote')),
+    unit TEXT,
+    note TEXT,
+    sort INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS idx_psvc ON provider_services(provider_id, sort);`);
+  const qcols = db.prepare('PRAGMA table_info(quotes)').all().map((c) => c.name);
+  if (!qcols.includes('is_free')) db.exec('ALTER TABLE quotes ADD COLUMN is_free INTEGER NOT NULL DEFAULT 0');
+  // Misafirlerin de gönderebildiği iletişim formu mesajları
+  db.exec(`CREATE TABLE IF NOT EXISTS contact_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    message TEXT NOT NULL,
+    ip TEXT,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    status TEXT NOT NULL DEFAULT 'new',
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );`);
+})();
 
 function getSetting(key, def) {
   const r = db.prepare('SELECT value FROM settings WHERE key=?').get(key);
@@ -264,7 +319,18 @@ function recalcProviderRating(providerId) {
     .run(r.a ? Math.round(r.a * 10) / 10 : 0, r.c, providerId);
 }
 
+// Yıldız dağılımı: { 5: n, 4: n, ... }
+function ratingBreakdown(providerId) {
+  const out = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  db.prepare('SELECT rating, COUNT(*) n FROM reviews WHERE provider_id=? AND is_visible=1 GROUP BY rating').all(providerId)
+    .forEach((r) => { out[r.rating] = r.n; });
+  return out;
+}
+
 // Herkese açık ilan koşulu (tablo takma adları: l = listings, p = providers, u = users)
 const PUBLIC_WHERE = `l.status='active' AND l.expires_at > ${NOW} AND p.approved=1 AND u.is_active=1`;
 
-module.exports = { db, getSetting, setSetting, recalcProviderRating, uploadDir, PUBLIC_WHERE, NOW };
+// Şema göçleri (güvenlik tabloları, paketler vb.)
+require('./migrate').run(db);
+
+module.exports = { db, getSetting, setSetting, recalcProviderRating, ratingBreakdown, uploadDir, PUBLIC_WHERE, NOW };

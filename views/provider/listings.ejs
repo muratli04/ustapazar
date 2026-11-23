@@ -1,47 +1,41 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-    <h1 class="mb0">İlanlarım</h1>
-    <a class="btn" href="/pro/ilan/yeni">+ Yeni ilan</a>
+  <%- include('../partials/panel-head', { ttl: 'İlanlarım', sub: 'Yayındaki ve taslak ilanların, görüntülenme ve iletişim sayıların.', actions: [['Yeni ilan', '/pro/ilan/yeni', 'accent', 'plus']] }) %>
+  <% if (!provider.approved) { %><div class="flash info">Hesabın inceleniyor. Onaylanınca ilanlarını yayına alabilirsin.</div><% } %>
+  <% if (freeLeft > 0) { %><div class="flash success"><b><%= freeLeft %></b> ücretsiz ilan hakkın var.</div><% } %>
+  <div class="kpis">
+    <div><b><%= totals.views %></b><span>Görüntülenme</span></div>
+    <div><b><%= totals.clicks %></b><span>Telefon tıklaması</span></div>
+    <div><b><%= totals.leads %></b><span>Mesaj başlatan müşteri</span></div>
+    <div><b><%= util.tl(spent) %></b><span>Toplam reklam harcaması</span></div>
   </div>
-  <% if (!provider.approved) { %><div class="flash info mt">Hesabın inceleniyor. Onaylanınca ilanlarını yayına alabilirsin.</div><% } %>
-  <% if (freeLeft > 0) { %><div class="flash success mt"><b><%= freeLeft %></b> ücretsiz ilan hakkın var. 🎁</div><% } %>
-  <div class="grid g4 mt">
-    <div class="stat"><b><%= totals.views %></b><span>Görüntülenme</span></div>
-    <div class="stat"><b><%= totals.clicks %></b><span>Telefon tıklaması</span></div>
-    <div class="stat"><b><%= totals.leads %></b><span>Mesaj başlatan müşteri</span></div>
-    <div class="stat"><b><%= util.tl(spent) %></b><span>Toplam reklam harcaması</span></div>
-  </div>
-  <div class="mt">
-    <% if (!listings.length) { %><div class="card center muted">Henüz ilanın yok. <a href="/pro/ilan/yeni">İlk ilanını oluştur</a></div><% } %>
+  <% if (!listings.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'file', ttl: 'Henüz ilanın yok', txt: 'İlan açarak talepleri beklemeden müşterilere doğrudan görün. İlk ilanın ücretsiz olabilir.', cta: ['İlk ilanını oluştur', '/pro/ilan/yeni'], cta2: ['Taleplere bak', '/pro'] }) %></div>
+  <% } %>
+  <div class="ls-list">
     <% listings.forEach(l => { const st = l.status === 'active' && !l.live ? 'expired' : l.status; %>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <div style="flex:1;min-width:220px">
-            <a href="/ilan/<%= l.id %>"><b><%= l.title %></b></a>
-            <div class="small muted"><%= l.cat_name %> · <%= util.priceText(l) %></div>
-            <div class="small" style="margin-top:6px">
-              <span class="badge <%= st === 'expired' ? 'cancelled' : st %>"><%= util.STATUS_TR[st] %></span>
-              <% if (l.expires_at) { %><span class="muted"> · yayın bitişi <%= l.expires_at.slice(0, 10) %></span><% } %>
-            </div>
-            <% if (l.featured || l.showcase) { %><div class="small" style="margin-top:4px">
-              <% if (l.featured) { %><span class="badge pending">⭐ Öne çıkan · <%= l.featured_until.slice(0, 10) %></span><% } %>
-              <% if (l.showcase) { %><span class="badge">🏠 Vitrin · <%= l.showcase_until.slice(0, 10) %></span><% } %>
-            </div><% } %>
-            <% if (l.status === 'rejected' && l.reject_reason) { %><div class="small" style="color:var(--err)">Red sebebi: <%= l.reject_reason %></div><% } %>
+      <article class="card ls">
+        <div class="ls-main">
+          <a class="ls-t" href="/ilan/<%= l.id %>"><%= l.title %></a>
+          <div class="small muted"><%= l.cat_name %> · <%= util.priceText(l) %></div>
+          <div class="ls-tags">
+            <span class="badge <%= st === 'expired' ? 'cancelled' : st %>"><%= util.STATUS_TR[st] %></span>
+            <% if (l.expires_at) { %><span class="small muted">yayın bitişi <%= l.expires_at.slice(0, 10) %></span><% } %>
+            <% if (l.featured) { %><span class="badge pending">Öne çıkan · <%= l.featured_until.slice(0, 10) %></span><% } %>
+            <% if (l.showcase) { %><span class="badge">Vitrin · <%= l.showcase_until.slice(0, 10) %></span><% } %>
           </div>
-          <div class="small muted" style="text-align:right">👁 <%= l.views %> görüntülenme<br>📞 <%= l.phone_clicks %> arama<br>✉️ <%= l.leads %> mesaj</div>
+          <% if (l.status === 'rejected' && l.reject_reason) { %><div class="small" style="color:var(--err)">Red sebebi: <%= l.reject_reason %></div><% } %>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
-          <a class="btn sm" href="/pro/ilan/<%= l.id %>/reklam"><%= ['draft', 'rejected'].includes(l.status) || !l.live ? 'Yayınla' : 'Öne çıkar' %></a>
+        <ul class="ls-stats"><li title="Görüntülenme"><%- util.icon('eye', 16) %> <b><%= l.views %></b> görüntülenme</li><li title="Arama"><%- util.icon('phone', 16) %> <b><%= l.phone_clicks %></b> arama</li><li title="Mesaj"><%- util.icon('chat', 16) %> <b><%= l.leads %></b> mesaj</li></ul>
+        <div class="ls-act">
+          <a class="btn sm accent" href="/pro/ilan/<%= l.id %>/reklam"><%= ['draft', 'rejected'].includes(l.status) || !l.live ? 'Yayınla' : 'Öne çıkar' %></a>
           <a class="btn sm secondary" href="/pro/ilan/<%= l.id %>/duzenle">Düzenle</a>
           <% if (['active', 'paused'].includes(l.status)) { %>
-            <form class="inline" method="post" action="/pro/ilan/<%= l.id %>/durum"><%- include('../partials/csrf') %><button class="btn sm ghost"><%= l.status === 'active' ? 'Durdur' : 'Devam et' %></button></form>
+            <form class="inline" method="post" action="/pro/ilan/<%= l.id %>/durum" data-once><%- include('../partials/csrf') %><button class="btn sm ghost"><%= l.status === 'active' ? 'Durdur' : 'Devam et' %></button></form>
           <% } %>
         </div>
-      </div>
+      </article>
     <% }) %>
   </div>
-  <p class="small mt"><a href="/pro">Taleplere teklif ver</a> · <a href="/pro/yorumlar">Yorumlarım</a> · <a href="/pro/siparisler">Sipariş ve makbuzlarım</a> · <a href="/usta/<%= user.id %>">Herkese açık profilim</a></p>
 </div>
 <%- include('../partials/footer') %>

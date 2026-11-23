@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <div class="card center" style="max-width:520px;margin:0 auto">
+    <h1>Güvenli ödemeye yönlendiriliyorsun</h1>
+    <p class="muted"><%= o.package_name %> · <b><%= util.tl(o.amount) %></b> · Sipariş <%= o.code %></p>
+    <p class="small muted"><%- util.icon('shield', 15) %> Kart bilgilerin bu sitede saklanmaz; bankanın 3D Secure sayfasında girilir.</p>
+    <form method="post" action="<%= form.action %>" id="posform">
+      <% Object.keys(form.fields).forEach(k => { %><input type="hidden" name="<%= k %>" value="<%= form.fields[k] %>"><% }) %>
+      <button class="btn lg block mt">Bankanın ödeme sayfasına git</button>
+    </form>
+    <noscript><p class="small">JavaScript kapalıysa yukarıdaki düğmeye bas.</p></noscript>
+  </div>
+</div>
+<script>setTimeout(function () { document.getElementById('posform').submit(); }, 600);</script>
+<%- include('../partials/footer') %>

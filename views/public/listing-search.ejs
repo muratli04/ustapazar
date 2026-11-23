@@ -1,16 +1,16 @@
 <%- include('../partials/header') %>
+<%- include('../partials/phero', {
+  photo: cat ? util.catPhoto(cat.slug) : city ? util.cy(city.slug) : null,
+  kicker: cat ? cat.group_name : 'İlanlar',
+  ttl: heading + (cat ? ' fiyatları ve ustaları' : ''),
+  sub: total + ' ilan bulundu' + (cat ? '. Ustalara doğrudan ulaş ya da ücretsiz teklif al, fiyatları karşılaştır.' : '.'),
+  crumbs: [cat && [cat.name, '/' + cat.slug], city && cat && [city.name, '/' + city.slug + '/' + cat.slug], district && [district.name]].filter(Boolean),
+}) %>
 <div class="wrap">
-  <div class="breadcrumb">
-    <a href="/">Ana sayfa</a>
-    <% if (cat) { %> › <a href="/<%= cat.slug %>"><%= cat.name %></a><% } %>
-    <% if (city && cat) { %> › <a href="/<%= city.slug %>/<%= cat.slug %>"><%= city.name %></a><% } %>
-    <% if (district) { %> › <%= district.name %><% } %>
-  </div>
-  <h1><%= heading %><%= cat ? ' fiyatları ve ustaları' : '' %> <span class="muted" style="font-size:1rem;font-weight:400">(<%= total %> ilan)</span></h1>
-  <div class="side" style="grid-template-columns:260px 1fr">
+  <div class="side search-layout">
     <form class="filters" method="get" action="/ara">
       <label style="margin-top:0">Kelime</label>
-      <input type="text" name="q" value="<%= q %>" placeholder="Örn. asma tavan">
+      <input type="text" name="q" value="<%= q %>" data-suggest placeholder="Örn. asma tavan" autocomplete="off">
       <label>Kategori</label>
       <select name="kategori">
         <option value="">Tümü</option>
@@ -18,7 +18,7 @@
       </select>
       <label>Şehir</label>
       <select name="sehir" data-districts="flt-ilce">
-        <option value="">Tüm Türkiye</option>
+        <option value="">Tüm KKTC</option>
         <% cities.forEach(c => { %><option value="<%= c.id %>" <%= city && city.id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
       </select>
       <label>İlçe</label>
@@ -32,10 +32,11 @@
       <button class="btn block mt">Filtrele</button>
     </form>
     <div>
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;border:2px solid var(--brand)">
-        <div><b>📝 <%= cat ? cat.name + ' için' : 'İşin için' %> ücretsiz teklif al</b>
-          <div class="small muted">İşini anlat, <%= place ? place + ' bölgesindeki' : 'bölgendeki' %> ustalar sana fiyat göndersin. Seçtiğin iş garanti kapsamında.</div></div>
-        <a class="btn" href="/talep/yeni<%= cat ? '?kategori=' + cat.slug + (city ? '&sehir=' + city.slug : '') : '' %>">Teklif al</a>
+      <div class="quote-cta">
+        <span class="qc-ic"><%- util.icon('chat', 24) %></span>
+        <div><b><%= cat ? cat.name + ' için' : 'İşin için' %> ücretsiz teklif al</b>
+          <div class="small">İşini 2 dakikada anlat, <%= place ? place + ' bölgesindeki' : 'bölgendeki' %> ustalar sana fiyat göndersin. Seçtiğin iş garanti kapsamında.</div></div>
+        <a class="btn accent" href="/talep/yeni<%= cat ? '?kategori=' + cat.slug + (city ? '&sehir=' + city.slug : '') : '' %>">Teklif al <%- util.icon('arrow', 16) %></a>
       </div>
       <% if (prices && prices.n >= 3) { %>
         <div class="grid g3" style="margin-bottom:14px">
@@ -45,7 +46,13 @@
         </div>
       <% } %>
       <% if (!rows.length) { %>
-        <div class="card center"><p class="muted">Aramana uygun ilan bulunamadı. Filtreleri genişlet ya da yukarıdan ücretsiz teklif al.</p></div>
+        <div class="card center">
+          <p class="muted">Aramana uygun ilan bulunamadı. Filtreleri genişlet ya da yukarıdan ücretsiz teklif al: ustalar sana kendileri ulaşsın.</p>
+          <% if (related.length) { %><p class="small"><b>Bunu mu arıyordun?</b></p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><% related.forEach(c => { %><a class="chip-b" href="<%= c.url %>"><%= c.name %></a><% }) %></div>
+          <% } %>
+          <p class="mt"><a class="btn accent" href="/talep/yeni">Ücretsiz teklif al</a> <a class="btn secondary" href="/hizmetler">Tüm hizmetler</a></p>
+        </div>
       <% } %>
       <% rows.forEach(l => { %><%- include('../partials/lrow', { l }) %><% }) %>
       <% if (pages > 1) { %>
@@ -59,7 +66,7 @@
         <h3 class="mt">Son yorumlar</h3>
         <div class="card">
           <% reviews.forEach(r => { %>
-            <div class="list-item" style="display:block"><span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name.split(' ')[0] %></b>
+            <div class="list-item" style="display:block"><%- util.rs(r.rating) %> <b><%= r.customer_name.split(' ')[0] %></b>
               <span class="small muted">· <a href="/usta/<%= r.pid %>"><%= r.business_name %></a> · <%= r.created_at.slice(0, 10) %></span><p class="mb0"><%= r.comment %></p></div>
           <% }) %>
         </div>

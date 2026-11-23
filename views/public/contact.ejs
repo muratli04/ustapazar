@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/legal.css">
+<%- include('../partials/phero', { cyKey: 'girne', kicker: 'İletişim', ttl: 'Bize ulaş', sub: 'Sorun, öneri ya da iş birliği: mesajını bırak, en geç 2 iş günü içinde dönüş yapalım.', crumbs: [['İletişim']] }) %>
+<div class="wrap lg-wide">
+  <div class="ct-layout">
+    <form class="ct-form" method="post" action="/iletisim" novalidate>
+      <%- include('../partials/csrf') %>
+      <h2>İletişim formu</h2>
+      <p class="muted">Hesabın olmasa da yazabilirsin.</p>
+      <% if (error) { %><div class="flash error" style="margin-top:14px" role="alert"><%= error %></div><% } %>
+      <div class="row2">
+        <div><label for="ct-name">Adın soyadın</label><input id="ct-name" type="text" name="name" value="<%= v.name %>" maxlength="100" required autocomplete="name"></div>
+        <div><label for="ct-email">E-posta</label><input id="ct-email" type="email" name="email" value="<%= v.email %>" maxlength="150" required autocomplete="email"></div>
+      </div>
+      <label for="ct-subject">Konu</label>
+      <select id="ct-subject" name="subject">
+        <% subjects.forEach((s) => { %><option value="<%= s %>" <%= v.subject === s ? 'selected' : '' %>><%= s %></option><% }) %>
+      </select>
+      <label for="ct-message">Mesajın</label>
+      <textarea id="ct-message" name="message" required minlength="10" maxlength="4000" placeholder="Nasıl yardımcı olabiliriz?"><%= v.message %></textarea>
+      <div class="ct-hp" aria-hidden="true"><label for="ct-web">Bu alanı boş bırakın</label><input id="ct-web" type="text" name="website" tabindex="-1" autocomplete="off" value=""></div>
+      <p class="small muted" style="margin:14px 0 0">Mesajını göndererek, bilgilerinin <a href="/kvkk">Gizlilik ve Kişisel Verilerin Korunması</a> metnine uygun işlenmesini kabul edersin.</p>
+      <button class="btn accent lg">Gönder <%- util.icon('arrow', 18) %></button>
+    </form>
+
+    <aside class="ct-side">
+      <div class="ct-card"><div class="vi"><%- util.icon('chat', 20) %></div><div><b>E-posta</b><a href="mailto:<%= company.email %>"><%= company.email %></a></div></div>
+      <% if (company.phone) { %><div class="ct-card"><div class="vi"><%- util.icon('phone', 20) %></div><div><b>Telefon</b><a href="tel:<%= company.phone.replace(/[^+\d]/g, '') %>"><%= company.phone %></a></div></div><% } %>
+      <div class="ct-card"><div class="vi"><%- util.icon('pin', 20) %></div><div><b>Adres</b><span><%= company.name %><br><%= company.fullAddress %></span></div></div>
+      <div class="ct-card"><div class="vi"><%- util.icon('clock', 20) %></div><div><b>Yanıt süresi</b><span>2 iş günü içinde</span></div></div>
+      <div class="ct-support">
+        <% if (user) { %>
+          <h3>Destek ve garanti başvurusu</h3>
+          <p>Bir talebinle ilgili sorun, garanti başvurusu ya da şikayet için destek sayfasını kullan; başvurunu hesabından takip edebilirsin.</p>
+          <a class="btn" href="/destek">Destek sayfasına git</a>
+        <% } else { %>
+          <h3>Hesabın var mı?</h3>
+          <p>Giriş yaparsan destek ve garanti başvurunu hesabından yapıp takip edebilirsin.</p>
+          <a class="btn" href="/giris">Giriş yap</a>
+        <% } %>
+      </div>
+      <p class="small muted" style="margin:0">Hızlı cevap: <a href="/sss">Sık sorulan sorular</a></p>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/footer') %>

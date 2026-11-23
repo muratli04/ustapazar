@@ -1,22 +1,51 @@
 <%- include('../partials/header') %>
+<% const I = util.icon; const hour = new Date().getHours(); const hello = hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar'; %>
 <div class="wrap admin">
   <%- include('_nav') %>
-  <div>
-    <h1>Genel bakış</h1>
-    <div class="grid g4">
-      <div class="stat"><b><%= util.tl(stats.revenue30 + stats.adRevenue30) %></b><span>Son 30 gün gelir (teklif ücreti + reklam)</span></div>
-      <div class="stat"><b><%= util.tl(stats.revenue30) %></b><span>Son 30 gün net teklif ücreti</span></div>
-      <div class="stat"><b><%= util.tl(stats.adRevenue30) %></b><span>Son 30 gün reklam paketi satışı</span></div>
-      <div class="stat"><b><%= util.tl(stats.cardTopups30) %></b><span>Son 30 gün kartla bakiye yükleme</span></div>
-      <div class="stat"><b><%= stats.live %></b><span>Yayındaki ilan</span></div>
-      <div class="stat"><b><%= stats.leads30 %></b><span>Son 30 gün ilan mesajı</span></div>
-      <div class="stat"><b><%= stats.requests %></b><span>Toplam talep (<%= stats.open %> açık)</span></div>
-      <div class="stat"><b><%= stats.requests ? Math.round(stats.hired * 100 / stats.requests) : 0 %>%</b><span>Eşleşme oranı</span></div>
-      <div class="stat"><b><%= stats.customers %></b><span>Müşteri</span></div>
-      <div class="stat"><b><%= stats.providers %></b><span>Hizmet veren</span></div>
-      <div class="stat"><b><%= stats.quotes %></b><span>Teklif</span></div>
-      <div class="stat"><b style="color:<%= stats.noQuote ? 'var(--err)' : 'inherit' %>"><%= stats.noQuote %></b><span>24 saattir teklifsiz talep</span></div>
+  <div class="admin-main">
+    <section class="a-welcome" style="--cy:url('<%= util.img(util.cy('bellapais'), 1600) %>')">
+      <div>
+        <span class="kicker"><%= new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }) %></span>
+        <h1><%= hello %>, <%= user.name.split(' ')[0] %></h1>
+        <p>Son 30 günde <b><%= util.tl(stats.revenue30 + stats.adRevenue30) %></b> gelir, <b><%= stats.requests %></b> talep ve <b><%= stats.live %></b> yayında ilan.</p>
+      </div>
+      <a class="btn" href="/" target="_blank"><%- I('external', 16) %> Siteyi aç</a>
+    </section>
+
+    <% const todo = [
+      ['/admin/ilanlar?durum=pending', 'Onay bekleyen ilan', adminCounts.pendingListings, 'check'],
+      ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyen usta', adminCounts.pendingPros, 'userCheck'],
+      ['/admin/sikayetler', 'Açık şikayet', adminCounts.openReports, 'flag'],
+      ['/admin/destek', 'Açık destek talebi', adminCounts.openTickets, 'help'],
+      ['/admin/talepler', '24 saattir teklifsiz talep', stats.noQuote, 'clock'],
+    ]; %>
+    <h2 class="a-h">Yapılacaklar</h2>
+    <div class="todo-grid">
+      <% todo.forEach(([href, label, n, ic]) => { %>
+        <a class="todo <%= n ? 'hot' : '' %>" href="<%= href %>"><span class="ti"><%- I(ic, 20) %></span><b><%= n || 0 %></b><span><%= label %></span></a>
+      <% }) %>
     </div>
+
+    <h2 class="a-h">Gelir · son 30 gün</h2>
+    <div class="kpi-grid">
+      <div class="kpi k1"><span class="ki"><%- I('trend', 20) %></span><b><%= util.tl(stats.revenue30 + stats.adRevenue30) %></b><span>Toplam gelir</span></div>
+      <div class="kpi k2"><span class="ki"><%- I('chat', 20) %></span><b><%= util.tl(stats.revenue30) %></b><span>Net teklif ücreti</span></div>
+      <div class="kpi k3"><span class="ki"><%- I('package', 20) %></span><b><%= util.tl(stats.adRevenue30) %></b><span>Reklam paketi satışı</span></div>
+      <div class="kpi k4"><span class="ki"><%- I('card', 20) %></span><b><%= util.tl(stats.cardTopups30) %></b><span>Kartla bakiye yükleme</span></div>
+    </div>
+
+    <h2 class="a-h">Platform</h2>
+    <div class="mini-grid">
+      <div><b><%= stats.requests %></b><span>Toplam talep (<%= stats.open %> açık)</span></div>
+      <div><b><%= stats.requests ? Math.round(stats.hired * 100 / stats.requests) : 0 %>%</b><span>Eşleşme oranı</span></div>
+      <div><b><%= stats.quotes %></b><span>Teklif</span></div>
+      <div><b><%= stats.live %></b><span>Yayındaki ilan</span></div>
+      <div><b><%= stats.leads30 %></b><span>İlan mesajı (30 gün)</span></div>
+      <div><b><%= stats.customers %></b><span>Müşteri</span></div>
+      <div><b><%= stats.providers %></b><span>Hizmet veren</span></div>
+      <div><b><%= freeQuotes %></b><span>Yeni ustaya ücretsiz teklif · <a href="/admin/ayarlar">değiştir</a></span></div>
+    </div>
+
     <div class="grid g2 mt">
       <div class="card">
         <h3>Son 14 gün talepler</h3>
@@ -26,10 +55,13 @@
       </div>
       <div class="card">
         <h3>En çok talep alan kategoriler</h3>
-        <% topCats.forEach(c => { %><div style="display:flex;justify-content:space-between;padding:4px 0"><span><%= c.name %></span><b><%= c.c %></b></div><% }) %>
+        <% const tmx = Math.max(1, ...topCats.map(c => c.c)); %>
+        <% topCats.forEach(c => { %><div class="hbar"><span><%= c.name %></span><i style="--w:<%= Math.round(c.c * 100 / tmx) %>%"></i><b><%= c.c %></b></div><% }) %>
+        <% if (!topCats.length) { %><p class="muted small">Veri yok.</p><% } %>
       </div>
     </div>
-    <h2 class="mt">Son talepler</h2>
+
+    <div class="section-head mt" style="margin-bottom:12px"><h2 class="a-h" style="margin:0">Son talepler</h2><a class="link-arrow" href="/admin/talepler">Tümü <%- I('arrow', 16) %></a></div>
     <div class="table-wrap">
       <table>
         <tr><th>#</th><th>Hizmet</th><th>Şehir</th><th>Müşteri</th><th>Teklif</th><th>Durum</th><th>Tarih</th></tr>
@@ -37,6 +69,7 @@
           <tr><td><a href="/admin/talepler/<%= r.id %>"><%= r.id %></a></td><td><%= r.cat_name %></td><td><%= r.city_name %></td><td><%= r.customer_name %></td>
             <td><%= r.quote_count %>/<%= r.max_quotes %></td><td><span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></td><td class="small"><%= r.created_at %></td></tr>
         <% }) %>
+        <% if (!latest.length) { %><tr><td colspan="7" class="center muted">Henüz talep yok.</td></tr><% } %>
       </table>
     </div>
   </div>

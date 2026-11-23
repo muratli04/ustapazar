@@ -1,0 +1,12 @@
+<%# Sayfa başlığı bandı. Parametreler: ttl, sub, photo (yoksa Kıbrıs manzarası; cyKey ile seçilir), crumbs: [[ad, url], ...], kicker %>
+<% const _ph = (typeof photo !== 'undefined' && photo) || util.cy(typeof cyKey !== 'undefined' ? cyKey : 'marina'); %>
+<section class="phero has-photo" style="--ph:url('<%= util.img(_ph, 1800) %>')">
+  <div class="wrap">
+    <% if (typeof crumbs !== 'undefined' && crumbs.length) { %>
+      <nav class="crumbs" aria-label="Sayfa yolu"><a href="/">Ana sayfa</a><% crumbs.forEach(([n, u]) => { %> <span>›</span> <% if (u) { %><a href="<%= u %>"><%= n %></a><% } else { %><span><%= n %></span><% } %><% }) %></nav>
+    <% } %>
+    <% if (typeof kicker !== 'undefined' && kicker) { %><span class="kicker"><%= kicker %></span><% } %>
+    <h1><%= ttl %></h1>
+    <% if (typeof sub !== 'undefined' && sub) { %><p><%= sub %></p><% } %>
+  </div>
+</section>

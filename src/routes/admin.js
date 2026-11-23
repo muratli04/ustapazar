@@ -1,10 +1,12 @@
 const express = require('express');
 const { db, getSetting, setSetting, recalcProviderRating } = require('../db');
-const { requireRole } = require('../middleware');
+const { requireRole, safeBack } = require('../middleware');
 const { refundQuote } = require('../services');
 const { slugify } = require('../util');
 const pay = require('../payments');
 const { NOW } = require('../db');
+const sec = require('../security');
+const delivery = require('../delivery');
 const router = express.Router();
 
 router.use(requireRole('admin'));
@@ -18,7 +20,7 @@ router.use((req, res, next) => {
   next();
 });
 
-const back = (req, res, fallback) => res.redirect(req.get('referer') || fallback);
+const back = (req, res, fallback) => res.redirect(safeBack(req, fallback));
 
 router.get('/', (req, res) => {
   const one = (sql, ...a) => db.prepare(sql).get(...a);
@@ -142,6 +144,9 @@ router.get('/kullanicilar/:id', (req, res) => {
     data.requests = db.prepare(`SELECT r.*, c.name cat_name FROM requests r JOIN categories c ON c.id=r.category_id
       WHERE customer_id=? ORDER BY r.id DESC`).all(u.id);
   }
+  data.sec = db.prepare('SELECT email_verified, twofa, last_login_at, last_login_ip, failed_logins, locked_until, muted_until, password_changed_at FROM users WHERE id=?').get(u.id);
+  data.consents = db.prepare('SELECT doc, version, ip, created_at FROM consents WHERE user_id=? ORDER BY id').all(u.id);
+  data.audit = db.prepare('SELECT action, detail, ip, created_at FROM audit_log WHERE user_id=? ORDER BY id DESC LIMIT 15').all(u.id);
   res.render('admin/user', data);
 });
 
@@ -149,12 +154,29 @@ router.post('/kullanicilar/:id/aktif', (req, res) => {
   const id = Number(req.params.id);
   if (id === req.user.id) { req.flash('error', 'Kendi hesabınızı askıya alamazsınız.'); return back(req, res, '/admin/kullanicilar'); }
   db.prepare('UPDATE users SET is_active=1-is_active WHERE id=?').run(id);
+  sec.audit(req, 'admin_hesap_durumu', `kullanıcı #${id} aktif=${db.prepare('SELECT is_active FROM users WHERE id=?').get(id).is_active}`);
+  if (!db.prepare('SELECT is_active FROM users WHERE id=?').get(id).is_active) sec.destroyUserSessions(id);
   req.flash('success', 'Kullanıcı durumu değiştirildi.');
   back(req, res, '/admin/kullanicilar');
 });
 
+// Hesap güvenliği: kilidi aç, e-postayı elle doğrula, tüm oturumları kapat
+router.post('/kullanicilar/:id/guvenlik', (req, res) => {
+  const id = Number(req.params.id);
+  const act = String(req.body.islem || '');
+  if (!db.prepare('SELECT 1 FROM users WHERE id=?').get(id)) return back(req, res, '/admin/kullanicilar');
+  if (act === 'kilit') db.prepare('UPDATE users SET failed_logins=0, locked_until=NULL, muted_until=NULL WHERE id=?').run(id);
+  else if (act === 'dogrula') db.prepare('UPDATE users SET email_verified=1 WHERE id=?').run(id);
+  else if (act === 'oturum') sec.destroyUserSessions(id);
+  else { req.flash('error', 'Geçersiz işlem.'); return back(req, res, '/admin/kullanicilar/' + id); }
+  sec.audit(req, 'admin_guvenlik_' + act, `kullanıcı #${id}`);
+  req.flash('success', 'İşlem yapıldı.');
+  back(req, res, '/admin/kullanicilar/' + id);
+});
+
 router.post('/kullanicilar/:id/onay', (req, res) => {
   db.prepare('UPDATE providers SET approved=1-approved WHERE user_id=?').run(Number(req.params.id));
+  sec.audit(req, 'admin_usta_onay', `usta #${req.params.id}`);
   req.flash('success', 'Onay durumu değiştirildi.');
   back(req, res, '/admin/kullanicilar');
 });
@@ -162,7 +184,7 @@ router.post('/kullanicilar/:id/onay', (req, res) => {
 router.post('/kullanicilar/:id/bakiye', (req, res) => {
   const id = Number(req.params.id);
   const amount = Math.round(Number(req.body.amount) || 0);
-  if (!amount || !db.prepare('SELECT 1 FROM providers WHERE user_id=?').get(id)) {
+  if (!amount || !Number.isFinite(amount) || Math.abs(amount) > 1e7 || !db.prepare('SELECT 1 FROM providers WHERE user_id=?').get(id)) {
     req.flash('error', 'Geçersiz tutar.'); return back(req, res, '/admin/kullanicilar');
   }
   db.transaction(() => {
@@ -170,6 +192,7 @@ router.post('/kullanicilar/:id/bakiye', (req, res) => {
     db.prepare('INSERT INTO transactions(provider_id,amount,type,note) VALUES(?,?,?,?)')
       .run(id, amount, amount > 0 ? 'topup' : 'adjust', String(req.body.note || 'Yönetici işlemi').slice(0, 200));
   })();
+  sec.audit(req, 'admin_bakiye', `usta #${id}: ${amount} TL (${String(req.body.note || '').slice(0, 80)})`);
   req.flash('success', `${amount} TL bakiye işlemi yapıldı.`);
   back(req, res, '/admin/kullanicilar/' + id);
 });
@@ -255,21 +278,36 @@ router.get('/paketler', (req, res) => {
   res.render('admin/packages', { title: 'Reklam paketleri', rows });
 });
 
+const PKG_TYPES = ['listing', 'featured', 'showcase', 'bump', 'bundle'];
 function pkgFromBody(b) {
+  const type = PKG_TYPES.includes(b.type) ? b.type : 'listing';
+  let includes = null;
+  if (type === 'bundle') {
+    const inc = {};
+    for (const k of ['listing', 'featured', 'showcase', 'bump']) { const n = Math.max(0, Math.round(Number(b['inc_' + k]) || 0)); if (n) inc[k] = n; }
+    includes = Object.keys(inc).length ? JSON.stringify(inc) : null;
+  }
+  const old = Math.round(Number(b.old_price) || 0);
   return [
-    ['listing', 'featured', 'showcase', 'bump'].includes(b.type) ? b.type : 'listing',
-    String(b.name || '').trim().slice(0, 80) || 'Paket', String(b.description || '').trim().slice(0, 300),
+    type, String(b.name || '').trim().slice(0, 80) || 'Paket', String(b.description || '').trim().slice(0, 300),
     Math.max(0, Number(b.days) || 0), Math.max(1, Math.round(Number(b.price) || 0)), Number(b.sort) || 0,
+    String(b.badge || '').trim().slice(0, 30) || null, old > 0 ? old : null, includes,
   ];
 }
 router.post('/paketler', (req, res) => {
-  db.prepare('INSERT INTO packages(type,name,description,days,price,sort) VALUES(?,?,?,?,?,?)').run(...pkgFromBody(req.body));
+  const v = pkgFromBody(req.body);
+  if (v[0] === 'bundle' && !v[8]) { req.flash('error', 'Kombo paket için en az bir içerik (gün/adet) girin.'); return res.redirect('/admin/paketler'); }
+  db.prepare('INSERT INTO packages(type,name,description,days,price,sort,badge,old_price,includes) VALUES(?,?,?,?,?,?,?,?,?)').run(...v);
+  sec.audit(req, 'admin_paket_ekle', v[1] + ' ' + v[4] + ' TL');
   req.flash('success', 'Paket eklendi.');
   res.redirect('/admin/paketler');
 });
 router.post('/paketler/:id', (req, res) => {
-  db.prepare('UPDATE packages SET type=?, name=?, description=?, days=?, price=?, sort=?, is_active=? WHERE id=?')
-    .run(...pkgFromBody(req.body), req.body.is_active ? 1 : 0, Number(req.params.id));
+  const v = pkgFromBody(req.body);
+  if (v[0] === 'bundle' && !v[8]) { req.flash('error', 'Kombo paket için en az bir içerik (gün/adet) girin.'); return res.redirect('/admin/paketler'); }
+  db.prepare('UPDATE packages SET type=?, name=?, description=?, days=?, price=?, sort=?, badge=?, old_price=?, includes=?, is_active=? WHERE id=?')
+    .run(...v, req.body.is_active ? 1 : 0, Number(req.params.id));
+  sec.audit(req, 'admin_paket_guncelle', `#${req.params.id} ${v[1]} ${v[4]} TL`);
   req.flash('success', 'Paket güncellendi.');
   res.redirect('/admin/paketler');
 });
@@ -343,23 +381,80 @@ router.post('/sikayetler/:id/coz', (req, res) => {
 });
 
 // Ayarlar
+// Güvenlik günlüğü (giriş, kod, şifre, yönetici işlemleri)
+router.get('/guvenlik', (req, res) => {
+  const f = String(req.query.islem || '');
+  const q = String(req.query.q || '').trim();
+  const where = []; const args = [];
+  if (f === 'giris') where.push("a.action IN ('giris','giris_hatali','giris_kilitli','giris_limit','hesap_kilitlendi','kod_hatali')");
+  else if (f === 'admin') where.push("a.action LIKE 'admin_%'");
+  else if (f === 'hesap') where.push("a.action IN ('kayit','sifre_degisti','sifre_sifirlandi','sifre_sifirlama_istegi','iki_adim','kod_istendi')");
+  if (q) { where.push('(a.detail LIKE ? OR a.ip LIKE ? OR u.email LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+  const rows = db.prepare(`SELECT a.*, u.email, u.name FROM audit_log a LEFT JOIN users u ON u.id=a.user_id
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY a.id DESC LIMIT 300`).all(...args);
+  const stats = {
+    failed24: db.prepare("SELECT COUNT(*) c FROM audit_log WHERE action='giris_hatali' AND created_at > datetime('now','localtime','-1 day')").get().c,
+    locked24: db.prepare("SELECT COUNT(*) c FROM audit_log WHERE action='hesap_kilitlendi' AND created_at > datetime('now','localtime','-1 day')").get().c,
+    logins24: db.prepare("SELECT COUNT(*) c FROM audit_log WHERE action='giris' AND created_at > datetime('now','localtime','-1 day')").get().c,
+    unverified: db.prepare('SELECT COUNT(*) c FROM users WHERE email_verified=0').get().c,
+    lockedNow: db.prepare("SELECT COUNT(*) c FROM users WHERE locked_until > datetime('now','localtime')").get().c,
+  };
+  res.render('admin/security', { title: 'Güvenlik günlüğü', rows, f, q, stats, mode: delivery.mode() });
+});
+
+// Mesaj filtresi: engellenen içerikler ve ayar
+router.get('/filtre', (req, res) => {
+  const rows = db.prepare(`SELECT f.*, u.name, u.email FROM filter_log f LEFT JOIN users u ON u.id=f.user_id ORDER BY f.id DESC LIMIT 200`).all();
+  const top = db.prepare(`SELECT u.id, u.name, u.email, COUNT(*) n, MAX(f.created_at) last FROM filter_log f JOIN users u ON u.id=f.user_id
+    WHERE f.created_at > datetime('now','localtime','-7 days') GROUP BY u.id ORDER BY n DESC LIMIT 8`).all();
+  const byReason = {};
+  db.prepare("SELECT reasons FROM filter_log WHERE created_at > datetime('now','localtime','-7 days')").all().forEach((r) => r.reasons.split(',').forEach((x) => { byReason[x] = (byReason[x] || 0) + 1; }));
+  res.render('admin/filter', { title: 'Mesaj filtresi', rows, top, byReason, directContact: getSetting('filter_direct_contact', '0') === '1' });
+});
+router.post('/filtre/ayar', (req, res) => {
+  setSetting('filter_direct_contact', req.body.direct_contact === '1' ? '1' : '0');
+  sec.audit(req, 'admin_filtre_ayar', 'doğrudan mesajda iletişim bilgisi: ' + (req.body.direct_contact === '1' ? 'serbest' : 'engelli'));
+  req.flash('success', 'Filtre ayarı kaydedildi.');
+  res.redirect('/admin/filtre');
+});
+
+// İletişim formundan gelen mesajlar
+router.get('/iletisim-mesajlari', (req, res) => {
+  const rows = db.prepare('SELECT * FROM contact_messages ORDER BY id DESC LIMIT 200').all();
+  res.render('admin/contact-messages', { title: 'İletişim mesajları', rows });
+});
+router.post('/iletisim-mesajlari/:id/sil', (req, res) => {
+  db.prepare('DELETE FROM contact_messages WHERE id=?').run(Number(req.params.id));
+  req.flash('success', 'Mesaj silindi.');
+  res.redirect('/admin/iletisim-mesajlari');
+});
+
 const SETTINGS = [
-  ['site_name', 'Site adı', 'UstaPazar', 'text'],
+  ['site_name', 'Site adı', 'ustada', 'text'],
   ['site_phone', 'Destek telefonu', '0850 000 00 00', 'text'],
   ['site_email', 'Destek e-postası', 'destek@ustapazar.com', 'text'],
-  ['payment_gateway', 'Ödeme sağlayıcı', 'demo', 'text'],
+  ['payment_gateway', 'Ödeme sağlayıcı (pos / havale / iyzico / paytr / demo)', process.env.NODE_ENV === 'production' ? 'havale' : 'demo', 'text'],
+  ['bank_name', 'Havale: banka adı', '', 'text'],
+  ['bank_holder', 'Havale: hesap sahibi', '', 'text'],
+  ['contact_unlock_fee', 'Doğrudan mesajda müşteri telefonunu açma ücreti (TL)', '30', 'number'],
+  ['bank_iban', 'Havale: IBAN (dolu olunca havale yöntemi açılır)', '', 'text'],
+  ['bank_note', 'Havale: ek açıklama (örn. açıklamaya sipariş kodunu yazın)', 'Açıklama kısmına sipariş kodunu yazın.', 'text'],
   ['max_quotes', 'Talep başına en fazla teklif', '5', 'number'],
-  ['signup_bonus', 'Yeni ustaya hoş geldin teklif bakiyesi (TL)', '200', 'number'],
+  ['free_quotes', 'Yeni ustaya ücretsiz teklif hakkı (adet)', '2', 'number'],
+  ['signup_bonus', 'Yeni ustaya hoş geldin teklif bakiyesi (TL)', '0', 'number'],
   ['refund_unviewed_hours', 'Müşteri görmezse teklif ücreti iade süresi (saat, 0 = kapalı)', '72', 'number'],
   ['auto_approve_providers', 'Ustaları otomatik onayla (1/0)', '0', 'number'],
   ['listing_moderation', 'İlanlar yayından önce onaylansın (1/0)', '1', 'number'],
   ['free_listings', 'Usta başına ücretsiz ilan hakkı', '1', 'number'],
   ['free_listing_days', 'Ücretsiz ilan süresi (gün)', '30', 'number'],
   ['guarantee_limit', 'Garanti üst limiti (TL)', '10000', 'number'],
-  ['company_name', 'Firma ünvanı (makbuz ve sözleşmelerde)', 'UstaPazar Teknoloji A.Ş.', 'text'],
+  ['company_name', 'Firma ünvanı (makbuz ve sözleşmelerde)', 'ustada Teknoloji Ltd.', 'text'],
   ['company_address', 'Firma adresi', '', 'text'],
   ['company_tax', 'Vergi dairesi / no', '', 'text'],
-  ['vat_rate', 'KDV oranı (%) - fiyatlar KDV dahil', '20', 'number'],
+  ['company_mersis', 'Mersis / ticaret sicil no', '', 'text'],
+  ['company_city', 'Firma şehri', 'Lefkoşa', 'text'],
+  ['legal_updated', 'Yasal metinlerin son güncelleme tarihi (YYYY-AA-GG)', '2026-11-21', 'text'],
+  ['vat_rate','KDV oranı (%) - fiyatlar KDV dahil', '20', 'number'],
 ];
 
 router.get('/ayarlar', (req, res) => {
@@ -372,7 +467,9 @@ router.post('/ayarlar', (req, res) => {
     req.flash('error', 'Seçilen ödeme sağlayıcının API anahtarları .env dosyasında tanımlı değil.');
     return res.redirect('/admin/ayarlar');
   }
-  for (const [k] of SETTINGS) if (k in req.body) setSetting(k, String(req.body[k]).trim());
+  const changed = [];
+  for (const [k] of SETTINGS) if (k in req.body && String(req.body[k]).trim() !== String(getSetting(k, ''))) { changed.push(k); setSetting(k, String(req.body[k]).trim()); }
+  if (changed.length) sec.audit(req, 'admin_ayar', changed.join(', '));
   req.flash('success', 'Ayarlar kaydedildi.');
   res.redirect('/admin/ayarlar');
 });

@@ -1,17 +1,27 @@
 <%- include('../partials/header') %>
+<% const ptype = { topup: 'Bakiye yükleme', bundle: 'Kombo paket', listing: 'İlan yayını', featured: 'Öne çıkarma', showcase: 'Ana sayfa vitrini', bump: 'Yukarı taşı' }; %>
 <div class="wrap">
-  <h1>Siparişlerim</h1>
-  <div class="table-wrap">
-    <table>
-      <tr><th>Sipariş</th><th>İlan</th><th>Paket</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr>
-      <% if (!rows.length) { %><tr><td colspan="7" class="center muted">Henüz sipariş yok.</td></tr><% } %>
-      <% rows.forEach(o => { %>
-        <tr><td class="small"><%= o.code %></td><td><%= o.title || '-' %></td><td><%= o.package_name %></td><td><b><%= util.tl(o.amount) %></b></td>
-          <td><span class="badge <%= o.status %>"><%= util.STATUS_TR[o.status] %></span></td><td class="small"><%= o.paid_at || o.created_at %></td>
-          <td><% if (o.status === 'paid') { %><a href="/pro/siparis/<%= o.code %>">Makbuz</a><% } %></td></tr>
-      <% }) %>
-    </table>
-  </div>
-  <p class="small muted mt">Resmi e-fatura/e-arşiv faturan e-posta adresine ayrıca gönderilir.</p>
+  <%- include('../partials/panel-head', { ttl: 'Siparişlerim', sub: 'Kartla yaptığın tüm ödemeler ve makbuzların.', actions: [['Bakiye yükle', '/pro/bakiye', 'secondary', 'wallet']] }) %>
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'card', ttl: 'Henüz sipariş yok', txt: 'İlan yayın paketi veya bakiye satın aldığında siparişlerin ve makbuzların burada listelenir.', cta: ['İlanlarıma git', '/pro/ilanlar'], cta2: ['Bakiye yükle', '/pro/bakiye'] }) %></div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Sipariş</th><th>İlan</th><th>Paket</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr>
+        <% rows.forEach(o => { %>
+          <tr>
+            <td class="small"><%= o.code %></td>
+            <td><%= o.title || '-' %></td>
+            <td><%= o.package_name %><% if (ptype[o.package_type]) { %><div class="small muted"><%= ptype[o.package_type] %></div><% } %></td>
+            <td><b><%= util.tl(o.amount) %></b></td>
+            <td><span class="badge <%= o.status %>"><%= util.STATUS_TR[o.status] %></span></td>
+            <td class="small"><%= o.paid_at || o.created_at %></td>
+            <td><% if (o.status === 'paid') { %><a class="btn secondary sm" href="/pro/siparis/<%= o.code %>">Makbuz</a><% } %></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  <% } %>
+  <p class="note-line"><%- util.icon('info', 15) %> Resmi e-fatura/e-arşiv faturan e-posta adresine ayrıca gönderilir.</p>
 </div>
 <%- include('../partials/footer') %>

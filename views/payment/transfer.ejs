@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; %>
+<div class="wrap">
+  <div class="paybox" style="max-width:560px">
+    <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+    <div class="card">
+      <h2 class="mb0">Havale / EFT ile ödeme</h2>
+      <p class="muted">Siparişin oluşturuldu. Aşağıdaki hesaba ödemeyi yap; ödeme hesabımıza ulaşınca paketin otomatik değil, <b>onaylanınca</b> aktif olur (genellikle aynı iş günü).</p>
+      <div class="price"><%= util.tl(o.amount) %></div>
+      <p class="small muted"><%= o.package_name %></p>
+
+      <div class="card" style="background:var(--bg);box-shadow:none">
+        <dl class="small" style="margin:0;display:grid;grid-template-columns:120px 1fr;gap:8px 12px">
+          <% if (bank.bank) { %><dt class="muted">Banka</dt><dd style="margin:0"><b><%= bank.bank %></b></dd><% } %>
+          <% if (bank.holder) { %><dt class="muted">Hesap sahibi</dt><dd style="margin:0"><b><%= bank.holder %></b></dd><% } %>
+          <dt class="muted">IBAN</dt><dd style="margin:0"><b id="iban" translate="no" class="notranslate" style="letter-spacing:.5px"><%= bank.iban %></b> <button type="button" class="btn secondary sm" data-copy-text="<%= bank.iban %>">Kopyala</button></dd>
+          <dt class="muted">Tutar</dt><dd style="margin:0"><b><%= util.tl(o.amount) %></b></dd>
+          <dt class="muted">Açıklama</dt><dd style="margin:0"><b><%= o.code %></b> <button type="button" class="btn secondary sm" data-copy-text="<%= o.code %>">Kopyala</button><div class="muted"><%= bank.note || 'Açıklama kısmına sipariş kodunu yazın.' %></div></dd>
+        </dl>
+      </div>
+
+      <% if (o.status === 'pending') { %>
+        <form method="post" action="/odeme/havale/<%= o.code %>/bildir" class="mt">
+          <%- include('../partials/csrf') %>
+          <button class="btn lg block"><%- I('check', 18) %> Ödemeyi yaptım, bildir</button>
+        </form>
+        <p class="small muted center mt">Ödeme bildirimi onayı hızlandırır. Sorun olursa <a href="/iletisim">bize yaz</a>.</p>
+      <% } %>
+      <p class="center small"><a href="/pro/siparisler">Siparişlerim</a></p>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('[data-copy-text]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.dataset.copyText;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Kopyalandı ✓'; }, function () { window.prompt('Kopyala:', t); });
+  });
+});
+</script>
+<%- include('../partials/footer') %>

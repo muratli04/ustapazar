@@ -1,4 +1,4 @@
-// Ödeme altyapısı: demo | iyzico | paytr
+// Ödeme altyapısı: pos (banka sanal POS) | havale | iyzico | paytr | demo
 // Aktif sağlayıcı admin panelinden (Ayarlar > Ödeme sağlayıcı) seçilir. API anahtarları .env dosyasından okunur.
 const crypto = require('crypto');
 const { db, getSetting, NOW } = require('../db');
@@ -7,11 +7,14 @@ const gateways = {
   demo: require('./demo'),
   iyzico: require('./iyzico'),
   paytr: require('./paytr'),
+  havale: require('./havale'),
+  pos: require('./pos'),
 };
 
 function activeGatewayName() {
-  const g = getSetting('payment_gateway', 'demo');
-  return gateways[g] ? g : 'demo';
+  const def = process.env.NODE_ENV === 'production' ? (gateways.pos.isConfigured() ? 'pos' : 'havale') : 'demo';
+  const g = getSetting('payment_gateway', def);
+  return gateways[g] ? g : def;
 }
 
 function gatewayStatus() {
@@ -26,8 +29,8 @@ function newOrderCode() {
 function createOrder(providerId, listingId, pkg) {
   const code = newOrderCode();
   const gateway = activeGatewayName();
-  const id = db.prepare(`INSERT INTO orders(code,provider_id,listing_id,package_id,package_name,package_type,days,amount,gateway)
-    VALUES(?,?,?,?,?,?,?,?,?)`).run(code, providerId, listingId, pkg.id, pkg.name, pkg.type, pkg.days, pkg.price, gateway).lastInsertRowid;
+  const id = db.prepare(`INSERT INTO orders(code,provider_id,listing_id,package_id,package_name,package_type,days,amount,gateway,includes)
+    VALUES(?,?,?,?,?,?,?,?,?,?)`).run(code, providerId, listingId, pkg.id, pkg.name, pkg.type, pkg.days, pkg.price, gateway, pkg.includes || null).lastInsertRowid;
   return db.prepare('SELECT * FROM orders WHERE id=?').get(id);
 }
 
@@ -53,8 +56,16 @@ function fulfillOrder(orderId, gatewayRef) {
     db.prepare(`UPDATE orders SET status='paid', gateway_ref=?, paid_at=${NOW}, error=NULL WHERE id=?`).run(gatewayRef || null, o.id);
     if (o.package_type === 'topup') {
       // Teklif bakiyesi yükleme
-      db.prepare('UPDATE providers SET balance=balance+? WHERE user_id=?').run(o.amount, o.provider_id);
-      db.prepare("INSERT INTO transactions(provider_id,amount,type,note) VALUES(?,?,'topup',?)").run(o.provider_id, o.amount, `Kartla ödeme ${o.code}`);
+      // days alanı topup siparişlerinde bonus TL'yi taşır
+      const credit = o.amount + (o.days || 0);
+      db.prepare('UPDATE providers SET balance=balance+? WHERE user_id=?').run(credit, o.provider_id);
+      db.prepare("INSERT INTO transactions(provider_id,amount,type,note) VALUES(?,?,'topup',?)").run(o.provider_id, credit,
+        `Kartla ödeme ${o.code}${o.days ? ` (+${o.days} TL bonus)` : ''}`);
+    } else if (o.package_type === 'bundle') {
+      let inc = {};
+      try { inc = JSON.parse(o.includes || '{}'); } catch (e) { inc = {}; }
+      // Önce yayın, sonra diğerleri (öne çıkarma/vitrin yayında olan ilana uygulanır)
+      for (const t of ['listing', 'featured', 'showcase', 'bump']) if (inc[t]) applyPackage(o.listing_id, t, inc[t]);
     } else {
       applyPackage(o.listing_id, o.package_type, o.days);
     }
@@ -80,8 +91,8 @@ function applyPackage(listingId, type, days) {
 }
 
 // Bakiye yükleme siparişi (ilan yok)
-function createTopupOrder(providerId, amount) {
-  return createOrder(providerId, null, { id: null, name: `Teklif bakiyesi ${amount} TL`, type: 'topup', days: 0, price: amount });
+function createTopupOrder(providerId, amount, bonus = 0) {
+  return createOrder(providerId, null, { id: null, name: `Teklif bakiyesi ${amount} TL${bonus ? ` (+${bonus} TL bonus)` : ''}`, type: 'topup', days: bonus, price: amount });
 }
 
 function markFailed(orderId, error) {

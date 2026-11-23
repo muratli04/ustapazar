@@ -1,0 +1,12 @@
+<%# Boş durum. Parametreler: ic (ikon adı), ttl, txt, cta: [etiket, url], cta2: [etiket, url] %>
+<div class="empty">
+  <span class="empty-ic"><%- util.icon(typeof ic !== 'undefined' && ic ? ic : 'inbox', 30) %></span>
+  <h3><%= ttl %></h3>
+  <% if (typeof txt !== 'undefined' && txt) { %><p><%= txt %></p><% } %>
+  <% if ((typeof cta !== 'undefined' && cta) || (typeof cta2 !== 'undefined' && cta2)) { %>
+    <div class="empty-a">
+      <% if (typeof cta !== 'undefined' && cta) { %><a class="btn accent" href="<%= cta[1] %>"><%= cta[0] %></a><% } %>
+      <% if (typeof cta2 !== 'undefined' && cta2) { %><a class="btn secondary" href="<%= cta2[1] %>"><%= cta2[0] %></a><% } %>
+    </div>
+  <% } %>
+</div>

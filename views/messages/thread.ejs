@@ -1,33 +1,53 @@
 <%- include('../partials/header') %>
-<% const isCustomer = user.id === t.customer_id; %>
+<% const isCustomer = user.id === t.customer_id; const other = isCustomer ? t.business_name : t.customer_name;
+   const hm = (s) => (s || '').slice(11, 16);
+   const dayLbl = (s) => { const d = (s || '').slice(0, 10).split('-'); return d.length === 3 ? d[2] + '.' + d[1] + '.' + d[0] : ''; };
+   let lastDay = ''; %>
 <div class="wrap medium">
-  <div class="breadcrumb"><a href="/mesajlar">Mesajlar</a> › <%= isCustomer ? t.business_name : t.customer_name %></div>
-  <div class="card">
-    <h2 class="mb0"><%= isCustomer ? t.business_name : t.customer_name %></h2>
-    <div class="small muted">İlan: <% if (t.lid) { %><a href="/ilan/<%= t.lid %>"><%= t.title %></a><% } else { %>silinmiş<% } %>
-      <% if (!isCustomer) { %> · Müşteri tel: <a href="tel:<%= t.customer_phone %>"><%= t.customer_phone %></a><% } %></div>
-    <div class="msgs" style="max-height:480px">
-      <% messages.forEach(m => { %>
-        <div class="msg <%= m.sender_id === user.id ? 'me' : '' %>"><span style="white-space:pre-line"><%= m.body %></span><small><%= m.sender_name %> · <%= m.created_at %><%= m.sender_id === user.id && m.read_at ? ' · okundu' : '' %></small></div>
+  <a class="ph2-back" href="/mesajlar"><%- util.icon('arrow', 14) %> Tüm mesajlar</a>
+  <section class="chat card" aria-label="Sohbet: <%= other %>">
+    <header class="chat-head">
+      <span class="av-sq"><%= util.initials(other) %></span>
+      <div class="chat-who">
+        <h1><%= other %></h1>
+        <p><% if (t.lid) { %>İlan: <a href="/ilan/<%= t.lid %>"><%= t.title %></a><% } else { %>Doğrudan mesaj<% } %></p>
+      </div>
+      <% if (!isCustomer && t.contact_locked) { %>
+        <form method="post" action="/mesajlar/<%= t.id %>/iletisim-ac" data-confirm="Müşterinin telefonunu açmak için bakiyenizden <%= t.unlock_fee %> TL düşülecek. Onaylıyor musun?"><%- include('../partials/csrf') %><button class="btn accent sm"><%- util.icon('phone', 16) %> <span class="hide-s">Telefonu aç · <%= t.unlock_fee %> TL</span><span class="only-s"><%= t.unlock_fee %> TL</span></button></form>
+      <% } else if (!isCustomer && t.customer_phone) { %><a class="btn secondary sm" href="tel:<%= t.customer_phone %>"><%- util.icon('phone', 16) %> <span class="hide-s"><%= t.customer_phone %></span><span class="only-s">Ara</span></a>
+      <% } else if (isCustomer) { %><a class="btn secondary sm" href="/usta/<%= t.provider_id %>"><%- util.icon('user', 16) %> <span class="hide-s">Usta sayfası</span><span class="only-s">Sayfa</span></a><% } %>
+    </header>
+    <div class="msgs chat-body" tabindex="0" aria-live="polite">
+      <% if (!messages.length) { %><p class="chat-empty">Henüz mesaj yok. İlk mesajı sen yaz.</p><% } %>
+      <% messages.forEach(m => { const mine = m.sender_id === user.id; const dl = dayLbl(m.created_at); %>
+        <% if (dl !== lastDay) { lastDay = dl; %><div class="chat-day"><span><%= dl %></span></div><% } %>
+        <div class="bub <%= mine ? 'me' : 'them' %>">
+          <p><%= m.body %></p>
+          <span class="bub-meta"><%= hm(m.created_at) %><% if (mine) { %> <span class="tick <%= m.read_at ? 'read' : '' %>" title="<%= m.read_at ? 'Okundu' : 'İletildi' %>"><%- util.icon(m.read_at ? 'checks' : 'check', 14) %></span><span class="sr"><%= m.read_at ? 'Okundu' : 'İletildi' %></span><% } %></span>
+        </div>
       <% }) %>
       <span id="son"></span>
     </div>
-    <form method="post" action="/mesajlar/<%= t.id %>" style="display:flex;gap:8px">
+    <form class="chat-form" method="post" action="/mesajlar/<%= t.id %>" data-chat>
       <%- include('../partials/csrf') %>
-      <input type="text" name="body" placeholder="Mesaj yaz…" required maxlength="2000" autofocus>
-      <button class="btn">Gönder</button>
+      <label class="sr" for="msg-body">Mesajın</label>
+      <textarea id="msg-body" name="body" rows="1" placeholder="Mesaj yaz…" required maxlength="2000"><%= (typeof draft !== 'undefined' && draft) ? draft : '' %></textarea>
+      <button class="btn accent" aria-label="Gönder"><%- util.icon('send', 18) %><span class="hide-s">Gönder</span></button>
     </form>
-  </div>
+    <p class="chat-note"><%- util.icon('shield', 15) %> Mesajlar otomatik olarak kontrol edilir: telefon, e-posta, link paylaşımı ve hakaret engellenir.</p>
+  </section>
   <% if (canReview) { %>
-    <div class="card">
-      <h3><%= t.business_name %> ile çalıştın mı? Değerlendir</h3>
-      <form method="post" action="/mesajlar/<%= t.id %>/yorum">
+    <section class="card rv-form">
+      <h2><%= t.business_name %> ile çalıştın mı? Değerlendir</h2>
+      <form method="post" action="/mesajlar/<%= t.id %>/yorum" data-once>
         <%- include('../partials/csrf') %>
-        <select name="rating"><option value="5">★★★★★ Mükemmel</option><option value="4">★★★★ Çok iyi</option><option value="3">★★★ İdare eder</option><option value="2">★★ Kötü</option><option value="1">★ Çok kötü</option></select>
-        <textarea name="comment" placeholder="Deneyimini anlat" style="margin-top:8px;min-height:80px"></textarea>
-        <button class="btn mt">Gönder</button>
+        <div class="fld"><label for="rt">Puanın</label>
+          <select id="rt" name="rating"><option value="5">★★★★★ Mükemmel</option><option value="4">★★★★ Çok iyi</option><option value="3">★★★ İdare eder</option><option value="2">★★ Kötü</option><option value="1">★ Çok kötü</option></select></div>
+        <div class="fld"><label for="rc">Yorumun <span class="opt">isteğe bağlı</span></label>
+          <textarea id="rc" name="comment" placeholder="Deneyimini anlat" style="min-height:90px"></textarea></div>
+        <button class="btn">Değerlendirmeyi gönder</button>
       </form>
-    </div>
+    </section>
   <% } %>
 </div>
 <%- include('../partials/footer') %>

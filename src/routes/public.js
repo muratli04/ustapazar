@@ -1,17 +1,27 @@
 const express = require('express');
 const { db, getSetting, PUBLIC_WHERE } = require('../db');
 const { search, showcase, latest, getPublic, BASE_SELECT } = require('../listings');
-const { slugify } = require('../util');
+const { slugify, catPhoto } = require('../util');
+const { listPros } = require('../pros');
+const { parse, matchCategory, suggest } = require('../search');
 const router = express.Router();
 
 const allCats = () => db.prepare('SELECT * FROM categories WHERE is_active=1 ORDER BY group_name, name').all();
 const allCities = () => db.prepare('SELECT * FROM cities ORDER BY name').all();
 const groupCats = (cats) => cats.reduce((g, c) => ((g[c.group_name] = g[c.group_name] || []).push(c), g), {});
 const PER_PAGE = 20;
+// Ana sayfada öncelikli gösterilecek hizmetler (Kıbrıs'ta en çok ihtiyaç duyulanlar)
+const TOP = ['havuz-bakimi', 'klima-montaj-ve-servis', 'gunes-enerjisi-solar', 'boya-badana', 'villa-temizligi', 'evden-eve-nakliyat', 'tesisat-su', 'mutfak-dolabi', 'dugun-fotografcisi'];
 
 router.get('/', (req, res) => {
-  const popular = db.prepare(`SELECT c.*, COUNT(r.id) n FROM categories c LEFT JOIN requests r ON r.category_id=c.id
-    WHERE c.is_active=1 GROUP BY c.id ORDER BY n DESC, c.name LIMIT 8`).all();
+  // Fotoğrafı olan, en çok ustası bulunan hizmetler
+  const popular = db.prepare(`SELECT c.*, (SELECT COUNT(*) FROM provider_categories pc JOIN providers p ON p.user_id=pc.provider_id
+      WHERE pc.category_id=c.id AND p.approved=1) pros, (SELECT COUNT(*) FROM requests r WHERE r.category_id=c.id) reqs
+    FROM categories c WHERE c.is_active=1 ORDER BY pros DESC, reqs DESC, c.name`).all()
+    .filter((c) => catPhoto(c.slug))
+    .sort((a, b) => (TOP.indexOf(a.slug) + 1 || 99) - (TOP.indexOf(b.slug) + 1 || 99))
+    .slice(0, 9);
+  const rv = db.prepare('SELECT AVG(rating) a, COUNT(*) n FROM reviews WHERE is_visible=1').get();
   const reviews = db.prepare(`SELECT rv.*, u.name customer_name, p.business_name, p.user_id pid
     FROM reviews rv JOIN users u ON u.id=rv.customer_id JOIN providers p ON p.user_id=rv.provider_id
     WHERE rv.is_visible=1 AND rv.rating>=4 ORDER BY rv.id DESC LIMIT 6`).all();
@@ -20,7 +30,19 @@ router.get('/', (req, res) => {
     requests: db.prepare('SELECT COUNT(*) c FROM requests').get().c,
     listings: db.prepare(`SELECT COUNT(*) c FROM listings l JOIN providers p ON p.user_id=l.provider_id JOIN users u ON u.id=l.provider_id WHERE ${PUBLIC_WHERE}`).get().c,
   };
-  res.render('public/home', { popular, reviews, counts, showcase: showcase(8), latest: latest(8), cats: allCats(), cities: allCities(), groups: groupCats(allCats()) });
+  const topPros = listPros({ sort: 'rating', limit: 4 }).rows;
+  const cityCounts = db.prepare('SELECT c.*, (SELECT COUNT(*) FROM provider_cities pc JOIN providers p ON p.user_id=pc.provider_id WHERE pc.city_id=c.id AND p.approved=1) n FROM cities c ORDER BY n DESC, c.name').all();
+  res.render('public/home', { avgRating: rv.a || 0, reviewCount: rv.n, topPros, cityCounts, popular, reviews, counts, showcase: showcase(8), latest: latest(8), cats: allCats(), cities: allCities(), groups: groupCats(allCats()) });
+});
+
+router.get('/ustalar', (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 80);
+  const cityId = Number(req.query.sehir) || null, catId = Number(req.query.kategori) || null;
+  const sort = String(req.query.sirala || 'rating');
+  const page = Math.min(10000, Math.max(1, Math.floor(Number(req.query.sayfa)) || 1));
+  const { total, rows } = listPros({ q, cityId, catId, sort, limit: 20, offset: (page - 1) * 20 });
+  const qs = new URLSearchParams({ q, sehir: cityId || '', kategori: catId || '', sirala: sort }).toString();
+  res.render('public/pros', { title: "Kıbrıs'ın ustaları", total, rows, q, cityId, catId, sort, page, pages: Math.ceil(total / 20), qs, cats: allCats(), cities: allCities() });
 });
 
 router.get('/hizmetler', (req, res) => res.render('public/categories', { title: 'Tüm hizmetler', groups: groupCats(allCats()) }));
@@ -29,7 +51,7 @@ router.get('/hizmetler', (req, res) => res.render('public/categories', { title: 
 function renderSearch(req, res, { cat, city, district }) {
   const q = String(req.query.q || '').trim().slice(0, 80);
   const sort = String(req.query.sirala || 'default');
-  const page = Math.max(1, Number(req.query.sayfa) || 1);
+  const page = Math.min(10000, Math.max(1, Math.floor(Number(req.query.sayfa)) || 1));
   const { total, rows } = search({ q, categoryId: cat && cat.id, cityId: city && city.id, districtId: district && district.id, sort, limit: PER_PAGE, offset: (page - 1) * PER_PAGE });
   const place = district ? `${city.name} ${district.name}` : city ? city.name : '';
   const heading = cat ? `${place ? place + ' ' : ''}${cat.name}` : q ? `"${q}" için sonuçlar` : place ? `${place} hizmet ilanları` : 'Tüm ilanlar';
@@ -45,7 +67,7 @@ function renderSearch(req, res, { cat, city, district }) {
   res.render('public/listing-search', {
     title: cat ? `${heading} Fiyatları, Ustalar ve İlanlar` : heading,
     metaDesc: cat ? `${place ? place + ' ' : ''}${cat.name}: ${total} ilan. Ücretsiz teklif al ya da ustaya doğrudan ulaş, fiyatları ve yorumları karşılaştır.` : null,
-    heading, place, cat, city, district, q, sort, page, total, rows, pages: Math.ceil(total / PER_PAGE), prices, reviews,
+    related: !total && q ? suggest(q).cats : [], heading, place, cat, city, district, q, sort, page, total, rows, pages: Math.ceil(total / PER_PAGE), prices, reviews,
     cats: allCats(), cities: allCities(),
     districts: city ? db.prepare('SELECT * FROM districts WHERE city_id=? ORDER BY name').all(city.id) : [],
   });
@@ -53,15 +75,19 @@ function renderSearch(req, res, { cat, city, district }) {
 
 router.get('/ara', (req, res) => {
   const cat = req.query.kategori ? db.prepare('SELECT * FROM categories WHERE id=? AND is_active=1').get(Number(req.query.kategori)) : null;
-  const city = req.query.sehir ? db.prepare('SELECT * FROM cities WHERE id=?').get(Number(req.query.sehir)) : null;
+  let city = req.query.sehir ? db.prepare('SELECT * FROM cities WHERE id=?').get(Number(req.query.sehir)) : null;
   const district = city && req.query.ilce ? db.prepare('SELECT * FROM districts WHERE id=? AND city_id=?').get(Number(req.query.ilce), city.id) : null;
-  let q = String(req.query.q || '').trim();
+  let q = String(req.query.q || '').trim().slice(0, 80);
   let c = cat;
-  if (!c && q) {
-    const s = slugify(q);
-    c = db.prepare('SELECT * FROM categories WHERE is_active=1 AND (slug=? OR name=?)').get(s, q)
-      || db.prepare('SELECT * FROM categories WHERE is_active=1 AND slug LIKE ? ORDER BY length(slug) LIMIT 1').get(`%${s}%`);
-    if (c) q = '';
+  if (q) {
+    // "girne klima montajı" -> şehir: Girne, kategori: Klima Montaj ve Servis
+    const parsed = parse(q);
+    if (parsed.city && !city) city = parsed.city;
+    if (!c) {
+      c = db.prepare('SELECT * FROM categories WHERE is_active=1 AND (slug=? OR name=?)').get(slugify(q), q) || matchCategory(parsed.terms);
+      if (c) q = '';
+    }
+    if (parsed.city && !parsed.terms.length) q = '';
   }
   if (c && !q) {
     const qs = req.query.sirala ? `?sirala=${encodeURIComponent(req.query.sirala)}` : '';
@@ -69,6 +95,13 @@ router.get('/ara', (req, res) => {
   }
   req.query.q = q;
   renderSearch(req, res, { cat: c, city, district });
+});
+
+// Arama kutusu önerileri
+router.get('/api/oneri', (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 60);
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json(q.length < 2 ? { cats: [], pros: [] } : suggest(q));
 });
 
 router.get('/ilan/:id{/:slug}', (req, res) => {
@@ -96,41 +129,134 @@ router.get('/ilan/:id{/:slug}', (req, res) => {
   res.render('public/listing', { title: listing.title, metaDesc: listing.description.slice(0, 155), l: listing, preview: !l, photos, districts, p, reviews, similar, fav, thread });
 });
 
-router.get('/usta/:id', (req, res) => {
-  const p = db.prepare(`SELECT p.*, u.name, u.created_at member_since, ci.name city_name FROM providers p
-    JOIN users u ON u.id=p.user_id LEFT JOIN cities ci ON ci.id=p.city_id
-    WHERE p.user_id=? AND p.approved=1 AND u.is_active=1`).get(Number(req.params.id));
-  if (!p) return res.status(404).render('error', { title: 'Bulunamadı', message: 'Hizmet veren bulunamadı.' });
-  const cats = db.prepare('SELECT c.* FROM provider_categories pc JOIN categories c ON c.id=pc.category_id WHERE provider_id=?').all(p.user_id);
-  const cities = db.prepare('SELECT c.* FROM provider_cities pc JOIN cities c ON c.id=pc.city_id WHERE provider_id=?').all(p.user_id);
-  const listings = db.prepare(`${BASE_SELECT} WHERE l.provider_id=? AND ${PUBLIC_WHERE} ORDER BY is_featured DESC, l.bumped_at DESC`).all(p.user_id);
-  const reviews = db.prepare(`SELECT rv.*, u.name customer_name, COALESCE(c.name, l.title) cat_name FROM reviews rv JOIN users u ON u.id=rv.customer_id
-    LEFT JOIN requests r ON r.id=rv.request_id LEFT JOIN categories c ON c.id=r.category_id LEFT JOIN listings l ON l.id=rv.listing_id
-    WHERE rv.provider_id=? AND rv.is_visible=1 ORDER BY rv.id DESC`).all(p.user_id);
-  res.render('public/provider', { title: p.business_name, metaDesc: (p.bio || '').slice(0, 155), p, cats, cities, listings, reviews });
-});
+// ============ Yasal ve kurumsal içerik sayfaları ============
+const clean = (v) => { const s = String(v == null ? '' : v).trim(); return /^[-–—.]*$/.test(s) ? '' : s; };
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function trDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '').trim());
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return clean(v) || '21 Kasım 2026';
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
+}
+function companyInfo() {
+  const city = clean(getSetting('company_city', '')) || 'Lefkoşa';
+  const address = clean(getSetting('company_address', ''));
+  const full = address ? (/kktc|kuzey kıbrıs/i.test(address) ? address : `${address}, ${city}, KKTC`) : `${city}, KKTC`;
+  return {
+    name: clean(getSetting('company_name', '')) || 'ustada Teknoloji Ltd.',
+    address, city, fullAddress: full,
+    tax: clean(getSetting('company_tax', '')), mersis: clean(getSetting('company_mersis', '')),
+    phone: clean(getSetting('site_phone', '')), email: clean(getSetting('site_email', '')) || 'destek@ustapazar.com',
+  };
+}
+function legalCtx() {
+  const fees = db.prepare('SELECT MIN(quote_fee) mn, MAX(quote_fee) mx FROM categories WHERE is_active=1').get() || {};
+  return {
+    company: companyInfo(), legalUpdated: trDate(getSetting('legal_updated', '2026-11-21')),
+    guaranteeLimit: Number(getSetting('guarantee_limit', 10000)), refundHours: Number(getSetting('refund_unviewed_hours', 72)),
+    maxQuotes: Number(getSetting('max_quotes', 5)), freeQuotes: Number(getSetting('free_quotes', 2)),
+    free: Number(getSetting('free_listings', 1)), freeDays: Number(getSetting('free_listing_days', 30)),
+    bonus: Number(getSetting('signup_bonus', 0)), vat: Number(getSetting('vat_rate', 20)), fees: { mn: fees.mn || 0, mx: fees.mx || 0 },
+  };
+}
+function packageGroups() {
+  const rows = db.prepare('SELECT * FROM packages WHERE is_active=1 ORDER BY sort, price, id').all();
+  const META = {
+    listing: ['İlan yayını', 'Kendi hizmet ilanını aç; müşteriler seni arama sonuçlarında bulsun ve doğrudan ulaşsın.', 'file'],
+    featured: ['Öne çıkarma', 'İlanın kategori ve şehir sonuçlarında üst sıralarda, vurgulu etiketle gösterilir.', 'star'],
+    showcase: ['Vitrin', 'İlanın ana sayfadaki vitrin alanında, en çok ziyaret edilen yerde yer alır.', 'trend'],
+    bump: ['Yukarı taşı', 'İlanını tek dokunuşla listenin başına taşı, yeniden görünür ol.', 'bolt'],
+    bundle: ['Paket fırsatları', 'Birden fazla hizmeti tek pakette, ayrı ayrı almaktan daha avantajlı fiyatla al.', 'gift'],
+  };
+  const ORDER = ['listing', 'featured', 'showcase', 'bump', 'bundle'];
+  const by = {};
+  rows.forEach((r) => { const k = META[r.type] ? r.type : 'other'; (by[k] = by[k] || []).push(r); });
+  return [...ORDER, 'other'].filter((k) => by[k] && by[k].length).map((k) => {
+    const m = META[k] || ['Diğer paketler', 'Diğer ilan ve reklam seçenekleri.', 'package'];
+    const items = by[k].map((p, i, a) => ({ ...p, popular: a.length >= 3 && i === 1, perDay: p.days > 1 ? Math.round(p.price / p.days) : 0 }));
+    return { key: k, title: m[0], sub: m[1], icon: m[2], items };
+  });
+}
 
-const PAGES = {
-  'nasil-calisir': 'Nasıl çalışır?',
-  garanti: 'Garanti',
-  'reklam-paketleri': 'Ustalar için fiyatlar',
-  'kullanim-kosullari': 'Kullanım koşulları',
-  kvkk: 'KVKK aydınlatma metni',
-  'mesafeli-satis-sozlesmesi': 'Mesafeli satış sözleşmesi',
-  'iptal-iade': 'İptal ve iade koşulları',
-  hakkimizda: 'Hakkımızda',
+const D = (o) => o;
+const DOCS = {
+  'kullanim-kosullari': D({ title: 'Kullanım koşulları', kicker: 'Kullanıcı sözleşmesi', cy: 'lefkosa', version: '1.0', sub: 'Platformu kullanırken hem sizin hem bizim hak ve yükümlülüklerimiz: üyelik, talep ve teklif süreci, mesajlaşma, yorumlar ve hesap kuralları.', desc: 'Kullanım koşulları: üyelik, talep ve teklif süreci, ilan kuralları, mesajlaşma ve yorum kuralları, sorumluluk sınırı ve uyuşmazlık.' }),
+  'hizmet-veren-sozlesmesi': D({ title: 'Hizmet veren sözleşmesi', kicker: 'Ustalar için', cy: 'marina', version: '1.0', sub: 'Usta ve firmaların platformda teklif vermesi, ilan açması ve reklam paketi kullanmasına ilişkin şartlar.', desc: 'Hizmet veren (usta) sözleşmesi: başvuru ve onay, teklif ücreti, ücretsiz teklif ve iade, ilan paketleri, yönlendirme yasağı, garanti şartları ve fesih.' }),
+  'mesafeli-satis-sozlesmesi': D({ title: 'Mesafeli satış sözleşmesi', kicker: 'İlan ve reklam paketleri', cy: 'girne', version: '1.0', sub: 'Teklif bakiyesi, ilan yayını ve reklam paketlerinin elektronik ortamda satışına ilişkin ön bilgilendirme ve sözleşme.', desc: 'Mesafeli satış sözleşmesi ve ön bilgilendirme: satıcı bilgileri, hizmetin ifası, cayma hakkı ve dijital hizmet istisnası, uyuşmazlık.' }),
+  'iptal-iade': D({ title: 'İptal ve iade koşulları', kicker: 'Ödemeler', cy: 'sahil', version: '1.0', sub: 'Teklif ücretleri, bakiye ve reklam paketleri için iptal, iade ve süre uzatma kuralları.', desc: 'İptal ve iade koşulları: teklif ücreti iadesi, görülmeyen tekliflerin otomatik iadesi, paket iadesi, bakiye iadesi ve başvuru yolu.' }),
+  kvkk: D({ title: 'Gizlilik ve Kişisel Verilerin Korunması', kicker: 'Aydınlatma metni', cy: 'bellapais', version: '1.0', sub: 'Hangi kişisel verilerinizi, neden, ne kadar süre işlediğimiz ve haklarınızı nasıl kullanabileceğiniz.', desc: 'Gizlilik politikası ve KKTC Kişisel Verilerin Korunması Yasası kapsamında aydınlatma metni: işlenen veriler, amaçlar, aktarım, saklama süreleri ve haklarınız.' }),
+  'cerez-politikasi': D({ title: 'Çerez politikası', kicker: 'Çerezler', cy: 'iskele', version: '1.0', sub: 'Sitede yalnızca oturumun çalışması için gerekli çerez kullanılır. Analitik veya reklam çerezi yoktur.', desc: 'Çerez politikası: yalnızca zorunlu oturum çerezi (up.sid) kullanılır; analitik, reklam veya takip çerezi yoktur.' }),
+  'topluluk-kurallari': D({ title: 'Topluluk kuralları', kicker: 'Saygılı ve güvenilir bir topluluk', cy: 'guzelyurt', version: '1.0', sub: 'Mesajlaşma ve yorumlarda uyulması gereken kurallar, yasaklı davranışlar ve ihlalleri nasıl bildirebileceğiniz.', desc: 'Topluluk kuralları: yorum ve mesaj etiği, yasaklı davranışlar, sahte yorum yasağı ve ihlal bildirimi.' }),
+  garanti: D({ title: 'Garanti', kicker: 'Güvenle çalış', cy: 'gazimagusa', version: '', sub: 'Platform üzerinden anlaştığın işlerde maddi zararlara karşı garanti kapsamı ve başvuru süreci.', desc: 'Garanti kapsamı, limiti, adım adım başvuru süreci ve kapsam dışı durumlar.' }),
 };
-Object.entries(PAGES).forEach(([slug, title]) => {
-  router.get('/' + slug, (req, res) => res.render('public/page', {
-    title, slug,
-    guaranteeLimit: Number(getSetting('guarantee_limit', 10000)),
-    refundHours: Number(getSetting('refund_unviewed_hours', 72)), maxQuotes: Number(getSetting('max_quotes', 5)),
-    packages: db.prepare('SELECT * FROM packages WHERE is_active=1 ORDER BY sort, price').all(),
-    fees: db.prepare('SELECT MIN(quote_fee) mn, MAX(quote_fee) mx FROM categories WHERE is_active=1').get(),
-    free: Number(getSetting('free_listings', 1)), freeDays: Number(getSetting('free_listing_days', 30)), bonus: Number(getSetting('signup_bonus', 200)),
-    company: { name: getSetting('company_name', 'UstaPazar Teknoloji A.Ş.'), address: getSetting('company_address', '-'), tax: getSetting('company_tax', '-'),
-      phone: getSetting('site_phone', ''), email: getSetting('site_email', '') },
-  }));
+const DOC_LIST = ['kullanim-kosullari', 'hizmet-veren-sozlesmesi', 'mesafeli-satis-sozlesmesi', 'iptal-iade', 'kvkk', 'cerez-politikasi', 'topluluk-kurallari', 'garanti']
+  .map((slug) => ({ slug, title: DOCS[slug].title }));
+
+Object.keys(DOCS).forEach((slug) => {
+  router.get('/' + slug, (req, res, next) => {
+    const doc = DOCS[slug];
+    const ctx = legalCtx();
+    res.render('public/legal/' + slug, ctx, (err, body) => {
+      if (err) return next(err);
+      const toc = [];
+      body.replace(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g, (m, id, t) => { toc.push({ id, text: t.replace(/<[^>]+>/g, '').trim() }); return m; });
+      res.render('public/page', { ...ctx, title: doc.title, metaDesc: doc.desc, slug, doc, body, toc, related: DOC_LIST });
+    });
+  });
+});
+router.get('/gizlilik', (req, res) => res.redirect(301, '/kvkk'));
+
+router.get('/nasil-calisir', (req, res) => res.render('public/how', {
+  ...legalCtx(), title: 'Nasıl çalışır?', metaDesc: 'ustada nasıl çalışır: talep aç, ustalardan teklif al, karşılaştır ve seç. Ustalar için teklif verme ve ilan açma adımları.',
+}));
+router.get('/hakkimizda', (req, res) => res.render('public/about', {
+  ...legalCtx(), title: 'Hakkımızda', metaDesc: "ustada, Kıbrıs'ta hizmet arayanları güvenilir usta ve firmalarla buluşturan yerel bir pazaryeridir. Misyonumuz, değerlerimiz ve nasıl çalıştığımız.",
+}));
+router.get('/reklam-paketleri', (req, res) => res.render('public/packages', {
+  ...legalCtx(), title: 'Ustalar için fiyatlar ve paketler', metaDesc: 'Teklif ücretleri, ilan yayını, öne çıkarma ve vitrin paketlerinin güncel fiyatları. İş başına komisyon yok; yeni ustalara ücretsiz teklif hakkı.',
+  groups: packageGroups(),
+}));
+
+// SSS
+router.get('/sss', (req, res) => res.render('public/faq', {
+  ...legalCtx(), title: 'Sık sorulan sorular', metaDesc: 'ustada hakkında sık sorulan sorular: talep ve teklif süreci, ücretler, garanti, mesajlaşma, yorumlar ve hesap işlemleri.',
+}));
+
+// İletişim
+const CONTACT_SUBJECTS = ['Genel soru', 'Usta olarak katılmak istiyorum', 'Ödeme veya iade', 'Garanti', 'Kişisel veri başvurusu', 'Hata veya öneri bildirimi', 'İş birliği', 'Diğer'];
+const contactHits = new Map();
+function contactLimited(ip) {
+  const now = Date.now();
+  if (contactHits.size > 5000) for (const [k, v] of contactHits) if (!v.some((t) => now - t < 3600e3)) contactHits.delete(k);
+  const arr = (contactHits.get(ip) || []).filter((t) => now - t < 3600e3);
+  if (arr.length >= 5) { contactHits.set(ip, arr); return true; }
+  arr.push(now); contactHits.set(ip, arr);
+  return false;
+}
+function renderContact(res, req, values, error, status) {
+  res.status(status || 200).render('public/contact', {
+    ...legalCtx(), title: 'İletişim', metaDesc: 'ustada ile iletişime geç: e-posta, telefon, adres ve iletişim formu. Giriş yapan kullanıcılar için destek ve garanti başvurusu.',
+    subjects: CONTACT_SUBJECTS, error: error || '',
+    v: Object.assign({ name: req.user ? req.user.name : '', email: req.user ? req.user.email : '', subject: '', message: '' }, values || {}),
+  });
+}
+router.get('/iletisim', (req, res) => renderContact(res, req));
+router.post('/iletisim', (req, res) => {
+  const b = req.body || {};
+  const v = {
+    name: String(b.name || '').trim().slice(0, 100), email: String(b.email || '').trim().slice(0, 150),
+    subject: String(b.subject || '').trim().slice(0, 150), message: String(b.message || '').trim().slice(0, 4000),
+  };
+  // Gizli alan (honeypot): botlar doldurur; kaydetmeden başarılı gibi yanıtla
+  if (String(b.website || b.url || '').trim()) { req.flash('success', 'Mesajın alındı. Teşekkürler.'); return res.redirect('/iletisim'); }
+  if (v.name.length < 2) return renderContact(res, req, v, 'Lütfen adını yaz.', 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) return renderContact(res, req, v, 'Lütfen geçerli bir e-posta adresi yaz.', 400);
+  if (v.message.length < 10) return renderContact(res, req, v, 'Mesajın en az 10 karakter olmalı.', 400);
+  if (!v.subject) v.subject = 'Genel soru';
+  if (contactLimited(req.ip || 'x')) return renderContact(res, req, v, 'Çok fazla mesaj gönderdin. Lütfen bir saat sonra tekrar dene ya da e-posta gönder.', 429);
+  db.prepare('INSERT INTO contact_messages(name,email,subject,message,ip,user_id) VALUES(?,?,?,?,?,?)')
+    .run(v.name, v.email, v.subject, v.message, String(req.ip || '').slice(0, 64), req.user ? req.user.id : null);
+  req.flash('success', 'Mesajın bize ulaştı. En geç 2 iş günü içinde e-posta ile dönüş yapacağız.');
+  res.redirect('/iletisim');
 });
 
 router.get('/robots.txt', (req, res) => {
@@ -139,7 +265,7 @@ router.get('/robots.txt', (req, res) => {
 
 router.get('/sitemap.xml', (req, res) => {
   const base = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
-  const urls = ['/', '/hizmetler', '/nasil-calisir', '/garanti', '/reklam-paketleri'];
+  const urls = ['/', '/hizmetler', '/ustalar', '/nasil-calisir', '/garanti', '/reklam-paketleri', '/hakkimizda', '/sss', '/iletisim', '/kullanim-kosullari', '/hizmet-veren-sozlesmesi', '/mesafeli-satis-sozlesmesi', '/iptal-iade', '/kvkk', '/cerez-politikasi', '/topluluk-kurallari'];
   const cats = allCats();
   cats.forEach((c) => urls.push('/' + c.slug));
   allCities().forEach((ci) => cats.forEach((c) => urls.push(`/${ci.slug}/${c.slug}`)));

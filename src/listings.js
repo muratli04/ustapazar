@@ -1,5 +1,6 @@
 // İlan sorguları ve sıralama kuralları
 const { db, PUBLIC_WHERE, NOW } = require('./db');
+const { parse, whereFor } = require('./search');
 
 const BASE_SELECT = `SELECT l.*, c.name cat_name, c.slug cat_slug, ci.name city_name, ci.slug city_slug,
     p.business_name, p.rating_avg, p.rating_count, p.years_experience,
@@ -16,11 +17,19 @@ const BASE_SELECT = `SELECT l.*, c.name cat_name, c.slug cat_slug, ci.name city_
 const ORDER = {
   default: 'is_featured DESC, l.bumped_at DESC',
   price_asc: "is_featured DESC, CASE WHEN l.price_type='quote' OR l.price IS NULL THEN 1 ELSE 0 END, l.price ASC",
-  price_desc: 'is_featured DESC, l.price DESC',
+  price_desc: "is_featured DESC, CASE WHEN l.price_type='quote' OR l.price IS NULL THEN 1 ELSE 0 END, l.price DESC",
   rating: 'is_featured DESC, p.rating_avg DESC, p.rating_count DESC',
 };
 
-function search({ q, categoryId, cityId, districtId, sort, limit = 24, offset = 0 }) {
+const intOr = (v, d) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : d; };
+
+function search({ q, categoryId, cityId, districtId, sort, limit = 24, offset = 0 } = {}) {
+  // Uç değerler: NaN/negatif/aşırı büyük sayfa; negatif LIMIT SQLite'ta "sınırsız" demektir
+  limit = Math.min(100, Math.max(1, intOr(limit, 24)));
+  offset = Math.min(1e9, Math.max(0, intOr(offset, 0)));
+  categoryId = intOr(categoryId, 0); cityId = intOr(cityId, 0); districtId = intOr(districtId, 0);
+  q = typeof q === 'string' ? q.slice(0, 200) : '';
+  sort = typeof sort === 'string' && Object.prototype.hasOwnProperty.call(ORDER, sort) ? sort : 'default';
   const where = [PUBLIC_WHERE];
   const args = [];
   if (categoryId) { where.push('l.category_id=?'); args.push(categoryId); }
@@ -31,12 +40,15 @@ function search({ q, categoryId, cityId, districtId, sort, limit = 24, offset = 
     args.push(districtId);
   }
   if (q) {
-    where.push('(l.title LIKE ? OR l.description LIKE ? OR c.name LIKE ? OR p.business_name LIKE ?)');
-    const like = `%${q}%`; args.push(like, like, like, like);
+    const { terms } = parse(q);
+    if (terms.length) {
+      const w = whereFor(terms, ['l.title', 'l.description', 'c.name', 'p.business_name']);
+      where.push(w.sql); args.push(...w.args);
+    }
   }
   const w = where.join(' AND ');
   const total = db.prepare(`SELECT COUNT(*) n FROM (${BASE_SELECT} WHERE ${w})`).get(...args).n;
-  const rows = db.prepare(`${BASE_SELECT} WHERE ${w} ORDER BY ${ORDER[sort] || ORDER.default} LIMIT ? OFFSET ?`).all(...args, limit, offset);
+  const rows = db.prepare(`${BASE_SELECT} WHERE ${w} ORDER BY ${ORDER[sort]}, l.id DESC LIMIT ? OFFSET ?`).all(...args, limit, offset);
   return { total, rows };
 }
 

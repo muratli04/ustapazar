@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<%
+  const I = util.icon;
+  const LBL = {
+    giris: ['Giriş', 'ok'], giris_hatali: ['Hatalı giriş', 'err'], giris_kilitli: ['Kilitli hesaba giriş denemesi', 'err'], giris_limit: ['Giriş hız sınırı', 'err'],
+    hesap_kilitlendi: ['Hesap kilitlendi', 'err'], cikis: ['Çıkış', ''], kayit: ['Kayıt', 'ok'], kod_istendi: ['Kod istendi', ''], kod_hatali: ['Hatalı kod', 'err'],
+    kod_dogrulandi: ['Kod doğrulandı', 'ok'], sifre_degisti: ['Şifre değişti', ''], sifre_sifirlandi: ['Şifre sıfırlandı', ''], sifre_sifirlama_istegi: ['Şifre sıfırlama isteği', ''],
+    iki_adim: ['İki adımlı doğrulama', ''], mesaj_kisiti: ['Mesaj kısıtı', 'err'],
+  };
+  const label = (a) => (LBL[a] ? LBL[a][0] : a.startsWith('admin_') ? 'Yönetici: ' + a.replace('admin_', '').replace(/_/g, ' ') : a);
+  const cls = (a) => (LBL[a] ? LBL[a][1] : a.startsWith('admin_') ? 'pending' : '');
+%>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Güvenlik günlüğü</h1>
+    <div class="ed-summary">
+      <div><b><%= stats.logins24 %></b><span>başarılı giriş (24 sa)</span></div>
+      <div><b><%= stats.failed24 %></b><span>hatalı giriş (24 sa)</span></div>
+      <div><b><%= stats.lockedNow %></b><span>şu an kilitli hesap</span></div>
+      <div><b><%= stats.unverified %></b><span>e-postası doğrulanmamış</span></div>
+    </div>
+    <p class="ed-note"><%- I('shield', 16) %> Doğrulama kodu kanalı:
+      <b><%= { email: 'E-posta (SMTP)', sms: 'SMS', dev: 'Geliştirme (kod ekranda görünür, canlıda KULLANMAYIN)', none: 'YAPILANDIRILMAMIŞ: doğrulama, kodla giriş ve şifre sıfırlama kapalı' }[mode] %></b>.
+      <% if (mode === 'none' || mode === 'dev') { %>SMTP_* değişkenlerini .env dosyasına girin (README › Canlıya alma).<% } %></p>
+
+    <div class="tabs">
+      <a href="/admin/guvenlik" class="<%= !f ? 'on' : '' %>">Tümü</a>
+      <a href="/admin/guvenlik?islem=giris" class="<%= f === 'giris' ? 'on' : '' %>">Girişler ve hatalar</a>
+      <a href="/admin/guvenlik?islem=hesap" class="<%= f === 'hesap' ? 'on' : '' %>">Hesap olayları</a>
+      <a href="/admin/guvenlik?islem=admin" class="<%= f === 'admin' ? 'on' : '' %>">Yönetici işlemleri</a>
+    </div>
+    <form method="get" class="inline-search" style="margin-bottom:14px;display:flex;gap:8px">
+      <% if (f) { %><input type="hidden" name="islem" value="<%= f %>"><% } %>
+      <input type="text" name="q" value="<%= q %>" placeholder="E-posta, IP ya da ayrıntı ara">
+      <button class="btn secondary">Ara</button>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Zaman</th><th>Olay</th><th>Kullanıcı</th><th>Ayrıntı</th><th>IP</th></tr>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td class="small"><%= r.created_at %></td>
+            <td><span class="badge <%= cls(r.action) %>"><%= label(r.action) %></span></td>
+            <td class="small"><% if (r.user_id) { %><a href="/admin/kullanicilar/<%= r.user_id %>"><%= r.email || ('#' + r.user_id) %></a><% } else { %>-<% } %></td>
+            <td class="small"><%= r.detail || '' %></td>
+            <td class="small"><%= r.ip || '' %></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="5" class="muted center">Kayıt yok.</td></tr><% } %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,6 +1,6 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <div class="breadcrumb"><a href="/pro/tekliflerim">Tekliflerim</a> › #<%= q.id %></div>
+  <a class="ph2-back" href="/pro/tekliflerim"><%- util.icon('arrow', 14) %> Tekliflerim</a>
   <div class="side">
     <div>
       <div class="card">
@@ -8,25 +8,25 @@
         <p class="small muted"><%= q.city_name %><%= q.district_name ? ' / ' + q.district_name : '' %> · Talep tarihi <%= q.req_created %></p>
         <p style="white-space:pre-line"><%= q.details %></p>
         <p class="small"><b>Zaman:</b> <%= q.when_text || '-' %> · <b>Bütçe:</b> <%= q.budget || '-' %></p>
-        <hr style="border:0;border-top:1px solid var(--line)">
-        <p><b>Teklifin: <%= util.tl(q.price) %></b></p>
+        <hr class="hr">
+        <p class="my-offer">Teklifin <b><%= util.tl(q.price) %></b></p>
         <p class="small" style="white-space:pre-line"><%= q.message %></p>
         <p class="small muted">Müşteri teklifi <%= q.viewed_at ? q.viewed_at + ' tarihinde gördü.' : 'henüz görmedi.' %></p>
-        <% if (q.status === 'accepted') { %><div class="flash success">Tebrikler, müşteri teklifini kabul etti! 🎉</div><% } %>
+        <% if (q.status === 'accepted') { %><div class="flash success">Tebrikler, müşteri teklifini kabul etti!</div><% } %>
       </div>
       <div class="card" id="mesajlar">
         <h3>Mesajlar</h3>
-        <div class="msgs">
+        <div class="msgs chat-body inline-chat">
           <% if (!messages.length) { %><p class="small muted">Henüz mesaj yok. Müşteriye soru sorabilir ya da kendini tanıtabilirsin.</p><% } %>
           <% messages.forEach(m => { %>
-            <div class="msg <%= m.sender_id === user.id ? 'me' : '' %>"><%= m.body %><small><%= m.sender_name %> · <%= m.created_at %></small></div>
+            <div class="bub <%= m.sender_id === user.id ? 'me' : 'them' %>"><p><%= m.body %></p><span class="bub-meta"><%= m.sender_name %> · <%= m.created_at.slice(0,16) %></span></div>
           <% }) %>
         </div>
         <% if (['sent', 'accepted'].includes(q.status) && ['open', 'hired'].includes(q.req_status)) { %>
-          <form method="post" action="/teklif/<%= q.id %>/mesaj" style="display:flex;gap:8px">
+          <form method="post" action="/teklif/<%= q.id %>/mesaj" class="chat-form" data-chat>
             <%- include('../partials/csrf') %>
-            <input type="text" name="body" placeholder="Mesaj yaz…" required maxlength="2000">
-            <button class="btn">Gönder</button>
+            <label class="sr" for="qmsg">Mesajın</label><textarea id="qmsg" name="body" rows="1" placeholder="Mesaj yaz…" required maxlength="2000"></textarea>
+            <button class="btn accent" aria-label="Gönder"><%- util.icon('send', 18) %></button>
           </form>
         <% } %>
       </div>
@@ -34,8 +34,9 @@
     <div class="card sticky">
       <h3>Müşteri</h3>
       <p><b><%= q.customer_name %></b><br>
-        📞 <a href="tel:<%= q.customer_phone %>"><%= q.customer_phone %></a><br>
-        ✉️ <a href="mailto:<%= q.customer_email %>"><%= q.customer_email %></a></p>
+<% if (q.customer_phone) { %>        <%- util.icon('phone', 15) %> <a href="tel:<%= q.customer_phone %>"><%= q.customer_phone %></a><br>
+        <%- util.icon('mail', 15) %> <a href="mailto:<%= q.customer_email %>"><%= q.customer_email %></a></p>
+      <% } else { %></p><p class="small muted">Teklif ücreti iade edildiği için iletişim bilgileri kapatıldı.</p><% } %>
       <p class="small muted">Ödenen teklif ücreti: <%= util.tl(q.fee_paid) %></p>
     </div>
   </div>

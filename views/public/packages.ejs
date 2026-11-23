@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/legal.css">
+<%- include('../partials/phero', { cyKey: 'marina', kicker: 'Ustalar için', ttl: 'Ustalar için fiyatlar ve paketler', sub: 'İş başına komisyon yok. Taleplere teklif ver, kendi ilanını aç, istersen öne çık: ödediğin tutar hep önceden belli.', crumbs: [['Ustalar için fiyatlar']] }) %>
+<div class="wrap lg-wide">
+  <div class="pk-intro">
+    <div class="pk-info">
+      <div class="vi"><%- util.icon('bolt', 22) %></div>
+      <h3 class="mb0">Taleplere teklif vermek</h3>
+      <b class="big"><% if (fees.mn === fees.mx) { %><%= util.tl(fees.mn) %><% } else { %><%= util.tl(fees.mn) %> – <%= util.tl(fees.mx) %><% } %></b>
+      <p>Teklif başına, kategoriye göre değişen ücret teklif bakiyenden düşer. İş başına komisyon yoktur.</p>
+    </div>
+    <% if (freeQuotes > 0 || bonus > 0) { %>
+    <div class="pk-info free">
+      <div class="vi"><%- util.icon('gift', 22) %></div>
+      <h3 class="mb0">Yeni ustalara hediye</h3>
+      <b class="big"><% if (freeQuotes > 0) { %>İlk <%= freeQuotes %> teklif ücretsiz<% } else { %><%= util.tl(bonus) %> hoş geldin bakiyesi<% } %></b>
+      <p><% if (freeQuotes > 0) { %>Kayıt olduktan sonra ilk <%= freeQuotes %> teklifin için ücret ödemezsin.<% } %><% if (freeQuotes > 0 && bonus > 0) { %> <% } %><% if (bonus > 0) { %><%= freeQuotes > 0 ? 'Ayrıca ' : '' %><%= util.tl(bonus) %> hoş geldin bakiyesi hesabına tanımlanır.<% } %></p>
+    </div>
+    <% } %>
+    <div class="pk-info">
+      <div class="vi"><%- util.icon('clock', 22) %></div>
+      <h3 class="mb0">Görülmezse iade</h3>
+      <b class="big"><%= refundHours %> saat</b>
+      <p>Müşteri teklifini <%= refundHours %> saat içinde görmezse ya da talebi iptal ederse ücret otomatik bakiyene iade edilir. <a href="/iptal-iade">İade koşulları</a></p>
+    </div>
+  </div>
+
+  <% if (free > 0) { %><p class="pk-note" style="margin:-24px 0 28px">İlk <%= free %> ilanın <b><%= freeDays %> gün ücretsiz</b> yayınlanır. Aşağıdaki paketler ek ilan ve daha fazla görünürlük içindir.</p><% } %>
+
+  <% if (!groups.length) { %>
+    <div class="card"><p class="mb0">Güncel paketler yakında burada olacak. Sorularınız için <a href="/iletisim">bize yazın</a>.</p></div>
+  <% } %>
+  <% groups.forEach((g) => { %>
+    <section class="pk-group" id="paket-<%= g.key %>">
+      <h2><%- util.icon(g.icon, 24) %> <%= g.title %></h2>
+      <p class="sub"><%= g.sub %></p>
+      <div class="pk-cards">
+        <% g.items.forEach((pk) => { %>
+          <div class="pk-card <%= pk.popular ? 'pop' : '' %>">
+            <% if (pk.popular) { %><span class="pk-badge">Popüler</span><% } %>
+            <h3><%= pk.name %></h3>
+            <div class="price"><%= util.tl(pk.price) %></div>
+            <% if (pk.perDay > 0) { %><div class="per">günlük yaklaşık <%= util.tl(pk.perDay) %></div><% } %>
+            <% if (pk.days > 0) { %><span class="dur"><%- util.icon('clock', 13) %> <%= pk.days %> gün</span><% } %>
+            <% if (pk.description) { %><p class="d"><%= pk.description %></p><% } else { %><p class="d"></p><% } %>
+            <a class="btn <%= pk.popular ? '' : 'secondary' %>" href="/hizmet-ver">Başla</a>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% }) %>
+
+  <p class="pk-note">Tüm fiyatlara <b>KDV dahildir</b> (%<%= vat %>). Ödeme kredi veya banka kartıyla, güvenli ödeme sayfası üzerinden yapılır; kart bilgileri sistemimizde saklanmaz. Paketler anında ifa edilen dijital hizmetlerdir; kullanılmaya başlanan paketler iade edilmez. Ayrıntılar: <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a>, <a href="/iptal-iade">İptal ve iade</a>, <a href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a>.</p>
+  <div class="lg-cta" style="margin-bottom:48px"><a class="btn accent lg" href="/hizmet-ver">Hemen ilan ver</a><a class="btn secondary lg" href="/nasil-calisir#usta">Nasıl çalışır?</a><a class="btn secondary lg" href="/sss">Sık sorulan sorular</a></div>
+</div>
+<%- include('../partials/footer') %>

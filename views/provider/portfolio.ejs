@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<div class="wrap">
+  <%- include('../partials/panel-head', { ttl: 'Portföyüm', sub: 'Yaptığın işlerin fotoğrafları herkese açık sayfanda görünür. İşlerini göster, güven kazan. (' + photos.length + '/' + max + ')', actions: [['Sayfamı gör', '/usta/' + provider.user_id, 'secondary', 'external']] }) %>
+
+  <div class="grid g2">
+    <section class="card">
+      <h2 class="card-h"><%- util.icon('image', 20) %> İş fotoğrafı ekle</h2>
+      <form method="post" action="/pro/portfoy?_csrf=<%= csrf %>" enctype="multipart/form-data" data-once>
+        <div class="dropzone">
+          <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Fotoğraflar">
+          <p class="hint">JPG, PNG veya WEBP · tek seferde en fazla 10 fotoğraf · her biri en fazla 6 MB</p>
+        </div>
+        <div class="fld"><label for="cap">Açıklama <span class="opt">isteğe bağlı, örn. "Girne villa dış cephe boyası"</span></label>
+        <input id="cap" type="text" name="caption" maxlength="120"></div>
+        <button class="btn mt">Yükle</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-h"><%- util.icon('user', 20) %> Profil resmi / logo</h2>
+      <div class="av-row">
+        <div class="avatar lg"><% if (provider.avatar) { %><img src="<%= util.img(provider.avatar) %>" alt=""><% } else { %><%= provider.business_name.charAt(0) %><% } %></div>
+        <p class="muted mb0">Müşteriler sayfanda ilk bunu görür. Yüzün ya da firma logon olabilir.</p>
+      </div>
+      <form method="post" action="/pro/profil-resmi?_csrf=<%= csrf %>" enctype="multipart/form-data" data-once>
+        <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required aria-label="Profil resmi">
+        <button class="btn secondary mt">Profil resmini güncelle</button>
+      </form>
+    </section>
+  </div>
+
+  <h2 class="sec-h">Fotoğraflarım <span class="cnt"><%= photos.length %></span></h2>
+  <% if (!photos.length) { %><div class="card"><%- include('../partials/empty', { ic: 'image', ttl: 'Henüz fotoğraf yok', txt: 'Yaptığın işlerin fotoğraflarını yükle; portföyü dolu ustalar çok daha fazla teklif ve mesaj alır.' }) %></div><% } %>
+  <div class="port-edit">
+    <% photos.forEach(ph => { %>
+      <div class="item">
+        <img src="<%= util.img(ph.filename) %>" alt="<%= ph.caption || 'Portföy fotoğrafı' %>" loading="lazy">
+        <form method="post" action="/pro/portfoy/<%= ph.id %>/baslik">
+          <%- include('../partials/csrf') %>
+          <input type="text" name="caption" value="<%= ph.caption || '' %>" placeholder="Açıklama" maxlength="120" aria-label="Açıklama">
+          <button class="btn secondary sm">Kaydet</button>
+        </form>
+        <form method="post" action="/pro/portfoy/<%= ph.id %>/sil" data-confirm="Bu fotoğraf silinsin mi?" style="padding-top:0">
+          <%- include('../partials/csrf') %>
+          <button class="btn danger sm block">Sil</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

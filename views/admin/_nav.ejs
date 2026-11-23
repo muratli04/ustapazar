@@ -1,21 +1,43 @@
+<% const I = util.icon; %>
 <nav class="admin-nav">
+  <div class="an-head" style="--cy:url('<%= util.img(util.cy('girne'), 600) %>')">
+    <span class="an-av"><%= util.initials(user.name) %></span>
+    <div><b><%= user.name %></b><small>Yönetici</small></div>
+  </div>
   <% [
-    ['/admin', 'Genel bakış'],
-    ['/admin/talepler', 'Talepler'],
-    ['/admin/ilanlar?durum=pending', 'Onay bekleyen ilanlar', adminCounts.pendingListings],
-    ['/admin/ilanlar', 'Tüm ilanlar'],
-    ['/admin/siparisler', 'Siparişler (kartla ödemeler)'],
-    ['/admin/islemler', 'Teklif bakiyesi hareketleri'],
-    ['/admin/paketler', 'Reklam paketleri'],
-    ['/admin/kategoriler', 'Kategoriler & teklif ücretleri'],
-    ['/admin/kullanicilar', 'Kullanıcılar'],
-    ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyen ustalar', adminCounts.pendingPros],
-    ['/admin/sehirler', 'Şehirler'],
-    ['/admin/yorumlar', 'Yorumlar'],
-    ['/admin/sikayetler', 'İlan şikayetleri', adminCounts.openReports],
-    ['/admin/destek', 'Destek', adminCounts.openTickets],
-    ['/admin/ayarlar', 'Ayarlar & ödeme'],
-  ].forEach(([href, label, n]) => { %>
-    <a href="<%= href %>" class="<%= path === href ? 'on' : '' %>"><span><%= label %></span><% if (n) { %><span class="pill"><%= n %></span><% } %></a>
+    ['Genel', [
+      ['/admin', 'Genel bakış', 'home'],
+      ['/admin/talepler', 'Talepler', 'inbox'],
+    ]],
+    ['İlanlar', [
+      ['/admin/ilanlar?durum=pending', 'Onay bekleyen ilanlar', 'check', adminCounts.pendingListings],
+      ['/admin/ilanlar', 'Tüm ilanlar', 'file'],
+      ['/admin/paketler', 'Reklam paketleri', 'package'],
+    ]],
+    ['Para', [
+      ['/admin/siparisler', 'Siparişler (kartla)', 'card'],
+      ['/admin/islemler', 'Bakiye hareketleri', 'coins'],
+      ['/admin/kategoriler', 'Kategoriler & ücretler', 'tag'],
+    ]],
+    ['Kullanıcılar', [
+      ['/admin/kullanicilar', 'Kullanıcılar', 'users'],
+      ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyen ustalar', 'userCheck', adminCounts.pendingPros],
+      ['/admin/yorumlar', 'Yorumlar', 'star'],
+      ['/admin/sikayetler', 'İlan şikayetleri', 'flag', adminCounts.openReports],
+      ['/admin/destek', 'Destek', 'help', adminCounts.openTickets],
+      ['/admin/iletisim-mesajlari', 'İletişim mesajları', 'chat'],
+    ]],
+    ['Sistem', [
+      ['/admin/sehirler', 'Şehirler', 'map'],
+      ['/admin/guvenlik', 'Güvenlik günlüğü', 'shield'],
+      ['/admin/filtre', 'Mesaj filtresi', 'chat'],
+      ['/admin/ayarlar', 'Ayarlar & ödeme', 'settings'],
+    ]],
+  ].forEach(([group, items]) => { %>
+    <div class="an-group"><%= group %></div>
+    <% items.forEach(([href, label, ic, n]) => { const on = href.split('?')[0] === path && (href.includes('?') ? href.split('?')[1].split('&').every((kv) => { const [k, v] = kv.split('='); return String(query[k] || '') === v; }) : !Object.keys(query).some((k) => ['durum', 'bekleyen'].includes(k))); %>
+      <a href="<%= href %>" class="<%= on ? 'on' : '' %>"><%- I(ic, 18) %><span><%= label %></span><% if (n) { %><span class="pill"><%= n %></span><% } %></a>
+    <% }) %>
   <% }) %>
+  <a class="an-site" href="/" target="_blank"><%- I('external', 16) %> Siteyi görüntüle</a>
 </nav>

@@ -1,45 +1,52 @@
 <%- include('../partials/header') %>
+<%
+  const I = util.icon;
+  const groups = rows.reduce((g, c) => ((g[c.group_name] = g[c.group_name] || []).push(c), g), {});
+%>
 <div class="wrap admin">
   <%- include('_nav') %>
   <div>
     <h1>Kategoriler ve teklif ücretleri</h1>
-    <div class="card">
-      <h3>Yeni kategori</h3>
-      <form method="post" action="/admin/kategoriler">
+    <div class="ed-summary">
+      <div><b><%= rows.length %></b><span>kategori</span></div>
+      <div><b><%= rows.filter(r => r.is_active).length %></b><span>aktif</span></div>
+      <div><b><%= Object.keys(groups).length %></b><span>grup</span></div>
+      <div><b><%= rows.length ? Math.round(rows.reduce((a, r) => a + r.quote_fee, 0) / rows.length) : 0 %> TL</b><span>ortalama teklif ücreti</span></div>
+    </div>
+
+    <details class="ecard ec-new ec-add">
+      <summary><span class="ec-ic"><%- I('tag', 18) %></span><b>Yeni kategori ekle</b><span class="muted small">tıkla</span></summary>
+      <form method="post" action="/admin/kategoriler" class="ec-addform">
         <%- include('../partials/csrf') %>
-        <div class="row">
-          <div><label>Ad</label><input type="text" name="name" required></div>
-          <div><label>Grup</label><input type="text" name="group_name" list="groups" value="Diğer"></div>
-        </div>
-        <datalist id="groups"><% [...new Set(rows.map(r => r.group_name))].forEach(g => { %><option value="<%= g %>"><% }) %></datalist>
-        <div class="row">
-          <div><label>Teklif ücreti (TL)</label><input type="number" name="quote_fee" min="0" value="50"></div>
-          <div><label>Açıklama</label><input type="text" name="description"></div>
-        </div>
-        <button class="btn mt">Ekle</button>
+        <div><label class="ec-l">Ad</label><input type="text" name="name" required></div>
+        <div><label class="ec-l">Grup</label><input type="text" name="group_name" list="groups" value="Diğer"></div>
+        <div><label class="ec-l">Teklif ücreti</label><div class="affix"><input type="number" name="quote_fee" min="0" value="50"><span>TL</span></div></div>
+        <div class="wide"><label class="ec-l">Açıklama</label><input type="text" name="description"></div>
+        <div><button class="btn accent">+ Ekle</button></div>
       </form>
-    </div>
-    <div class="table-wrap mt">
-      <table>
-        <tr><th>Ad / Grup / Açıklama</th><th>Ücret</th><th>Aktif</th><th>Talep</th><th>Usta</th><th></th></tr>
-        <% rows.forEach(c => { %>
-          <tr>
-              <td>
-                <form method="post" action="/admin/kategoriler/<%= c.id %>" id="cf<%= c.id %>"><%- include('../partials/csrf') %></form>
-                <input form="cf<%= c.id %>" type="text" name="name" value="<%= c.name %>" style="margin-bottom:4px">
-                <input form="cf<%= c.id %>" type="text" name="group_name" value="<%= c.group_name %>" style="margin-bottom:4px">
-                <input form="cf<%= c.id %>" type="text" name="description" value="<%= c.description || '' %>">
-                <div class="small muted">/<%= c.slug %></div>
-              </td>
-              <td style="width:110px"><input form="cf<%= c.id %>" type="number" name="quote_fee" min="0" value="<%= c.quote_fee %>"></td>
-              <td><input form="cf<%= c.id %>" type="checkbox" name="is_active" value="1" <%= c.is_active ? 'checked' : '' %>></td>
-              <td><%= c.req_count %></td>
-              <td><%= c.pro_count %></td>
-              <td><button class="btn sm secondary" form="cf<%= c.id %>">Kaydet</button></td>
-          </tr>
+      <datalist id="groups"><% Object.keys(groups).forEach(g => { %><option value="<%= g %>"><% }) %></datalist>
+    </details>
+
+    <% Object.entries(groups).forEach(([g, list]) => { %>
+      <h2 class="a-h"><%= g %> <span class="muted small" style="font-weight:600">· <%= list.length %></span></h2>
+      <div class="crow-list">
+        <% list.forEach(c => { %>
+          <form class="crow <%= c.is_active ? '' : 'off' %>" method="post" action="/admin/kategoriler/<%= c.id %>">
+            <%- include('../partials/csrf') %>
+            <div class="cr-name"><label class="ec-l">Ad <a href="/<%= c.slug %>" target="_blank">/<%= c.slug %></a></label><input type="text" name="name" value="<%= c.name %>"></div>
+            <div class="cr-group"><label class="ec-l">Grup</label><input type="text" name="group_name" value="<%= c.group_name %>" list="groups"></div>
+            <div class="cr-fee"><label class="ec-l">Teklif ücreti</label><div class="affix"><input type="number" name="quote_fee" min="0" value="<%= c.quote_fee %>"><span>TL</span></div></div>
+            <div class="cr-desc"><label class="ec-l">Açıklama</label><input type="text" name="description" value="<%= c.description || '' %>"></div>
+            <div class="cr-meta">
+              <span title="Talep sayısı"><%- I('inbox', 14) %> <%= c.req_count %></span>
+              <span title="Usta sayısı"><%- I('users', 14) %> <%= c.pro_count %></span>
+              <label class="switch" title="Aktif / pasif"><input type="checkbox" name="is_active" value="1" <%= c.is_active ? 'checked' : '' %>><span></span></label>
+              <button class="btn sm">Kaydet</button>
+            </div>
+          </form>
         <% }) %>
-      </table>
-    </div>
+      </div>
+    <% }) %>
   </div>
 </div>
 <%- include('../partials/footer') %>

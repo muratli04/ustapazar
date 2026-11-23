@@ -1,0 +1,15 @@
+<a class="pro-card" href="/usta/<%= p.user_id %>/<%= util.slugify(p.business_name) %>">
+  <div class="shots">
+    <% for (let i = 0; i < 3; i++) { %><% if (p.shots[i]) { %><img src="<%= util.img(p.shots[i], 400) %>" alt="" loading="lazy"><% } else { %><div></div><% } %><% } %>
+  </div>
+  <div class="bd">
+    <div class="avatar"><% if (p.avatar) { %><img src="<%= util.img(p.avatar, 200) %>" alt=""><% } else { %><%= util.initials(p.business_name) %><% } %></div>
+    <div class="nm"><%= p.business_name %></div>
+    <div class="verified"><%- util.icon('badge', 14) %> Onaylı usta</div>
+    <div class="tg"><%= p.tagline || p.cat_names || '' %></div>
+    <% if (p.rating_count) { %>
+      <div class="rating-line"><%- util.rs(p.rating_avg) %> <b><%= p.rating_avg.toFixed(1) %></b> <span class="muted">(<%= p.rating_count %> yorum)</span></div>
+    <% } else { %><div class="small muted">Henüz yorum yok</div><% } %>
+    <div class="meta"><span><%- util.icon('pin', 14) %> <%= p.city_name %></span><span><%= p.jobs_done %> iş · <%= p.years_experience %> yıl</span></div>
+  </div>
+</a>

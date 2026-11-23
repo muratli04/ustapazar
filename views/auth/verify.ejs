@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; %>
+<%
+  const heads = {
+    verify: ['E-postanı doğrula', 'Hesabını güvenle kullanabilmen için e-posta adresini doğrulaman gerekiyor.'],
+    login: ['Giriş kodunu gir', 'Şifre yazmadan, e-postana gelen tek kullanımlık kodla giriş yap.'],
+    twofa: ['İki adımlı doğrulama', 'Hesabını korumak için giriş sırasında bir doğrulama kodu istiyoruz.'],
+  };
+  const [ttl1, sub1] = heads[p.purpose] || heads.verify;
+%>
+<div class="login-split">
+  <aside class="login-art" style="--cy:url('<%= util.img(util.cy('bellapais'), 1800) %>')">
+    <span class="place"><%- I('pin', 14) %> Bellapais Manastırı, Girne</span>
+    <h2>Hesabın güvende, sen de.</h2>
+    <p>Gerçek kişileri ve gerçek ustaları bir arada tutmak için hesapları doğruluyoruz. Kodu kimseyle paylaşma.</p>
+  </aside>
+  <div class="login-form">
+    <div class="login-box">
+      <%- include('../partials/logo', { cls: 'lb-logo' }) %>
+      <h1><%= ttl1 %></h1>
+      <p class="muted"><%= sub1 %> <b><%= p.target %></b> adresine 6 haneli bir kod gönderdik. Kod <%= ttl %> dakika geçerli.</p>
+      <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+      <% if (devCode) { %><div class="flash info"><b>Geliştirme modu:</b> e-posta/SMS yapılandırılmadığı için kod burada gösteriliyor: <b style="letter-spacing:4px;font-size:1.2rem"><%= devCode %></b></div><% } %>
+      <form method="post" action="/dogrula" autocomplete="off">
+        <%- include('../partials/csrf') %>
+        <label for="otp-code">Doğrulama kodu</label>
+        <input id="otp-code" class="otp-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus placeholder="000000">
+        <button class="btn accent lg block mt">Doğrula <%- I('arrow', 18) %></button>
+      </form>
+      <form method="post" action="/dogrula/tekrar" class="mt" style="text-align:center">
+        <%- include('../partials/csrf') %>
+        <span class="small muted">Kod gelmedi mi?</span> <button class="linklike" style="color:var(--brand-d);font-weight:700">Yeni kod gönder</button>
+      </form>
+      <p class="small muted center mt"><a href="/giris">← Girişe dön</a></p>
+    </div>
+  </div>
+</div>
+<style>.otp-input{font-size:2rem!important;letter-spacing:.6em;text-align:center;height:64px!important;font-weight:800;padding-left:.6em!important}</style>
+<%- include('../partials/footer') %>

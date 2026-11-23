@@ -1,13 +1,18 @@
 const express = require('express');
 const { db, recalcProviderRating, NOW } = require('../db');
-const { requireLogin } = require('../middleware');
+const { requireLogin, safeBack } = require('../middleware');
 const { getPublic } = require('../listings');
+const filter = require('../filter');
+const { customerContactUnlocked, contactUnlockFee, unlockCustomerContact } = require('../services');
 const router = express.Router();
 
 // Telefonu göster: tıklama sayılır (oturum başına ilan başına bir kez)
 router.get('/ilan/:id/telefon', (req, res) => {
   const l = getPublic(Number(req.params.id));
   if (!l) return res.status(404).json({ error: 'not found' });
+  if (!req.user) return res.status(401).json({ error: 'login', message: 'Telefonu görmek için giriş yapın.' });
+  if (req.user.role !== 'customer' && req.user.id !== l.provider_id) return res.status(403).json({ error: 'role', message: 'Telefon yalnızca hizmet alan hesaplara gösterilir.' });
+  res.set('Cache-Control', 'no-store');
   const p = db.prepare('SELECT u.phone, p.whatsapp FROM users u JOIN providers p ON p.user_id=u.id WHERE u.id=?').get(l.provider_id);
   req.session.clicked = req.session.clicked || [];
   if (!req.session.clicked.includes(l.id) && !(req.user && req.user.id === l.provider_id)) {
@@ -24,6 +29,7 @@ router.post('/ilan/:id/mesaj', requireLogin, (req, res) => {
   if (req.user.id === l.provider_id || req.user.role === 'admin') { req.flash('error', 'Kendi ilanınıza mesaj gönderemezsiniz.'); return res.redirect('/ilan/' + l.id); }
   const body = String(req.body.body || '').trim().slice(0, 2000);
   if (body.length < 5) { req.flash('error', 'Mesajınızı yazın.'); return res.redirect('/ilan/' + l.id); }
+  if (filter.guard(req, res, body, 'direct', '/ilan/' + l.id)) return;
   let t = db.prepare('SELECT * FROM threads WHERE listing_id=? AND customer_id=?').get(l.id, req.user.id);
   const tid = t ? t.id : db.prepare('INSERT INTO threads(listing_id,provider_id,customer_id) VALUES(?,?,?)').run(l.id, l.provider_id, req.user.id).lastInsertRowid;
   db.prepare('INSERT INTO thread_messages(thread_id,sender_id,body) VALUES(?,?,?)').run(tid, req.user.id, body);
@@ -42,10 +48,27 @@ router.get('/mesajlar', requireLogin, (req, res) => {
 });
 
 function ownThread(req) {
-  return db.prepare(`SELECT t.*, l.title, l.id lid, p.business_name, u.name customer_name, u.phone customer_phone
+  const t = db.prepare(`SELECT t.*, l.title, l.id lid, p.business_name, u.name customer_name, u.phone customer_phone
     FROM threads t LEFT JOIN listings l ON l.id=t.listing_id JOIN providers p ON p.user_id=t.provider_id JOIN users u ON u.id=t.customer_id
     WHERE t.id=? AND (t.customer_id=? OR t.provider_id=?)`).get(Number(req.params.id), req.user.id, req.user.id);
+  if (t) {
+    // Müşteri telefonu: ustaya yalnızca ödeme (teklif ücreti / iletişim açma) sonrası görünür
+    t.contact_locked = req.user.id === t.provider_id && !customerContactUnlocked(t.provider_id, t.customer_id);
+    if (t.contact_locked) t.customer_phone = null;
+    t.unlock_fee = contactUnlockFee();
+  }
+  return t;
 }
+
+router.post('/mesajlar/:id/iletisim-ac', requireLogin, (req, res) => {
+  const t = ownThread(req);
+  if (!t || req.user.id !== t.provider_id) { req.flash('error', 'İşlem yapılamadı.'); return res.redirect('/mesajlar'); }
+  try {
+    const fee = unlockCustomerContact(req.user.id, t.customer_id);
+    req.flash('success', fee ? `Müşterinin telefonu açıldı (bakiyenizden ${fee} TL düşüldü).` : 'Telefon zaten açık.');
+  } catch (e) { req.flash('error', e.message); }
+  res.redirect('/mesajlar/' + t.id);
+});
 
 router.get('/mesajlar/:id', requireLogin, (req, res) => {
   const t = ownThread(req);
@@ -62,6 +85,7 @@ router.post('/mesajlar/:id', requireLogin, (req, res) => {
   const t = ownThread(req);
   if (!t) return res.status(403).render('error', { title: 'Yetkisiz', message: 'Bu konuşmaya erişiminiz yok.' });
   const body = String(req.body.body || '').trim().slice(0, 2000);
+  if (body && filter.guard(req, res, body, 'direct', '/mesajlar/' + t.id + '#son')) return;
   if (body) {
     db.prepare('INSERT INTO thread_messages(thread_id,sender_id,body) VALUES(?,?,?)').run(t.id, req.user.id, body);
     db.prepare(`UPDATE threads SET last_at=${NOW} WHERE id=?`).run(t.id);
@@ -73,7 +97,8 @@ router.post('/mesajlar/:id', requireLogin, (req, res) => {
 router.post('/mesajlar/:id/yorum', requireLogin, (req, res) => {
   const t = ownThread(req);
   const rating = Number(req.body.rating);
-  if (!t || t.customer_id !== req.user.id || !(rating >= 1 && rating <= 5)) { req.flash('error', 'Değerlendirme gönderilemedi.'); return res.redirect('/mesajlar'); }
+  if (!t || t.customer_id !== req.user.id || !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) { req.flash('error', 'Değerlendirme gönderilemedi.'); return res.redirect('/mesajlar'); }
+  if (filter.guard(req, res, String(req.body.comment || ''), 'public', '/mesajlar/' + t.id)) return;
   const replied = db.prepare('SELECT 1 FROM thread_messages WHERE thread_id=? AND sender_id=?').get(t.id, t.provider_id);
   if (!replied) { req.flash('error', 'Değerlendirme için ustanın size cevap vermiş olması gerekir.'); return res.redirect('/mesajlar/' + t.id); }
   try {
@@ -93,7 +118,7 @@ router.post('/ilan/:id/favori', requireLogin, (req, res) => {
   const ex = db.prepare('SELECT 1 FROM favorites WHERE user_id=? AND listing_id=?').get(req.user.id, id);
   if (ex) db.prepare('DELETE FROM favorites WHERE user_id=? AND listing_id=?').run(req.user.id, id);
   else if (getPublic(id)) db.prepare('INSERT INTO favorites(user_id,listing_id) VALUES(?,?)').run(req.user.id, id);
-  res.redirect(req.get('referer') || '/ilan/' + id);
+  res.redirect(safeBack(req, '/ilan/' + id));
 });
 
 router.get('/favorilerim', requireLogin, (req, res) => {

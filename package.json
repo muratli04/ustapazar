@@ -1,13 +1,15 @@
 {
   "name": "ustapazar",
   "version": "1.0.0",
-  "description": "Hizmet pazaryeri: müşteri talep açar, hizmet verenler ücretli teklif verir (Armut benzeri)",
+  "description": "ustada: Kıbrıs (KKTC) hizmet pazaryeri. Müşteri talep açar, ustalar teklif verir; usta sayfaları, portföy, yorum ve puanlar",
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
     "dev": "node --watch src/app.js",
     "seed": "node src/seed.js",
-    "test": "node test/smoke.js && node test/listings.js"
+    "reset": "node src/reset.js && node src/seed.js",
+    "backup": "node scripts/backup.js",
+    "test": "node test/smoke.js && node test/listings.js && node test/provider-page.js && node test/legal.js && node test/filter.js && node test/filter-routes.js && node test/auth.js && node test/packages.js && node test/armut.js && node test/pos.js && node test/algo.js && node test/security.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -17,7 +19,8 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "iyzipay": "^2.0.71",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.1"
   },
   "engines": {
     "node": ">=18"

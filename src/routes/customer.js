@@ -30,6 +30,7 @@ router.get('/talep/yeni', (req, res) => {
 
 // Giriş yapmamış kullanıcı talep formunu doldururken aynı anda üye olabilir (Armut'taki akış gibi)
 const bcrypt = require('bcryptjs');
+const filter = require('../filter');
 function inlineRegister(req, res, next) {
   if (req.user) return next();
   const name = String(req.body.g_name || '').trim();
@@ -40,16 +41,22 @@ function inlineRegister(req, res, next) {
   if (name.length < 3) return fail('Ad soyad girin.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Geçerli bir e-posta girin.');
   if (!/^0?5\d{9}$/.test(phone)) return fail('Telefon 05XX XXX XX XX formatında olmalı.');
-  if (pw.length < 6) return fail('Şifre en az 6 karakter olmalı.');
+  { const prob = require('../security').passwordProblem(pw, { email, name }); if (prob) return fail(prob); }
+  if (!require('../security').hit('register-ip:' + req.ip, { windowMs: 60 * 60 * 1000, max: 10 }).ok) return fail('Bu bağlantıdan çok fazla kayıt denemesi yapıldı. Bir saat sonra tekrar dene.');
   if (!req.body.kvkk) return fail('Kullanım koşullarını onaylayın.');
   if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) return fail('Bu e-posta kayıtlı. Lütfen önce giriş yapın.');
-  const id = db.prepare("INSERT INTO users(role,name,email,phone,password_hash) VALUES('customer',?,?,?,?)")
-    .run(name, email, phone.startsWith('0') ? phone : '0' + phone, bcrypt.hashSync(pw, 10)).lastInsertRowid;
+  // E-posta kodu yapılandırılmışsa hesap doğrulanmamış açılır; talep verilir ama usta görmeden önce e-posta doğrulanmalı
+  const needVerify = require('../delivery').enabled();
+  const id = db.prepare("INSERT INTO users(role,name,email,phone,password_hash,email_verified,password_changed_at) VALUES('customer',?,?,?,?,?,datetime('now','localtime'))")
+    .run(name, email, phone.startsWith('0') ? phone : '0' + phone, bcrypt.hashSync(pw, 12), needVerify ? 0 : 1).lastInsertRowid;
+  { const ins = db.prepare('INSERT INTO consents(user_id,doc,version,ip,user_agent) VALUES(?,?,?,?,?)'); const ver = getSetting('legal_updated', '2026-11-21');
+    ['kullanim-kosullari', 'kvkk'].forEach((d) => ins.run(id, d, ver, req.ip || null, String(req.get('user-agent') || '').slice(0, 200))); }
+  require('../security').audit(req, 'kayit', 'müşteri (talep formu)', id);
   req.session.regenerate((err) => {
     if (err) return next(err);
     req.session.userId = id;
     req.session.csrf = res.locals.csrf;
-    req.user = db.prepare('SELECT id, role, name, email, phone FROM users WHERE id=?').get(id);
+    req.user = db.prepare('SELECT id, role, name, email, phone, email_verified FROM users WHERE id=?').get(id);
     next();
   });
 }
@@ -67,6 +74,10 @@ router.post('/talep/yeni', inlineRegister, onlyCustomer, (req, res) => {
   if (!v.category_id || !db.prepare('SELECT 1 FROM categories WHERE id=? AND is_active=1').get(v.category_id)) error = 'Hizmet seçin.';
   else if (!v.city_id) error = 'Şehir seçin.';
   else if (v.details.length < 20) error = 'İşi biraz daha detaylı anlatın (en az 20 karakter). Detay ne kadar fazlaysa teklifler o kadar doğru olur.';
+  if (!error) {
+    const fr = filter.check([v.details, v.when_text, v.budget].join(' \n '), { context: 'quote', userId: req.user.id, ip: req.ip });
+    if (!fr.ok) error = fr.message.replace('Mesajın gönderilmedi', 'Talebin kaydedilmedi') + ' Telefon numaran, teklif veren ustaya otomatik iletilir.';
+  }
   if (v.district_id && !db.prepare('SELECT 1 FROM districts WHERE id=? AND city_id=?').get(v.district_id, v.city_id)) v.district_id = null;
   const open = db.prepare("SELECT COUNT(*) c FROM requests WHERE customer_id=? AND status='open'").get(req.user.id).c;
   if (open >= 10) error = 'Aynı anda en fazla 10 açık talebiniz olabilir.';
@@ -75,6 +86,11 @@ router.post('/talep/yeni', inlineRegister, onlyCustomer, (req, res) => {
   const maxQ = Number(getSetting('max_quotes', 5));
   const id = db.prepare('INSERT INTO requests(customer_id,category_id,city_id,district_id,details,when_text,budget,max_quotes) VALUES(?,?,?,?,?,?,?,?)')
     .run(req.user.id, v.category_id, v.city_id, v.district_id, v.details, v.when_text, v.budget, maxQ).lastInsertRowid;
+  if (!req.user.email_verified && require('../delivery').enabled()) {
+    // Doğrulanmamış hesabın talebi, e-posta doğrulanana kadar ustalara gösterilmez
+    req.flash('info', 'Talebin alındı! Ustalara iletilmesi için e-postanı doğrula: sana bir kod gönderiyoruz.');
+    return res.redirect('/dogrula/baslat?donus=' + encodeURIComponent('/talep/' + id));
+  }
   req.flash('success', 'Talebiniz alındı! Uygun hizmet verenler en kısa sürede teklif gönderecek.');
   res.redirect('/talep/' + id);
 });
@@ -137,9 +153,10 @@ router.post('/talep/:id/yorum', requireLogin, onlyCustomer, (req, res) => {
   const r = ownRequest(req, res); if (!r) return;
   const q = db.prepare("SELECT * FROM quotes WHERE request_id=? AND status='accepted'").get(r.id);
   const rating = Number(req.body.rating);
-  if (!q || !['hired', 'completed'].includes(r.status) || !(rating >= 1 && rating <= 5)) {
+  if (!q || !['hired', 'completed'].includes(r.status) || !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
     req.flash('error', 'Değerlendirme gönderilemedi.'); return res.redirect('/talep/' + r.id);
   }
+  if (filter.guard(req, res, String(req.body.comment || ''), 'public', '/talep/' + r.id + '#yorum')) return;
   if (db.prepare('SELECT 1 FROM reviews WHERE request_id=?').get(r.id)) {
     req.flash('error', 'Bu iş için zaten değerlendirme yaptınız.'); return res.redirect('/talep/' + r.id);
   }

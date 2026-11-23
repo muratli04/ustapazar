@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/legal.css">
+<%- include('../partials/phero', { cyKey: 'bellapaisKemer', kicker: 'Hakkımızda', ttl: "Kıbrıs'ın usta rehberi", sub: 'Ev ve iş yeri hizmetlerinde güvenilir ustayı bulmayı, Kıbrıs\'ta kolay ve şeffaf hale getiriyoruz.', crumbs: [['Hakkımızda']] }) %>
+<div class="wrap lg-wide">
+  <section class="lg-sec about-split">
+    <div>
+      <h2>Neden varız?</h2>
+      <p><%= siteName %>, hizmet arayanları usta ve firmalarla buluşturan yerel bir pazaryeridir. Klima ve solar kurulumundan boya badanaya, temizlikten havuz bakımına, nakliyattan düğün fotoğrafçılığına kadar pek çok hizmette doğru kişiyi bulmak çoğu zaman tanıdık tavsiyesine, uzun telefon trafiğine ve belirsiz fiyatlara bağlıydı.</p>
+      <p><b>Misyonumuz</b>, KKTC'de hizmet almayı da hizmet vermeyi de kolay, şeffaf ve güvenilir yapmak: müşteri işini anlatsın, ustalar fiyat versin; iş fotoğraflarına ve gerçek yorumlara bakılarak güvenle seçilsin.</p>
+      <p>Biz bir aracı platformuz: işi ustalar yapar, biz onları doğru müşteriyle buluşturur, güvenli iletişim, yorum ve garanti çerçevesini sağlarız.</p>
+    </div>
+    <div class="facts">
+      <div><span>Kuruluş yeri</span><b><%= company.city %>, KKTC</b></div>
+      <div><span>Odak</span><b>Kıbrıs'ın 6 şehri</b></div>
+      <div><span>Müşteri için</span><b>Talep ve teklif ücretsiz</b></div>
+      <div><span>Ustalar için</span><b>İş başına komisyon yok</b></div>
+      <div><span>Garanti limiti</span><b><%= util.tl(guaranteeLimit) %></b></div>
+    </div>
+  </section>
+
+  <section class="lg-sec">
+    <h2>Nasıl para kazanıyoruz?</h2>
+    <p class="sub">Şeffaflık önemli: gelirimiz ustalardan gelir, müşteriden değil, ve iş başına komisyon almayız.</p>
+    <div class="valgrid">
+      <div class="val"><div class="vi"><%- util.icon('coins', 22) %></div><h3>Teklif ücreti</h3><p>Ustalar bir talebe teklif verdiğinde kategoriye göre küçük bir ücret öder<% if (freeQuotes > 0) { %>; ilk <%= freeQuotes %> teklif ücretsizdir<% } %>. Müşteri teklifi görmezse ücret iade edilir.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('tag', 22) %></div><h3>İlan ve reklam paketleri</h3><p>Ustalar kendi ilanlarını yayınlar, isterlerse öne çıkarma ve vitrin paketleriyle daha görünür olur.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('gift', 22) %></div><h3>Müşteri için ücretsiz</h3><p>Talep açmak, teklif almak ve ustalarla mesajlaşmak müşteriye hiçbir şeye mal olmaz.</p></div>
+    </div>
+    <p class="small muted" style="margin-top:14px">Ayrıntılı fiyatlar için <a href="/reklam-paketleri">Ustalar için fiyatlar</a> sayfasına bakabilirsin.</p>
+  </section>
+
+  <section class="lg-sec">
+    <h2>Değerlerimiz</h2>
+    <div class="valgrid">
+      <div class="val"><div class="vi"><%- util.icon('shield', 22) %></div><h3>Güven</h3><p>Onaylı ustalar, gerçek yorumlar, korumalı mesajlaşma ve garanti ile her adımda güveni önceleriz.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('check', 22) %></div><h3>Dürüstlük</h3><p>Sahte yorumu, yanıltıcı ilanı ve gizli ücreti kabul etmeyiz; kurallar herkes için aynıdır.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('users', 22) %></div><h3>Emeğe saygı</h3><p>Ustaların emeğinin değerini biliriz; adil kazanç ve saygılı müşteri ilişkisini destekleriz.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('bolt', 22) %></div><h3>Kolaylık</h3><p>Birkaç dakikada talep, birkaç saatte teklif: karmaşık süreçleri sadeleştiririz.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('map', 22) %></div><h3>Yerel odak</h3><p>Lefkoşa'dan Gazimağusa'ya, Girne'den Güzelyurt'a, İskele ve Lefke'ye kadar Kıbrıs'ı ve ihtiyaçlarını tanırız.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('badge', 22) %></div><h3>Gizlilik</h3><p>Kişisel verilerinizi korur, çerez ve takip konusunda minimum prensibiyle çalışırız.</p></div>
+    </div>
+  </section>
+
+  <section class="lg-band">
+    <div><h2>Bize ulaş</h2>
+      <p><%= company.name %> · <%= company.fullAddress %><br><a href="mailto:<%= company.email %>" style="color:#9be3ee"><%= company.email %></a><% if (company.phone) { %> · <%= company.phone %><% } %></p></div>
+    <div class="lg-cta" style="margin:0"><a class="btn accent lg" href="/iletisim">İletişim formu</a><a class="btn secondary lg" href="/nasil-calisir">Nasıl çalışır?</a></div>
+  </section>
+</div>
+<%- include('../partials/footer') %>

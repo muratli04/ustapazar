@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const multer = require('multer');
 const { db, getSetting, uploadDir, NOW } = require('../db');
 const { requireRole } = require('../middleware');
+const filter = require('../filter');
 const router = express.Router();
 
 router.use(requireRole('provider'));
@@ -17,14 +18,14 @@ const upload = multer({
     filename: (req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + EXT[file.mimetype]),
   }),
   limits: { fileSize: 4 * 1024 * 1024, files: MAX_PHOTOS },
-  fileFilter: (req, file, cb) => cb(null, !!EXT[file.mimetype]),
+  fileFilter: (req, file, cb) => cb(null, Object.hasOwn(EXT, file.mimetype)),
 });
 
 // Dosyanın gerçekten resim olduğunu ilk baytlardan kontrol et
 function isRealImage(file) {
   const b = Buffer.alloc(12);
   const fd = fs.openSync(file, 'r'); fs.readSync(fd, b, 0, 12, 0); fs.closeSync(fd);
-  return (b[0] === 0xff && b[1] === 0xd8) || b.toString('hex', 0, 8) === '89504e470d0a1a0a' || (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP');
+  return (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) || b.toString('hex', 0, 8) === '89504e470d0a1a0a' || (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP');
 }
 
 function savePhotos(listingId, files) {
@@ -62,7 +63,11 @@ function readListingForm(body) {
   else if (v.description.length < 30) error = 'Açıklama en az 30 karakter olmalı. Hizmetini detaylı anlat.';
   else if (!v.category_id || !db.prepare('SELECT 1 FROM categories WHERE id=? AND is_active=1').get(v.category_id)) error = 'Kategori seçin.';
   else if (!v.city_id || !db.prepare('SELECT 1 FROM cities WHERE id=?').get(v.city_id)) error = 'Şehir seçin.';
-  else if (v.price_type !== 'quote' && !(v.price > 0)) error = 'Fiyat girin ya da "Fiyat için görüşülür" seçin.';
+  else if (v.price_type !== 'quote' && !(v.price > 0 && v.price <= 100000000)) error = 'Fiyat girin ya da "Fiyat için görüşülür" seçin.';
+  if (!error) {
+    const fr = filter.check(v.title + ' \n ' + v.description, { context: 'public' });
+    if (!fr.ok) error = fr.message.replace('Mesajın gönderilmedi', 'İlan kaydedilmedi') + ' Telefon ve WhatsApp, ilanında butonlarla gösterilir.';
+  }
   return { v, error };
 }
 
@@ -122,7 +127,7 @@ router.post('/ilan/:id/duzenle', upload.array('photos', MAX_PHOTOS), (req, res) 
   // Moderasyon açıksa yayındaki ilanın metni değişince tekrar onaya düşer
   const moderation = getSetting('listing_moderation', '1') === '1';
   const textChanged = v.title !== l.title || v.description !== l.description;
-  const newStatus = moderation && textChanged && ['active', 'rejected'].includes(l.status) ? 'pending' : l.status;
+  const newStatus = moderation && textChanged && ['active', 'paused', 'rejected'].includes(l.status) ? 'pending' : l.status;
   db.prepare(`UPDATE listings SET category_id=?, city_id=?, title=?, description=?, price_type=?, price=?, price_unit=?, status=?, updated_at=${NOW} WHERE id=?`)
     .run(v.category_id, v.city_id, v.title, v.description, v.price_type, v.price, v.price_unit, newStatus, l.id);
   saveDistricts(l.id, v.city_id, v.districts);

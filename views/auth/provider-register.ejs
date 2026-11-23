@@ -16,7 +16,7 @@
           <div><label>Cep telefonu</label><input type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required></div>
         </div>
         <div class="row">
-          <div><label>Şifre</label><input type="password" name="password" minlength="6" required autocomplete="new-password"></div>
+          <div><label>Şifre</label><input type="password" name="password" minlength="8" required autocomplete="new-password"><div class="hint">En az 8 karakter; harf ve rakam içermeli.</div><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
           <div><label>Tecrübe (yıl)</label><input type="number" name="years" min="0" max="60" value="<%= v.years || '' %>"></div>
         </div>
         <label>Bulunduğun şehir</label>
@@ -36,7 +36,7 @@
         </div>
         <label>Kendini tanıt</label>
         <textarea name="bio" placeholder="Tecrübeni, çalışma şeklini, neden seni seçmeleri gerektiğini anlat."><%= v.bio || '' %></textarea>
-        <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Hizmet veren sözleşmesini</a> ve <a href="/kvkk" target="_blank">KVKK metnini</a> kabul ediyorum.</span></label>
+        <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/hizmet-veren-sozlesmesi" target="_blank">Hizmet veren sözleşmesini</a>, <a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">Gizlilik metnini</a> okudum, kabul ediyorum.</span></label>
         <button class="btn lg block mt">Kaydı tamamla</button>
       </form>
     </div>
@@ -45,10 +45,11 @@
       <ol class="small" style="padding-left:18px">
         <li>Kategorilerini ve hizmet bölgeni seç.</li>
         <li>Bölgendeki yeni talepleri panelinde gör.</li>
-        <li>Beğendiğin işe fiyatını yaz, teklif gönder. Her teklifin kategoriye göre küçük bir ücreti var.</li>
+        <li>Beğendiğin işe fiyatını yaz, teklif gönder. <% if (freeQuotes > 0) { %><b>İlk <%= freeQuotes %> teklifin ücretsiz</b>, sonrasında kategoriye göre küçük bir ücret.<% } else { %>Her teklifin kategoriye göre küçük bir ücreti var.<% } %></li>
         <li>Müşterinin telefonu teklif verince açılır, hemen iletişime geç.</li>
         <li>Ayrıca kendi ilanını aç: müşteriler seni doğrudan arasın. İlk ilan ücretsiz.</li>
       </ol>
+      <% if (freeQuotes > 0) { %><div class="free-banner"><span class="gift">🎁</span><div><b>İlk <%= freeQuotes %> teklifin bizden!</b><div class="small">Kart bilgisi yok, bakiye yüklemek yok. Kayıt ol, hemen iş almaya başla.</div></div></div><% } %>
       <% if (bonus > 0) { %><div class="flash success small">Yeni üyelere <b><%= util.tl(bonus) %></b> hoş geldin bakiyesi!</div><% } %>
       <p class="small muted">Müşteri teklifini görmezse teklif ücretin otomatik olarak iade edilir.</p>
     </div>

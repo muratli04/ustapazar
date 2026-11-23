@@ -1,0 +1,11 @@
+<%# Panel sayfa başlığı. Parametreler: ttl, sub, actions: [[etiket, url, sınıf, ikon], ...], back: [etiket, url] %>
+<div class="ph2">
+  <div class="ph2-t">
+    <% if (typeof back !== 'undefined' && back) { %><a class="ph2-back" href="<%= back[1] %>"><%- util.icon('arrow', 14) %> <%= back[0] %></a><% } %>
+    <h1><%= ttl %></h1>
+    <% if (typeof sub !== 'undefined' && sub) { %><p><%= sub %></p><% } %>
+  </div>
+  <% if (typeof actions !== 'undefined' && actions && actions.length) { %>
+    <div class="ph2-a"><% actions.forEach(([label, href, cls, ic]) => { %><a class="btn <%= cls || '' %>" href="<%= href %>"><% if (ic) { %><%- util.icon(ic, 17) %><% } %><%= label %></a><% }) %></div>
+  <% } %>
+</div>

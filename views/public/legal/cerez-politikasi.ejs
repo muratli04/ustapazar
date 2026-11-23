@@ -1,0 +1,37 @@
+<p class="lead"><%= siteName %> sitesinde <b>yalnızca sitenin çalışması için zorunlu olan oturum çerezi</b> kullanılır. Analitik, reklam, profilleme veya üçüncü taraf takip çerezi <b>kullanılmaz</b>. Bu nedenle çerez onay bannerı göstermiyoruz.</p>
+
+<h2 id="cerez-nedir">Çerez nedir?</h2>
+<p>Çerezler, bir web sitesini ziyaret ettiğinizde tarayıcınıza kaydedilen küçük metin dosyalarıdır. Siteler çerezleri, sizi bir sonraki sayfada tanımak, oturumunuzu açık tutmak ve güvenlik için kullanır.</p>
+
+<h2 id="kullandigimiz">Kullandığımız çerezler</h2>
+<div class="tbl-scroll"><table class="kv">
+  <tr><th>Ad</th><th>Amaç</th><th>Süre</th><th>Tür</th></tr>
+  <tr><td><code>up.sid</code></td><td>Oturum kimliği: giriş yapmanızı, oturumunuzun açık kalmasını, bildirimlerin ve formların çalışmasını sağlar. Aynı oturumda form güvenliği için kullanılan CSRF doğrulama anahtarı da bu oturumla birlikte sunucuda tutulur.</td><td>En fazla 30 gün veya çıkış yapana kadar</td><td>Zorunlu, birinci taraf</td></tr>
+  <tr><td><code>googtrans</code></td><td>Yalnızca siz bir dil seçtiğinizde bırakılır: seçtiğiniz otomatik çeviri dilini hatırlar.</td><td>1 yıl</td><td>İşlevsel, birinci taraf</td></tr>
+</table></div>
+<ol class="cl">
+  <li><code>up.sid</code> çerezi <b>HttpOnly</b> (sayfa içi betikler okuyamaz) ve <b>SameSite=Lax</b> (çapraz site isteklerinde sınırlı gönderilir) olarak ayarlıdır; canlı ortamda ayrıca yalnızca güvenli (HTTPS) bağlantıda gönderilir.</li>
+  <li>Çerez, sizi kişisel olarak tanımlayan bilgileri içermez; yalnızca sunucudaki oturum kaydına işaret eden rastgele bir kimlik taşır.</li>
+  <li>CSRF koruması, oturum içinde tutulan bir anahtarla yapılır; ayrı bir çerez bırakmaz.</li>
+</ol>
+
+<h2 id="kullanmadiklarimiz">Kullanmadıklarımız</h2>
+<ul>
+  <li>Analitik çerezleri (ör. ziyaretçi istatistiği çerezleri)</li>
+  <li>Reklam, yeniden hedefleme ve sosyal medya takip çerezleri</li>
+  <li>Davranış profili çıkaran veya çapraz site takip yapan herhangi bir çerez</li>
+</ul>
+<div class="note"><p><b>Otomatik çeviri:</b> Türkçe dışında bir dil seçerseniz sayfa metni, çeviri için Google Translate hizmetine gönderilir ve Google'ın kendi çerezleri/gizlilik politikası geçerli olur. Dil seçmediğiniz sürece Google'a hiçbir istek yapılmaz. Çeviriler makine çevirisidir; hukuki metinlerde bağlayıcı olan Türkçe sürümdür.</p></div>
+<div class="note"><p><b>Üçüncü taraf içerik:</b> Sayfalarımız, yazı tiplerini ve bazı görselleri üçüncü taraf sunuculardan (örneğin Google Fonts ve görsel içerik ağları) yükleyebilir. Bu sunucular, tarayıcınızdan gelen standart istek bilgisini (IP adresi, tarayıcı türü) görür. Bunlar için tarafımızdan çerez bırakılmaz; ilgili sağlayıcıların kendi gizlilik politikaları geçerlidir. Ödeme sayfasında, ödeme kuruluşunun güvenli sayfası kendi çerezlerini kullanabilir.</p></div>
+
+<h2 id="yonetim">Çerezleri nasıl yönetirsiniz?</h2>
+<ol class="cl">
+  <li>Tarayıcı ayarlarınızdan çerezleri silebilir veya engelleyebilirsiniz. Ancak zorunlu oturum çerezini engellerseniz giriş yapamazsınız, talep, teklif, mesaj ve ödeme gibi oturum gerektiren işlemler çalışmaz; çerezi silmeniz ise sizi oturumdan çıkarır.</li>
+  <li>Başlıca tarayıcılarda çerez ayarları "Gizlilik ve güvenlik" bölümündedir. Tarayıcınızın yardım sayfasından ayrıntılı bilgi alabilirsiniz.</li>
+</ol>
+
+<h2 id="hukuki-dayanak">Hukuki dayanak</h2>
+<p>Zorunlu çerez, istediğiniz hizmetin (oturum açma ve işlem yapma) sunulması için kaçınılmaz olduğundan, sözleşmenin ifası ve meşru menfaatimiz kapsamında kullanılır; bunun için ayrıca onayınız aranmaz. Kişisel verilerin işlenmesine ilişkin ayrıntılar <a href="/kvkk">Gizlilik ve Kişisel Verilerin Korunması</a> metnindedir.</p>
+
+<h2 id="degisiklik">Değişiklik ve iletişim</h2>
+<p>İleride analitik veya benzeri çerezler kullanmaya karar verirsek, bu politikayı güncelleyip uygun şekilde onayınızı alırız. Sorularınız için <a href="mailto:<%= company.email %>"><%= company.email %></a> veya <a href="/iletisim">İletişim</a> sayfası.</p>

@@ -1,42 +1,84 @@
 <%- include('../partials/header') %>
-<% const types = ['listing', 'featured', 'showcase', 'bump']; %>
+<%
+  const types = ['listing', 'featured', 'showcase', 'bump', 'bundle'];
+  const TYPE_LBL = { listing: 'İlan yayını', featured: 'Öne çıkan', showcase: 'Vitrin', bump: 'Yukarı taşı', bundle: 'Kombo paket' };
+  const incOf = (pk) => { try { return JSON.parse(pk.includes || '{}'); } catch (e) { return {}; } };
+  const I = util.icon;
+  const tIcon = { listing: 'file', featured: 'star', showcase: 'grid', bump: 'trend', bundle: 'package' };
+  const totalSold = rows.reduce((a, r) => a + r.sold, 0), totalRev = rows.reduce((a, r) => a + r.revenue, 0);
+%>
 <div class="wrap admin">
   <%- include('_nav') %>
   <div>
     <h1>Reklam paketleri</h1>
-    <p class="muted small">Fiyatlar KDV dahil TL. "Gün" yukarı taşı paketinde kullanılmaz.</p>
-    <div class="table-wrap">
-      <table>
-        <tr><th>Tür</th><th>Ad / açıklama</th><th>Gün</th><th>Fiyat</th><th>Sıra</th><th>Aktif</th><th>Satış</th><th></th></tr>
-        <% rows.forEach(pk => { %>
-          <tr>
-            <td><form id="pk<%= pk.id %>" method="post" action="/admin/paketler/<%= pk.id %>"><%- include('../partials/csrf') %></form>
-              <select name="type" form="pk<%= pk.id %>"><% types.forEach(t => { %><option value="<%= t %>" <%= pk.type === t ? 'selected' : '' %>><%= util.STATUS_TR[t] %></option><% }) %></select></td>
-            <td><input form="pk<%= pk.id %>" type="text" name="name" value="<%= pk.name %>" style="margin-bottom:4px"><input form="pk<%= pk.id %>" type="text" name="description" value="<%= pk.description || '' %>"></td>
-            <td style="width:80px"><input form="pk<%= pk.id %>" type="number" name="days" value="<%= pk.days %>" min="0"></td>
-            <td style="width:100px"><input form="pk<%= pk.id %>" type="number" name="price" value="<%= pk.price %>" min="1"></td>
-            <td style="width:70px"><input form="pk<%= pk.id %>" type="number" name="sort" value="<%= pk.sort %>"></td>
-            <td><input form="pk<%= pk.id %>" type="checkbox" name="is_active" value="1" <%= pk.is_active ? 'checked' : '' %>></td>
-            <td class="small"><%= pk.sold %> adet<br><%= util.tl(pk.revenue) %></td>
-            <td><button class="btn sm secondary" form="pk<%= pk.id %>">Kaydet</button></td>
-          </tr>
-        <% }) %>
-      </table>
+    <div class="ed-summary">
+      <div><b><%= rows.length %></b><span>paket</span></div>
+      <div><b><%= rows.filter(r => r.is_active).length %></b><span>aktif</span></div>
+      <div><b><%= totalSold %></b><span>satış</span></div>
+      <div><b><%= util.tl(totalRev) %></b><span>toplam gelir</span></div>
     </div>
-    <div class="card mt">
-      <h3>Yeni paket</h3>
-      <form method="post" action="/admin/paketler">
+    <p class="ed-note"><%- I('help', 16) %> Fiyatlar KDV dahil TL. "Gün" alanı yukarı taşı paketinde kullanılmaz. Sıra küçükten büyüğe gösterilir.</p>
+
+    <div class="ed-grid">
+      <% rows.forEach(pk => { %>
+        <form class="ecard t-<%= pk.type %> <%= pk.is_active ? '' : 'off' %>" method="post" action="/admin/paketler/<%= pk.id %>">
+          <%- include('../partials/csrf') %>
+          <div class="ec-head">
+            <span class="ec-ic"><%- I(tIcon[pk.type] || 'package', 18) %></span>
+            <select name="type" aria-label="Paket türü"><% types.forEach(t => { %><option value="<%= t %>" <%= pk.type === t ? 'selected' : '' %>><%= TYPE_LBL[t] %></option><% }) %></select>
+            <label class="switch" title="Aktif / pasif"><input type="checkbox" name="is_active" value="1" <%= pk.is_active ? 'checked' : '' %>><span></span></label>
+          </div>
+          <label class="ec-l">Paket adı</label>
+          <input class="ec-name" type="text" name="name" value="<%= pk.name %>" required>
+          <label class="ec-l">Açıklama</label>
+          <textarea name="description" rows="2"><%= pk.description || '' %></textarea>
+          <div class="ec-nums">
+            <div><label class="ec-l">Gün</label><input type="number" name="days" value="<%= pk.days %>" min="0"></div>
+            <div><label class="ec-l">Fiyat</label><div class="affix"><input type="number" name="price" value="<%= pk.price %>" min="1"><span>TL</span></div></div>
+            <div><label class="ec-l">Sıra</label><input type="number" name="sort" value="<%= pk.sort %>"></div>
+          </div>
+          <div class="ec-nums two">
+            <div><label class="ec-l">Rozet</label><input type="text" name="badge" value="<%= pk.badge || '' %>" maxlength="30" placeholder="örn. En popüler"></div>
+            <div><label class="ec-l">Eski fiyat (üstü çizili)</label><div class="affix"><input type="number" name="old_price" value="<%= pk.old_price || '' %>" min="0"><span>TL</span></div></div>
+          </div>
+          <label class="ec-l">Kombo içeriği <span class="muted">(yalnız "Kombo paket" türünde: gün/adet)</span></label>
+          <div class="ec-nums">
+            <% const inc = incOf(pk); %>
+            <div><label class="ec-l">Yayın</label><input type="number" name="inc_listing" min="0" value="<%= inc.listing || '' %>"></div>
+            <div><label class="ec-l">Öne çıkan</label><input type="number" name="inc_featured" min="0" value="<%= inc.featured || '' %>"></div>
+            <div><label class="ec-l">Vitrin</label><input type="number" name="inc_showcase" min="0" value="<%= inc.showcase || '' %>"></div>
+          </div>
+          <div class="ec-foot">
+            <span class="ec-stat"><b><%= pk.sold %></b> satış · <b><%= util.tl(pk.revenue) %></b></span>
+            <button class="btn sm">Kaydet</button>
+          </div>
+        </form>
+      <% }) %>
+
+      <form class="ecard ec-new" method="post" action="/admin/paketler">
         <%- include('../partials/csrf') %>
-        <div class="row">
-          <div><label>Tür</label><select name="type"><% types.forEach(t => { %><option value="<%= t %>"><%= util.STATUS_TR[t] %></option><% }) %></select></div>
-          <div><label>Ad</label><input type="text" name="name" required></div>
+        <div class="ec-head"><span class="ec-ic"><%- I('package', 18) %></span><b>Yeni paket</b></div>
+        <label class="ec-l">Tür</label>
+        <select name="type"><% types.forEach(t => { %><option value="<%= t %>"><%= TYPE_LBL[t] %></option><% }) %></select>
+        <label class="ec-l">Paket adı</label>
+        <input class="ec-name" type="text" name="name" required placeholder="örn. Öne çıkan - 14 gün">
+        <label class="ec-l">Açıklama</label>
+        <textarea name="description" rows="2" placeholder="Müşteriye ne kazandırır?"></textarea>
+        <div class="ec-nums two">
+          <div><label class="ec-l">Gün</label><input type="number" name="days" value="30" min="0"></div>
+          <div><label class="ec-l">Fiyat</label><div class="affix"><input type="number" name="price" min="1" required><span>TL</span></div></div>
         </div>
-        <label>Açıklama</label><input type="text" name="description">
-        <div class="row">
-          <div><label>Gün</label><input type="number" name="days" value="30" min="0"></div>
-          <div><label>Fiyat (TL)</label><input type="number" name="price" min="1" required></div>
+        <div class="ec-nums two">
+          <div><label class="ec-l">Rozet</label><input type="text" name="badge" maxlength="30" placeholder="örn. En popüler"></div>
+          <div><label class="ec-l">Eski fiyat</label><div class="affix"><input type="number" name="old_price" min="0"><span>TL</span></div></div>
         </div>
-        <button class="btn mt">Ekle</button>
+        <label class="ec-l">Kombo içeriği <span class="muted">(yalnız kombo türünde)</span></label>
+        <div class="ec-nums">
+          <div><label class="ec-l">Yayın</label><input type="number" name="inc_listing" min="0"></div>
+          <div><label class="ec-l">Öne çıkan</label><input type="number" name="inc_featured" min="0"></div>
+          <div><label class="ec-l">Vitrin</label><input type="number" name="inc_showcase" min="0"></div>
+        </div>
+        <div class="ec-foot"><span></span><button class="btn accent sm">+ Paketi ekle</button></div>
       </form>
     </div>
   </div>

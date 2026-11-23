@@ -1,36 +1,61 @@
 <%- include('../partials/header') %>
+<% const opts = (typeof topups !== 'undefined' && topups && topups.length) ? topups : packages.map(a => [a, 0]); %>
 <div class="wrap">
-  <h1>Teklif bakiyem: <%= util.tl(p.balance) %></h1>
-  <p class="muted">Bakiye yalnızca taleplere teklif verirken kullanılır. İlan ve reklam paketleri ilan sayfasından ayrıca satın alınır.</p>
+  <%- include('../partials/panel-head', { ttl: 'Teklif bakiyem', sub: 'Bakiye yalnızca taleplere teklif verirken kullanılır. İlan ve reklam paketleri ilan sayfasından ayrıca satın alınır.', actions: [['Makbuzlarım', '/pro/siparisler', 'secondary', 'file']] }) %>
+  <div class="bal-top">
+    <div class="bal-card">
+      <span class="bal-l"><%- util.icon('wallet', 18) %> Mevcut bakiye</span>
+      <b><%= util.tl(p.balance) %></b>
+      <small><%= freeLeft > 0 ? freeLeft + ' ücretsiz teklif hakkın da duruyor' : 'Teklif başına kategori ücreti düşülür' %></small>
+    </div>
+    <% if (freeLeft > 0) { %>
+      <div class="free-banner"><span class="gift"><%- util.icon('gift', 26) %></span><div><b><%= freeLeft %> ücretsiz teklif hakkın duruyor.</b><div class="small">Bu haklar bitene kadar teklif verirken bakiyenden ücret düşmez.</div></div></div>
+    <% } %>
+  </div>
+
   <div class="side">
-    <div>
-      <h2>Hesap hareketleri</h2>
-      <div class="table-wrap">
-        <table>
-          <tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th style="text-align:right">Tutar</th></tr>
-          <% if (!txs.length) { %><tr><td colspan="4" class="center muted">Hareket yok.</td></tr><% } %>
-          <% txs.forEach(t => { %>
-            <tr>
-              <td class="small"><%= t.created_at %></td>
-              <td><span class="badge <%= t.type %>"><%= util.STATUS_TR[t.type] %></span></td>
-              <td class="small"><%= t.note %></td>
-              <td style="text-align:right;font-weight:700;color:<%= t.amount < 0 ? 'var(--err)' : 'var(--ok)' %>"><%= t.amount > 0 ? '+' : '' %><%= util.tl(t.amount) %></td>
-            </tr>
-          <% }) %>
-        </table>
-      </div>
-    </div>
-    <div class="card sticky">
-      <h3>Kartla bakiye yükle</h3>
+    <section>
+      <h2 class="sec-h">Hesap hareketleri</h2>
+      <% if (!txs.length) { %>
+        <div class="card"><%- include('../partials/empty', { ic: 'coins', ttl: 'Henüz hareket yok', txt: 'Bakiye yüklediğinde ve teklif verdiğinde hareketler burada listelenir.' }) %></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th style="text-align:right">Tutar</th></tr>
+            <% txs.forEach(t => { %>
+              <tr>
+                <td class="small"><%= t.created_at %></td>
+                <td><span class="badge <%= t.type %>"><%= util.STATUS_TR[t.type] %></span></td>
+                <td class="small"><%= t.note %></td>
+                <td style="text-align:right;font-weight:700;color:<%= t.amount < 0 ? 'var(--err)' : 'var(--ok)' %>"><%= t.amount > 0 ? '+' : '' %><%= util.tl(t.amount) %></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </section>
+    <aside class="card sticky topup">
+      <h2>Kartla bakiye yükle</h2>
       <% if (gateway === 'demo') { %><p class="small flash info">Demo mod: gerçek ödeme alınmaz. Test kartı 4242 4242 4242 4242.</p><% } %>
-      <form method="post" action="/pro/bakiye/yukle">
+      <form method="post" action="/pro/bakiye/yukle" data-once>
         <%- include('../partials/csrf') %>
-        <label>Tutar</label>
-        <select name="amount"><% packages.forEach(a => { %><option value="<%= a %>"><%= util.tl(a) %></option><% }) %></select>
-        <button class="btn block mt">🔒 Ödemeye geç</button>
+        <fieldset class="opts">
+          <legend class="sr">Yüklenecek tutar</legend>
+          <% opts.forEach(([amt, bonus], i) => { %>
+            <label class="opt-card">
+              <input type="radio" name="amount" value="<%= amt %>" <%= i === 1 || (opts.length === 1) ? 'checked' : '' %>>
+              <span class="oc-b">
+                <b><%= util.tl(amt) %></b>
+                <% if (bonus > 0) { %><em class="bonus">+<%= util.tl(bonus) %> bonus</em><small>Toplam bakiye: <%= util.tl(amt + bonus) %></small><% } else { %><small>Bonus yok</small><% } %>
+              </span>
+            </label>
+          <% }) %>
+        </fieldset>
+        <label class="check consent"><input type="checkbox" name="sozlesme" value="1" required> <span><a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Mesafeli satış sözleşmesini</a> ve <a href="/iptal-iade" target="_blank" rel="noopener">iptal-iade koşullarını</a> kabul ediyorum.</span></label>
+        <button class="btn accent block lg"><%- util.icon('lock', 18) %> Ödemeye geç</button>
       </form>
-      <p class="small muted mt mb0">Kredi ve banka kartı kabul edilir. Fiyatlar KDV dahildir. <a href="/pro/siparisler">Makbuzlarım</a></p>
-    </div>
+      <p class="small muted mt mb0">Kredi ve banka kartı kabul edilir. Fiyatlar KDV dahildir.</p>
+    </aside>
   </div>
 </div>
 <%- include('../partials/footer') %>

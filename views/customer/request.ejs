@@ -1,33 +1,33 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <div class="breadcrumb"><a href="/taleplerim">Taleplerim</a> › #<%= r.id %></div>
+  <a class="ph2-back" href="/taleplerim"><%- util.icon('arrow', 14) %> Taleplerim</a>
   <div class="side">
     <div>
-      <h1><%= r.cat_name %> <span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></h1>
+      <h1 class="req-h"><%= r.cat_name %> <span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span></h1>
       <% if (r.status === 'open' && !quotes.length) { %>
-        <div class="card center">
-          <h3>Teklifler hazırlanıyor ⏳</h3>
+        <div class="card center empty">
+          <span class="empty-ic"><%- util.icon('clock', 28) %></span><h3>Teklifler hazırlanıyor</h3>
           <p class="muted">Talebin bölgendeki <%= r.cat_name.toLowerCase() %> hizmet verenlerine iletildi. Teklif geldikçe burada göreceksin.</p>
         </div>
       <% } %>
 
       <% quotes.forEach(q => { %>
         <div class="card quote <%= q.status %>" id="teklif-<%= q.id %>">
-          <div style="display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap">
-            <div style="display:flex;gap:12px">
-              <div class="avatar"><%= q.business_name.charAt(0) %></div>
+          <div class="q-top">
+            <div class="q-pro">
+              <div class="av-sq"><%= util.initials(q.business_name) %></div>
               <div>
                 <a href="/usta/<%= q.provider_id %>" target="_blank"><b><%= q.business_name %></b></a>
-                <div class="small"><span class="stars"><%= util.stars(q.rating_avg) %></span> <%= q.rating_avg || '-' %> (<%= q.rating_count %> yorum)</div>
+                <div class="small"><%- util.rs(q.rating_avg) %> <%= q.rating_avg || '-' %> (<%= q.rating_count %> yorum)</div>
                 <div class="small muted"><%= q.jobs_done %> iş tamamladı · <%= q.years_experience %> yıl tecrübe</div>
               </div>
             </div>
-            <div style="text-align:right">
+            <div class="q-price">
               <div class="price"><%= util.tl(q.price) %></div>
               <span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span>
             </div>
           </div>
-          <p style="white-space:pre-line"><%= q.message %></p>
+          <p class="q-msg"><%= q.message %></p>
           <% if (q.status === 'accepted') { %>
             <div class="flash success small">Seçtiğin hizmet veren. Telefon: <b><%= q.pro_phone %></b></div>
           <% } %>
@@ -38,16 +38,17 @@
           <% } %>
           <details <%= q.messages.length || q.status === 'accepted' ? 'open' : '' %> style="margin-top:12px">
             <summary>Mesajlar (<%= q.messages.length %>)</summary>
-            <div class="msgs">
+            <div class="msgs chat-body inline-chat">
+              <% if (!q.messages.length) { %><p class="chat-empty">Henüz mesaj yok. Ustaya soru sorabilirsin.</p><% } %>
               <% q.messages.forEach(m => { %>
-                <div class="msg <%= m.sender_id === user.id ? 'me' : '' %>"><%= m.body %><small><%= m.sender_name %> · <%= m.created_at %></small></div>
+                <div class="bub <%= m.sender_id === user.id ? 'me' : 'them' %>"><p><%= m.body %></p><span class="bub-meta"><%= m.sender_name %> · <%= m.created_at.slice(0, 16) %></span></div>
               <% }) %>
             </div>
             <% if (['open', 'hired'].includes(r.status) && q.status !== 'rejected') { %>
-              <form method="post" action="/teklif/<%= q.id %>/mesaj" style="display:flex;gap:8px">
+              <form method="post" action="/teklif/<%= q.id %>/mesaj" class="chat-form" data-chat>
                 <%- include('../partials/csrf') %>
-                <input type="text" name="body" placeholder="Soru sor veya detay paylaş…" required maxlength="2000">
-                <button class="btn secondary">Gönder</button>
+                <label class="sr" for="cm<%= q.id %>">Mesajın</label><textarea id="cm<%= q.id %>" name="body" rows="1" placeholder="Soru sor veya detay paylaş…" required maxlength="2000"></textarea>
+                <button class="btn accent" aria-label="Gönder"><%- util.icon('send', 18) %></button>
               </form>
             <% } %>
           </details>
@@ -57,15 +58,15 @@
       <% if (['hired', 'completed'].includes(r.status) && !review) { %>
         <div class="card" id="yorum">
           <h3>Hizmet vereni değerlendir</h3>
-          <form method="post" action="/talep/<%= r.id %>/yorum">
+          <form method="post" action="/talep/<%= r.id %>/yorum" data-once>
             <%- include('../partials/csrf') %>
-            <label>Puanın</label>
-            <select name="rating" required>
+            <div class="fld"><label for="rr">Puanın <i class="rq" aria-hidden="true">*</i></label>
+            <select id="rr" name="rating" required>
               <option value="5">★★★★★ Mükemmel</option><option value="4">★★★★ Çok iyi</option>
               <option value="3">★★★ İdare eder</option><option value="2">★★ Kötü</option><option value="1">★ Çok kötü</option>
-            </select>
-            <label>Yorumun</label>
-            <textarea name="comment" placeholder="İşçilik, zamanlama, iletişim… Diğer kullanıcılara yardımcı ol."></textarea>
+            </select></div>
+            <div class="fld"><label for="rcm">Yorumun <span class="opt">isteğe bağlı</span></label>
+            <textarea id="rcm" name="comment" placeholder="İşçilik, zamanlama, iletişim… Diğer kullanıcılara yardımcı ol."></textarea></div>
             <button class="btn mt">Değerlendirmeyi gönder</button>
           </form>
         </div>
@@ -81,7 +82,7 @@
 
     <div class="card sticky">
       <h3>Talep detayı</h3>
-      <p style="white-space:pre-line"><%= r.details %></p>
+      <p class="pre"><%= r.details %></p>
       <p class="small"><b>Konum:</b> <%= r.city_name %><%= r.district_name ? ' / ' + r.district_name : '' %><br>
         <b>Zaman:</b> <%= r.when_text || '-' %><br>
         <b>Bütçe:</b> <%= r.budget || '-' %><br>
@@ -96,7 +97,7 @@
           <%- include('../partials/csrf') %><button class="btn danger block">Talebi iptal et</button>
         </form>
       <% } %>
-      <p class="small mt"><a href="/destek?talep=<%= r.id %>">Sorun mu var? Garanti başvurusu yap</a></p>
+      <p class="small mt mb0"><a href="/destek?talep=<%= r.id %>">Sorun mu var? Garanti başvurusu yap</a></p>
     </div>
   </div>
 </div>

@@ -1,0 +1,95 @@
+<p class="lead">Gizliliğinize saygı duyuyoruz. Bu metin, <b>KKTC Kişisel Verilerin Korunması Yasası</b> ve ilgili mevzuat uyarınca, <%= siteName %> kullanırken hangi kişisel verilerinizin hangi amaçla, hangi hukuki sebeple, kimlerle paylaşılarak ve ne kadar süre işlendiğini ve haklarınızı açıklayan aydınlatma metni ve gizlilik politikamızdır.</p>
+
+<h2 id="veri-sorumlusu">Veri sorumlusu</h2>
+<table class="kv">
+  <tr><th>Veri sorumlusu</th><td><%= company.name %></td></tr>
+  <tr><th>Adres</th><td><%= company.fullAddress %></td></tr>
+  <% if (company.mersis) { %><tr><th>Mersis / Sicil No</th><td><%= company.mersis %></td></tr><% } %>
+  <tr><th>E-posta</th><td><a href="mailto:<%= company.email %>"><%= company.email %></a></td></tr>
+  <% if (company.phone) { %><tr><th>Telefon</th><td><%= company.phone %></td></tr><% } %>
+</table>
+
+<h2 id="islenen-veriler">İşlenen kişisel veriler</h2>
+<ul>
+  <li><b>Kimlik ve iletişim verileri:</b> ad soyad, e-posta adresi, telefon numarası, şehir/ilçe; Hizmet Verenler için işletme adı, vergi veya ticari kayıt bilgisi, doğrulama belgeleri.</li>
+  <li><b>Hesap verileri:</b> şifreniz (yalnızca geri döndürülemez şekilde özetlenmiş/"hash" hâlde saklanır), hesap türü, kayıt ve işlem tarihleri.</li>
+  <li><b>İçerik verileri:</b> açtığınız talepler, verdiğiniz teklifler, ilan metinleri, yüklediğiniz fotoğraflar, portföy içerikleri, platform içi mesajlarınız, yorum ve puanlarınız, destek ve iletişim formu mesajlarınız.</li>
+  <li><b>İşlem verileri:</b> teklif bakiyesi hareketleri, sipariş ve paket kayıtları, ödeme durumu (kart numarası ve CVV tarafımızca saklanmaz).</li>
+  <li><b>Teknik veriler:</b> IP adresi, tarayıcı ve cihaz bilgisi, oturum çerezi, güvenlik ve hata kayıtları (log).</li>
+  <li><b>Güvenlik ve moderasyon kayıtları:</b> otomatik filtre tarafından engellenen mesajların ve ilgili işlemlerin kaydı.</li>
+</ul>
+<p>Özel nitelikli kişisel veri (sağlık, din, ırk vb.) toplamıyoruz; lütfen talep, mesaj ve ilanlarınızda bu tür verileri paylaşmayın.</p>
+
+<h2 id="amaclar">İşleme amaçları</h2>
+<ul>
+  <li>Üyelik ve hesap işlemlerinin yürütülmesi, kimlik ve hesap güvenliğinin sağlanması;</li>
+  <li>Taleplerin Hizmet Verenlere iletilmesi, tekliflerin ve mesajlaşmanın sağlanması, ilanların yayınlanması;</li>
+  <li>Hizmet Verenlerin onay ve doğrulama süreçleri;</li>
+  <li>Ödeme, bakiye, sipariş, iade ve faturalama işlemleri;</li>
+  <li>Garanti başvuruları, şikayet ve destek taleplerinin değerlendirilmesi;</li>
+  <li>Dolandırıcılık, spam, hakaret ve kötüye kullanımın önlenmesi; sahte yorum tespiti; platformun güvenliği;</li>
+  <li>Yasal yükümlülüklerin yerine getirilmesi, yetkili makamların taleplerine yanıt verilmesi;</li>
+  <li>Hizmetin iyileştirilmesi ve teknik sorunların giderilmesi;</li>
+  <li>Hizmetle ilgili bilgilendirme (talep, teklif, mesaj, ödeme bildirimleri).</li>
+</ul>
+
+<h2 id="hukuki-sebepler">Hukuki sebepler</h2>
+<ol class="cl">
+  <li><b>Sözleşmenin kurulması ve ifası:</b> üyelik, talep/teklif süreci, ödeme ve ilan hizmetinin sunulması.</li>
+  <li><b>Hukuki yükümlülük:</b> vergi, muhasebe, ticaret ve tüketici mevzuatından doğan saklama ve bildirim yükümlülükleri; yetkili merci talepleri.</li>
+  <li><b>Meşru menfaat:</b> platform güvenliği, dolandırıcılığın ve kötüye kullanımın önlenmesi, hizmet kalitesinin artırılması. Bu menfaatlerimiz, temel hak ve özgürlüklerinize zarar vermeyecek ölçüde dengelenir.</li>
+  <li><b>Açık rıza:</b> yukarıdakilerin dışında kalan, rızanıza dayalı işlemler (örneğin isteğe bağlı bildirimler) için rızanız alınır; rızanızı dilediğiniz zaman geri çekebilirsiniz.</li>
+</ol>
+
+<h2 id="aktarim">Verilerin aktarılması</h2>
+<p>Kişisel verilerinizi satmayız. Yalnızca amaçla sınırlı olarak ve gerekli olduğu ölçüde şu alıcılarla paylaşırız:</p>
+<ul>
+  <li><b>Müşteri ve Hizmet Verenler:</b> hizmetin gerektirdiği ölçüde; örneğin talebinizin içeriği teklif veren Hizmet Verenlere, teklifi kabul ettiğinizde iletişim bilgileri karşı tarafa gösterilir. Telefon numaranız yalnızca teklif veren ustalarla paylaşılır.</li>
+  <li><b>Ödeme kuruluşu:</b> kart ve ödeme işlemlerinin gerçekleştirilmesi için lisanslı ödeme kuruluşu. Kart bilgileri doğrudan ödeme kuruluşu tarafından işlenir.</li>
+  <li><b>SMS ve e-posta hizmet sağlayıcıları:</b> doğrulama, bildirim ve destek iletilerinin gönderilmesi için.</li>
+  <li><b>Barındırma ve altyapı sağlayıcıları:</b> sunucu, yedekleme ve güvenlik hizmetleri için.</li>
+  <li><b>Yetkili kamu kurum ve kuruluşları ile hukuki danışmanlar:</b> mevzuatın gerektirdiği hâllerde veya hakkımızı korumak için.</li>
+</ul>
+<p>Hizmet sağlayıcılarımızın bir kısmı KKTC dışında bulunabilir; bu durumda aktarım, mevzuatın öngördüğü güvenceler çerçevesinde ve gereken ölçüde yapılır. Ayrıca sitemiz yazı tiplerini ve bazı görselleri üçüncü taraf sunuculardan (örneğin Google Fonts ve görsel içerik ağları) yükler; bu istekler, tarayıcınızın doğası gereği IP adresinizi o sunuculara iletir.</p>
+
+<h2 id="saklama">Saklama süreleri</h2>
+<div class="tbl-scroll"><table class="kv">
+  <tr><th>Veri</th><th>Süre</th></tr>
+  <tr><td>Hesap ve profil verileri</td><td>Hesabınız açık olduğu sürece; kapatmanızdan sonra yasal zorunluluklar dışında silinir veya anonimleştirilir</td></tr>
+  <tr><td>Talep, teklif, mesaj ve yorumlar</td><td>Hesap süresi boyunca; uyuşmazlık, garanti ve güvenlik için kapanıştan sonra en fazla 2 yıl</td></tr>
+  <tr><td>Ödeme, sipariş ve fatura kayıtları</td><td>İlgili vergi ve ticaret mevzuatındaki süreler boyunca (genellikle 10 yıl)</td></tr>
+  <tr><td>Engellenen mesaj ve güvenlik kayıtları</td><td>En fazla 2 yıl; devam eden bir inceleme varsa sona erene kadar</td></tr>
+  <tr><td>Sunucu ve erişim kayıtları (IP, log)</td><td>Güvenlik için makul süre, genellikle 1 yıla kadar</td></tr>
+  <tr><td>Oturum çerezi</td><td>En fazla 30 gün veya çıkış yapılana kadar</td></tr>
+  <tr><td>İletişim formu mesajları</td><td>Yanıtlandıktan sonra en fazla 2 yıl</td></tr>
+</table></div>
+<p>Süresi dolan veriler silinir, yok edilir veya anonim hâle getirilir.</p>
+
+<h2 id="guvenlik">Veri güvenliği</h2>
+<p>Verilerinizi yetkisiz erişime, kayba ve kötüye kullanıma karşı makul teknik ve idari önlemlerle koruruz: şifrelerin özetlenerek saklanması, oturum çerezinin korumalı (HttpOnly) olması, form işlemlerinde CSRF koruması, erişim yetkilerinin sınırlandırılması ve düzenli yedekleme bunlar arasındadır. Yine de internet üzerinden hiçbir iletim yönteminin yüzde yüz güvenli olmadığını hatırlatırız; şifrenizi kimseyle paylaşmayın.</p>
+
+<h2 id="cerezler">Çerezler</h2>
+<p>Sitemizde yalnızca oturumun çalışması için gerekli çerez kullanılır; analitik, reklam veya takip çerezi kullanmıyoruz. Ayrıntılar için <a href="/cerez-politikasi">Çerez Politikası</a>na bakın.</p>
+
+<h2 id="haklariniz">Haklarınız</h2>
+<p>KKTC Kişisel Verilerin Korunması Yasası ve ilgili mevzuat çerçevesinde veri sorumlusuna başvurarak şunları talep edebilirsiniz:</p>
+<ul>
+  <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme ve işlenmişse buna ilişkin bilgi isteme;</li>
+  <li>İşleme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme;</li>
+  <li>Verilerin aktarıldığı kişileri bilme;</li>
+  <li>Eksik veya yanlış işlenmiş verilerin düzeltilmesini isteme;</li>
+  <li>İşlenmesini gerektiren sebepler ortadan kalktığında verilerin silinmesini veya yok edilmesini isteme;</li>
+  <li>Düzeltme, silme ve yok etme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme;</li>
+  <li>İşlenen verilerin otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etme;</li>
+  <li>Kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme.</li>
+</ul>
+
+<h2 id="basvuru">Başvuru yolu</h2>
+<ol class="cl">
+  <li>Haklarınızı kullanmak için <a href="mailto:<%= company.email %>"><%= company.email %></a> adresine e-posta gönderebilir, <a href="/iletisim">İletişim</a> formunda "Kişisel veri başvurusu" konusunu seçebilir veya <%= company.fullAddress %> adresine yazılı başvuruda bulunabilirsiniz.</li>
+  <li>Başvurunuzda ad soyad, hesabınızla ilişkili e-posta ve telefon bilgisi ile talebinizi açıkça belirtin. Kimliğinizi doğrulamak için ek bilgi isteyebiliriz.</li>
+  <li>Başvurunuzu, talebin niteliğine göre en geç <b>30 gün</b> içinde ücretsiz olarak sonuçlandırırız. Cevabın olumsuz olması veya cevap verilmemesi hâlinde, yetkili kurum ve mahkemelere başvuru hakkınız saklıdır.</li>
+</ol>
+
+<h2 id="degisiklik">Bu metinde değişiklik</h2>
+<p>Bu metni mevzuat ve hizmetlerimizdeki değişikliklere göre güncelleyebiliriz. Güncel sürüm her zaman bu sayfadadır; sayfanın üstünde yürürlük tarihi ve sürüm bilgisi yer alır. Önemli değişiklikleri site içinde veya e-posta ile duyurmaya çalışırız.</p>

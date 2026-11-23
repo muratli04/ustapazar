@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>İletişim mesajları</h1>
+    <p class="muted">/iletisim formundan gelen mesajlar. Yanıtlamak için e-posta adresine yazın.</p>
+    <% if (!rows.length) { %><div class="card center"><p class="muted mb0">Henüz mesaj yok.</p></div><% } %>
+    <% rows.forEach(m => { %>
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><b><%= m.subject || 'Konu yok' %></b><div class="small muted"><%= m.name %> · <a href="mailto:<%= m.email %>"><%= m.email %></a> · <%= m.created_at %></div></div>
+          <form method="post" action="/admin/iletisim-mesajlari/<%= m.id %>/sil" data-confirm="Mesaj silinsin mi?"><%- include('../partials/csrf') %><button class="btn danger sm">Sil</button></form>
+        </div>
+        <p style="white-space:pre-line;margin:10px 0 0"><%= m.message || m.body %></p>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

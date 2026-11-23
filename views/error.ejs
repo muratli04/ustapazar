@@ -1,9 +1,28 @@
 <%- include('partials/header') %>
-<div class="wrap narrow center">
-  <div class="card">
+<%
+  const _code = (typeof status !== 'undefined' && status) ? status : (/bulunamad/i.test(title) ? 404 : /yetki|erişim|güvenlik/i.test(title) ? 403 : (title === 'Hata' ? 500 : ''));
+  const _ic = _code == 404 ? 'compass' : (_code == 403) ? 'lock' : 'alert';
+%>
+<div class="wrap narrow">
+  <div class="card err-page">
+    <span class="err-ic"><%- util.icon(_ic, 34) %></span>
+    <% if (_code) { %><span class="err-code"><%= _code %></span><% } %>
     <h1><%= title %></h1>
     <p class="muted"><%= message %></p>
-    <a class="btn" href="/">Ana sayfaya dön</a>
+    <% if (typeof switchTo !== 'undefined' && switchTo) { %>
+      <form method="post" action="/cikis" class="err-a">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="next" value="<%= switchTo.next %>">
+        <button class="btn accent lg">Çıkış yap ve <%= switchTo.role %> hesabıyla gir</button>
+      </form>
+      <a class="btn secondary" href="<%= switchTo.home %>">Kendi panelime dön</a>
+    <% } else { %>
+      <div class="err-a">
+        <a class="btn accent" href="/">Ana sayfaya dön</a>
+        <a class="btn secondary" href="/ara">İlanlara göz at</a>
+        <a class="btn secondary" href="/ustalar">Ustaları keşfet</a>
+      </div>
+    <% } %>
   </div>
 </div>
 <%- include('partials/footer') %>

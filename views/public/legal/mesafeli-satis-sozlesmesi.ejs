@@ -1,0 +1,86 @@
+<p class="lead">Bu belge; <%= siteName %> üzerinden teklif bakiyesi, ilan yayını ve reklam paketlerinin (öne çıkarma, vitrin, yukarı taşıma ve benzeri) elektronik ortamda satın alınmasına ilişkin <b>ön bilgilendirme formunu</b> ve <b>mesafeli satış sözleşmesini</b> içerir. Ödemeyi onaylamadan önce lütfen dikkatle okuyun.</p>
+
+<h2 id="satici">Satıcı bilgileri</h2>
+<table class="kv">
+  <tr><th>Ünvan</th><td><%= company.name %></td></tr>
+  <tr><th>Adres</th><td><%= company.fullAddress %></td></tr>
+  <% if (company.tax) { %><tr><th>Vergi bilgisi</th><td><%= company.tax %></td></tr><% } %>
+  <% if (company.mersis) { %><tr><th>Mersis / Sicil No</th><td><%= company.mersis %></td></tr><% } %>
+  <tr><th>E-posta</th><td><a href="mailto:<%= company.email %>"><%= company.email %></a></td></tr>
+  <% if (company.phone) { %><tr><th>Telefon</th><td><%= company.phone %></td></tr><% } %>
+  <tr><th>Web sitesi</th><td><%= siteName %></td></tr>
+</table>
+<p><b>Alıcı:</b> Platformda Hizmet Veren hesabıyla teklif bakiyesi, ilan yayını veya reklam paketi satın alan gerçek ya da tüzel kişi. Alıcının ad, e-posta ve telefon bilgileri hesap kaydında yer alan bilgilerdir.</p>
+
+<h2 id="konu">Sözleşmenin konusu</h2>
+<ol class="cl">
+  <li>Sözleşmenin konusu, Alıcının Platform üzerinden elektronik ortamda sipariş verdiği ve nitelikleri ile satış bedeli sipariş ekranında belirtilen <b>dijital hizmetlerin</b> satışı, ifası ve tarafların hak ve yükümlülükleridir.</li>
+  <li>Satışa konu hizmetler: <b>(a)</b> teklif bakiyesi yükleme; <b>(b)</b> ilan yayını; <b>(c)</b> ilanı öne çıkarma ve vitrin paketleri; <b>(d)</b> ilanı yukarı taşıma; <b>(e)</b> Platformda sonradan sunulabilecek paket ve kampanyalardır.</li>
+  <li>Hizmetlerin güncel adı, süresi ve fiyatı <a href="/reklam-paketleri">Ustalar için fiyatlar</a> sayfasında ve sipariş ekranında gösterilir. Hizmetler fiziksel bir ürün içermez; teslimat elektronik ortamda gerçekleşir.</li>
+</ol>
+
+<h2 id="fiyat-odeme">Fiyat ve ödeme</h2>
+<ol class="cl">
+  <li>Tüm fiyatlar Türk Lirası (TL) cinsindendir ve <b>KDV dahildir</b> (güncel oran: %<%= vat %>). Sipariş ekranında gösterilen toplam tutar, Alıcının ödeyeceği nihai bedeldir; gizli ek ücret yoktur.</li>
+  <li>Ödeme, kredi veya banka kartıyla, lisanslı bir ödeme kuruluşunun güvenli ödeme sayfası üzerinden yapılır. <b>Kart bilgileriniz <%= siteName %> sistemlerinde saklanmaz</b>, doğrudan ödeme kuruluşu tarafından işlenir. Kart sahibine ödemenin yapıldığına ilişkin bilgilendirme yapılır.</li>
+  <li>Ödeme tamamlanmadıkça sipariş onaylanmış sayılmaz. Ödeme sırasında yaşanan teknik sorunlarda lütfen <a href="/iletisim">bize ulaşın</a>.</li>
+  <li>Fiyatları ve paketleri değiştirme hakkımız saklıdır; değişiklikler, yalnızca değişiklikten sonra verilen siparişler için geçerlidir.</li>
+</ol>
+
+<h2 id="ifa">Hizmetin ifası</h2>
+<ol class="cl">
+  <li>Hizmet, ödemenin onaylanmasıyla birlikte elektronik ortamda <b>derhal ifa edilir</b>: teklif bakiyesi hesaba anında yansır; ilan ve reklam paketleri hesaba tanımlanır ve ilgili ilana uygulandığında başlar.</li>
+  <li>İlan yayını moderasyona tabi ise, yayın ilanın onaylanmasından sonra başlar. Paket süresi, paketin ilana uygulandığı andan itibaren işler; süre ilan ekranında gösterilir.</li>
+  <li>Hizmetler, <a href="/hizmet-veren-sozlesmesi">Hizmet Veren Sözleşmesi</a> ve <a href="/kullanim-kosullari">Kullanım Koşullarına</a> uygun kullanılmalıdır. Reklam paketleri, ilanın görünürlüğünü artırır; belirli sayıda görüntülenme, arama veya iş garanti edilmez.</li>
+  <li>Teknik bir hata nedeniyle hizmet sağlanamazsa bedel iade edilir veya süre uzatılır; ayrıntılar <a href="/iptal-iade">İptal ve İade</a> sayfasındadır.</li>
+</ol>
+
+<h2 id="on-bilgilendirme">Ön bilgilendirme</h2>
+<p>Alıcı, sözleşmeyi kabul etmeden önce şunları okuduğunu ve anladığını kabul eder:</p>
+<ul>
+  <li>Hizmetin temel nitelikleri, süresi ve KDV dahil toplam fiyatı sipariş ekranında gösterilir.</li>
+  <li>Hizmetler elektronik ortamda ve anında ifa edilen dijital hizmetlerdir.</li>
+  <li>Cayma hakkı ve bu hakkın hangi hâllerde kullanılamayacağı aşağıda açıklanmıştır.</li>
+  <li>Şikayet ve başvurular, yukarıdaki satıcı iletişim bilgilerine veya <a href="/iletisim">İletişim</a> sayfasına yapılabilir.</li>
+  <li>Uyuşmazlık çözümü ile ilgili hükümler "Uyuşmazlıkların çözümü" başlığında yer alır.</li>
+</ul>
+
+<h2 id="cayma">Cayma hakkı</h2>
+<ol class="cl">
+  <li>Mesafeli sözleşmelerde tüketici, yürürlükteki tüketici mevzuatı uyarınca, kural olarak, sözleşmenin kurulduğu tarihten itibaren <b>14 gün içinde</b> herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkına sahiptir.</li>
+  <li><b>Dijital hizmet istisnası:</b> Elektronik ortamda anında ifa edilen hizmetlerde ve tüketicinin onayı ile ifasına cayma süresi dolmadan başlanan hizmetlerde, tüketici mevzuatı gereği, hizmetin ifasına başlandıktan sonra cayma hakkı kullanılamaz. Teklif bakiyesi, ilan yayını ve reklam paketleri bu niteliktedir; <b>ödeme onaylanıp hizmetin ifasına başlandığında cayma hakkı sona erer.</b></li>
+  <li>Ödemeyi tamamlamadan önce, sipariş ekranında aşağıdaki <b>açık onay</b> metninin onaylanması istenir.</li>
+  <li>Hizmetin ifasına henüz başlanmamışsa (örneğin yüklenen teklif bakiyesi hiç kullanılmamış veya satın alınan paket hiçbir ilana uygulanmamışsa), Alıcı 14 gün içinde <a href="/iletisim">iletişim</a> üzerinden talepte bulunabilir; bu durumda bedel, ödemenin yapıldığı karta, ödeme kuruluşunun işlem süreleri dahilinde iade edilir.</li>
+  <li>Cayma bildirimi yazılı olarak (e-posta ile) yukarıdaki iletişim bilgilerine yapılır.</li>
+</ol>
+<div class="note">
+  <p><b>Açık onay metni (sipariş ekranında onaylanır):</b></p>
+  <p>"Satın aldığım teklif bakiyesi, ilan yayını ve reklam paketlerinin elektronik ortamda anında ifa edilen dijital hizmetler olduğunu, ödemenin onaylanmasıyla hizmetin ifasına derhal başlanacağını ve bu nedenle hizmetin ifasına başlandıktan sonra cayma hakkımı kullanamayacağımı, Ön Bilgilendirme Formu'nu ve Mesafeli Satış Sözleşmesi'ni okuduğumu ve kabul ettiğimi beyan ederim."</p>
+</div>
+
+<h2 id="iade">İade koşulları</h2>
+<ol class="cl">
+  <li>Kullanılmaya başlanmış reklam paketleri ve harcanmış teklif bakiyesi iade edilmez.</li>
+  <li>Teknik hata, hizmetin sağlanamaması veya moderasyonda reddedilen ilanın yayın paketi gibi durumlarda iade ve süre uzatma kuralları <a href="/iptal-iade">İptal ve İade koşulları</a> sayfasındadır. Bu sayfa sözleşmenin ayrılmaz bir parçasıdır.</li>
+  <li>Onaylanan iadeler, ödeme kuruluşunun işlem sürelerine bağlı olarak en geç 14 gün içinde kartınıza yansıtılır.</li>
+</ol>
+
+<h2 id="sorumluluk">Alıcının yükümlülükleri</h2>
+<ol class="cl">
+  <li>Alıcı, hesap ve ödeme bilgilerinin doğruluğundan ve güvenliğinden sorumludur; başkasına ait karttan yetkisiz ödeme yapamaz.</li>
+  <li>Hizmet, yalnızca yasal amaçlarla ve Platform kurallarına uygun şekilde kullanılabilir. Kuralların ihlali hâlinde hizmet durdurulabilir; ihlalle doğrudan ilgili bedeller iade edilmeyebilir.</li>
+  <li>Alıcı, satıcı tarafından düzenlenen fatura veya makbuzun talep edilmesi hâlinde bilgilerini eksiksiz iletir.</li>
+</ol>
+
+<h2 id="uyusmazlik">Uyuşmazlıkların çözümü</h2>
+<ol class="cl">
+  <li>Bu sözleşmeye KKTC hukuku uygulanır.</li>
+  <li>Uyuşmazlıkların çözümünde, yürürlükteki tüketici mevzuatının tanıdığı yetkili tüketici mercileri ile <b>KKTC mahkemeleri, Lefkoşa Mahkemeleri</b> yetkilidir. Ticari amaçla işlem yapan Alıcılar bakımından Lefkoşa Mahkemeleri ve icra daireleri yetkilidir.</li>
+  <li>Alıcı, önce <a href="/iletisim">iletişim</a> kanallarından satıcıya başvurmanın sorunu hızla çözebileceğini kabul eder; bu, yasal başvuru haklarını sınırlamaz.</li>
+</ol>
+
+<h2 id="yururluk">Yürürlük</h2>
+<ol class="cl">
+  <li>Alıcı, siparişi onayladığında bu sözleşmenin tüm hükümlerini kabul etmiş sayılır. Siparişiniz elektronik ortamda kayıt altına alınır; sözleşme metninin bir örneğini talep etmeniz hâlinde size iletiriz.</li>
+  <li>Bu metin güncellenebilir; yeni sürümler yalnızca yeni siparişler için geçerli olur.</li>
+</ol>

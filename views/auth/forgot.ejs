@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; %>
+<div class="login-split">
+  <aside class="login-art" style="--cy:url('<%= util.img(util.cy('bellapais'), 1800) %>')">
+    <span class="place"><%- I('pin', 14) %> Bellapais Manastırı, Girne</span>
+    <h2>Şifreni unuttuysan sorun değil.</h2>
+    <p>E-postana bir doğrulama kodu gönderiyoruz; kodu girip yeni şifreni belirliyorsun.</p>
+  </aside>
+  <div class="login-form">
+    <div class="login-box">
+      <%- include('../partials/logo', { cls: 'lb-logo' }) %>
+      <h1>Şifremi unuttum</h1>
+      <% if (!otpOn) { %>
+        <div class="flash error">Şifre sıfırlama e-postası şu an kullanılamıyor. Lütfen <a href="/iletisim">bizimle iletişime geç</a>, hesabını elle kurtaralım.</div>
+      <% } else { %>
+        <p class="muted">Hesabına bağlı e-posta adresini yaz.</p>
+        <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+        <form method="post" action="/sifremi-unuttum">
+          <%- include('../partials/csrf') %>
+          <label for="fg-email">E-posta</label>
+          <div class="field-ic"><%- I('chat', 18) %><input id="fg-email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="email" placeholder="ornek@mail.com"></div>
+          <button class="btn accent lg block mt">Kod gönder <%- I('arrow', 18) %></button>
+        </form>
+      <% } %>
+      <p class="small muted center mt"><a href="/giris">← Girişe dön</a></p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

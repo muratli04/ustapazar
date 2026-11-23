@@ -1,0 +1,94 @@
+<p class="lead">Bu sözleşme, <%= siteName %> platformunda usta veya firma ("Hizmet Veren") olarak teklif vermek, ilan açmak ve reklam paketi kullanmak isteyenler için geçerlidir. Hizmet Veren olarak kayıt başvurusu yaparak bu sözleşmeyi, <a href="/kullanim-kosullari">Kullanım Koşulları</a>nı ve <a href="/topluluk-kurallari">Topluluk Kuralları</a>nı kabul etmiş olursunuz.</p>
+
+<h2 id="taraflar">Taraflar ve tanımlar</h2>
+<ol class="cl">
+  <li>Platformu işleten <b><%= company.name %></b> (<%= company.fullAddress %><% if (company.tax) { %>, <%= company.tax %><% } %><% if (company.mersis) { %>, Mersis/Sicil No: <%= company.mersis %><% } %>) ile Hizmet Veren arasında akdedilmiştir.</li>
+  <li><%= siteName %> bir aracı platformdur. Hizmet Veren, müşterilerine hizmeti kendi adına, kendi sorumluluğunda ve bağımsız olarak sunar; bizimle bir iş, ortaklık, acentelik veya temsil ilişkisi kurulmaz.</li>
+  <li>"Müşteri", Platformda talep açan veya ilanlara ulaşan kişidir. "Teklif", Hizmet Verenin bir talebe verdiği fiyat ve koşul önerisidir.</li>
+</ol>
+
+<h2 id="basvuru">Başvuru ve onay</h2>
+<ol class="cl">
+  <li>Başvuru sırasında verdiğiniz işletme/kişi adı, telefon, e-posta, hizmet kategorileri ve çalışma bölgeleri doğru ve güncel olmalıdır. Yanlış veya yanıltıcı bilgi hesabın kapatılma sebebidir.</li>
+  <li>Başvurular ekibimiz tarafından incelenir; başvuruyu <b>onaylama, ek bilgi/belge isteme veya gerekçesini belirterek reddetme</b> hakkımız saklıdır. Onaylanmadan önce teklif veremez ve ilanınız herkese açık yayınlanmaz.</li>
+  <li>Onay, Hizmet Verenin mesleki yeterliliğine veya işlerinin sorunsuzluğuna dair bir garanti değildir.</li>
+</ol>
+
+<h2 id="dogrulama">Doğrulama</h2>
+<ol class="cl">
+  <li>Güvenliği artırmak için kimlik, işletme, vergi kaydı, ruhsat veya mesleki yeterlilik belgesi gibi doğrulama belgeleri isteyebiliriz. Doğrulanan profiller "onaylı" olarak işaretlenebilir.</li>
+  <li>Doğrulama için verdiğiniz belgeler, <a href="/kvkk">Gizlilik ve Kişisel Verilerin Korunması</a> metninde belirtilen amaçlarla işlenir.</li>
+  <li>Belgelerin sahte veya geçersiz çıkması hâlinde hesap derhal kapatılabilir.</li>
+</ol>
+
+<h2 id="teklif-ucreti">Teklif ücreti ve ücretsiz teklif hakkı</h2>
+<ol class="cl">
+  <li>Hizmet Veren, ilgili kategori ve bölgesindeki taleplere teklif verebilir. Her teklif için, talebin kategorisine göre belirlenen küçük bir <b>teklif ücreti</b> (şu an kategoriye göre <b><%= util.tl(fees.mn) %> – <%= util.tl(fees.mx) %></b> arasında) teklif bakiyenizden düşülür. Güncel ücretler <a href="/reklam-paketleri">Ustalar için fiyatlar</a> sayfasında gösterilir. <b>İş başına komisyon alınmaz.</b></li>
+  <% if (freeQuotes > 0) { %><li>Yeni Hizmet Verenlerin <b>ilk <%= freeQuotes %> teklifi ücretsizdir</b>. Ücretsiz hak, hesap başına bir kez tanımlanır; hak sayısını ve kampanya koşullarını değiştirme hakkımız saklıdır.</li>
+  <li><b>Ücretsiz teklif iadesi:</b> Ücretsiz hakla verilen bir teklif, aşağıdaki iade koşullarına girerse (Müşteri tarafından süresi içinde görülmemesi veya talebin iptal edilmesi) kullanılan ücretsiz hak hesabınıza geri verilir.</li><% } %>
+  <li><b>Otomatik iade:</b> Müşteri teklifinizi <b><%= refundHours %> saat</b> içinde görmezse veya talebini iptal ederse, ödenen teklif ücreti teklif bakiyenize otomatik olarak iade edilir. İade süresi ve kapsamı Platform ayarlarına göre değişebilir; güncel süre <a href="/iptal-iade">İptal ve İade</a> sayfasındadır.</li>
+  <li>Müşteri teklifinizi gördükten sonra reddetse, başka bir teklifi seçse veya iş gerçekleşmese de, teklif ücreti iade edilmez; ücret, talebe erişim ve teklif verme hizmetinin bedelidir.</li>
+  <li>Teklif bakiyesi kredi/banka kartıyla yüklenir. Bakiye, sadece Platform hizmetlerinin satın alınmasında kullanılır.<% if (bonus > 0) { %> Yeni Hizmet Verenlere tanımlanan <%= util.tl(bonus) %> hoş geldin bakiyesi nakde çevrilemez ve iade edilmez.<% } %></li>
+</ol>
+
+<h2 id="ilan-paketleri">İlan ve öne çıkarma paketleri</h2>
+<ol class="cl">
+  <li>Hizmet Veren, kendi hizmet ilanını yayınlayabilir<% if (free > 0) { %> (ilk <%= free %> ilan <%= freeDays %> gün ücretsizdir)<% } %>. Ek ilanlar, öne çıkarma, vitrin ve yukarı taşıma gibi reklam paketleri ücretlidir; güncel fiyat ve süreler <a href="/reklam-paketleri">fiyat sayfasında</a> yer alır.</li>
+  <li>Paket satışı, <a href="/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a> ve <a href="/iptal-iade">İptal ve İade</a> koşullarına tabidir.</li>
+  <li>Reklam paketleri, ilanın sıralamasını ve görünürlüğünü artırır; belirli sayıda görüntülenme, arama veya iş garanti edilmez.</li>
+  <li>İlanlar moderasyona tabidir. Kurallara aykırı ilanlar reddedilebilir veya kaldırılabilir. Moderasyonda reddedilen ilanın yayın paketi bedeli, <a href="/iptal-iade">İptal ve İade</a> koşulları çerçevesinde iade edilir.</li>
+</ol>
+
+<h2 id="yonlendirme">Platform dışına yönlendirme yasağı</h2>
+<ol class="cl">
+  <li>Hizmet Veren; Platformdan edindiği Müşteri ile iletişimi, ücret ve komisyon düzenini ya da güvenlik önlemlerini <b>dolanmak amacıyla</b> Platform dışına çekemez; mesajlarda ve ilan metinlerinde telefon, e-posta, harici bağlantı veya başka bir platformun hesabını izinsiz paylaşamaz.</li>
+  <li>Platformun filtreleri bu tür paylaşımları engelleyebilir. Filtreyi aşmaya yönelik girişimler (örneğin rakamları harfle yazmak, boşluk veya sembol eklemek) ihlal sayılır.</li>
+  <li>Hizmet Verenin ilan ve profilinde açıkça yer verilen iletişim alanları (ilgili alanlar için tanınan telefon, WhatsApp gibi seçenekler) bu yasağın dışındadır.</li>
+  <li>İhlal; uyarı, teklif/ilan kısıtlaması, hesap askıya alma veya kapatma ile sonuçlanabilir. Platform dışı anlaşmalar <a href="/garanti">garanti kapsamı</a> dışındadır.</li>
+</ol>
+
+<h2 id="portfoy">Portföy ve fotoğraf telif beyanı</h2>
+<ol class="cl">
+  <li>Hizmet Veren; profilinde, portföyünde ve ilanlarında yüklediği fotoğraf, video, logo ve metinlerin <b>kendisine ait olduğunu veya kullanım hakkına sahip olduğunu</b> beyan ve taahhüt eder. İnternetten alınan veya başkasının işi olan fotoğrafların "kendi işim" gibi gösterilmesi yasaktır.</li>
+  <li>İş fotoğraflarında müşterilerin yüzü, ev adresi, plaka gibi kişisel verileri görünüyorsa, bunların paylaşılması için gerekli izinleri almak Hizmet Verenin sorumluluğundadır.</li>
+  <li>Hizmet Veren, yüklediği içerikleri Platformda ve tanıtım amacıyla (arama sonuçları, ana sayfa, sosyal medya) kullanmamıza <a href="/kullanim-kosullari#fikri-mulkiyet">Kullanım Koşullarında</a> belirtilen kapsamda izin verir.</li>
+  <li>Telif ihlali iddialarında içerik geçici olarak kaldırılabilir; doğabilecek her türlü talep ve zarardan Hizmet Veren sorumludur.</li>
+</ol>
+
+<h2 id="yorumlar">Yorumlar ve itibar</h2>
+<ol class="cl">
+  <li>Müşteri yorumları ve puanlar Hizmet Verenin profilinde yayınlanır. Hizmet Veren, yorumları sildiremez veya puanı değiştiremez; kurallara aykırı (hakaret, kişisel veri, sahte vb.) yorumları <a href="/iletisim">iletişim</a> üzerinden bildirebilir.</li>
+  <li>Hizmet Veren, kendisi hakkındaki yorumlara <b>nazik, gerçeğe uygun ve kişisel veri içermeyen</b> bir cevap yazabilir.</li>
+  <li>Kendi hesabına veya iş birliği yaptığı kişilere sahte yorum yazdırmak, yorum karşılığı indirim veya hediye vaat ederek puanı yönlendirmeye çalışmak ve rakip aleyhine sahte yorum yazmak yasaktır; tespit hâlinde yorumlar silinir, hesap kapatılabilir.</li>
+</ol>
+
+<h2 id="vergi">Vergisel ve hukuki yükümlülükler</h2>
+<ol class="cl">
+  <li>Hizmet Veren, müşterilerine verdiği hizmetlere ilişkin <b>tüm vergi, harç, sosyal güvenlik, işyeri açma ve mesleki ruhsat yükümlülüklerinden</b> kendisi sorumludur. Platform, Hizmet Verenin gelirlerinden vergi kesintisi yapmaz, bu konuda danışmanlık sunmaz.</li>
+  <li>Hizmet Veren, müşterilerine fatura veya fiş düzenleme gibi yasal yükümlülüklerine uyar. Platforma ödenen teklif ücreti ve paket bedelleri için düzenlenecek belgeler, <%= company.name %> tarafından yürürlükteki mevzuata uygun şekilde düzenlenir.</li>
+  <li>Fiyatlar KDV dahildir (güncel oran: %<%= vat %>).</li>
+  <li>Hizmet Veren, yürüttüğü işlerde iş sağlığı ve güvenliği ile tüketici mevzuatına uymakla ve gerektiğinde mesleki sorumluluk sigortası yaptırmakla yükümlüdür.</li>
+</ol>
+
+<h2 id="garanti">Garanti kapsamının şartları</h2>
+<ol class="cl">
+  <li>Platform üzerinden kabul edilen tekliflerle yapılan işlerde, <a href="/garanti">Garanti</a> sayfasında tanımlanan zararlar, <b><%= util.tl(guaranteeLimit) %></b> üst limitine kadar garanti kapsamında değerlendirilir.</li>
+  <li>Garanti kapsamının işleyebilmesi için Hizmet Veren; işi teklifte yazan kapsamda ve özenle yapmak, Müşteri ile anlaşmayı Platform üzerinden kurmak, garanti başvurusu hâlinde istenen bilgi ve belgeleri hızla paylaşmak ve incelemeye iyi niyetle katılmakla yükümlüdür.</li>
+  <li>Garanti kapsamında bir zarar öderse, Müşteriye ödenen tutarı, kusurun Hizmet Verene ait olduğunun tespit edildiği ölçüde Hizmet Verenden talep etme (rücu) hakkımız saklıdır; bu tutarı teklif bakiyenizden mahsup edebiliriz.</li>
+  <li>Platform dışında yapılan anlaşmalar ve garanti sayfasındaki kapsam dışı durumlar için Platform sorumluluk kabul etmez.</li>
+</ol>
+
+<h2 id="fesih">Sözleşmenin süresi ve feshi</h2>
+<ol class="cl">
+  <li>Sözleşme, başvurunun onaylanmasıyla başlar ve süresizdir. Hizmet Veren, hesabını dilediği zaman kapatabilir.</li>
+  <li>Biz; sözleşmenin, <a href="/kullanim-kosullari">Kullanım Koşullarının</a> veya <a href="/topluluk-kurallari">Topluluk Kurallarının</a> ihlali, sahte belge/içerik, dolandırıcılık şüphesi, platform dışına yönlendirme, tekrarlanan müşteri şikayeti veya mevzuata aykırılık hâllerinde hesabı askıya alabilir veya feshedebiliriz.</li>
+  <li>Fesih hâlinde devam eden işler için Hizmet Veren, Müşterilere karşı yükümlülüklerini yerine getirmeye devam eder. Kullanılmamış teklif bakiyesi <a href="/iptal-iade">İptal ve İade</a> koşullarına göre iade edilir; ihlal nedeniyle yapılan fesihlerde, ihlalle doğrudan ilgili bakiye ve paket bedelleri iade edilmeyebilir.</li>
+  <li>Sözleşmeyi, Hizmet Verene makul süre önce bildirerek ve güncel metni bu sayfada yayımlayarak değiştirebiliriz. Değişiklikten sonra Platformu kullanmaya devam etmek, değişikliği kabul anlamına gelir.</li>
+</ol>
+
+<h2 id="uyusmazlik">Uygulanacak hukuk ve yetki</h2>
+<ol class="cl">
+  <li>Bu sözleşmeye KKTC hukuku uygulanır.</li>
+  <li>Uyuşmazlıklarda <b>KKTC mahkemeleri ve icra daireleri, Lefkoşa Mahkemeleri</b> yetkilidir.</li>
+  <li>Sorularınız için <a href="mailto:<%= company.email %>"><%= company.email %></a> adresine yazabilir veya <a href="/iletisim">İletişim</a> sayfasını kullanabilirsiniz.</li>
+</ol>

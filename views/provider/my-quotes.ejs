@@ -1,24 +1,34 @@
 <%- include('../partials/header') %>
+<% const nAcc = rows.filter(q => q.status === 'accepted').length, nSent = rows.filter(q => q.status === 'sent').length, nSeen = rows.filter(q => q.viewed_at).length; %>
 <div class="wrap">
-  <h1>Tekliflerim</h1>
-  <div class="table-wrap">
-    <table>
-      <tr><th>#</th><th>Hizmet</th><th>Müşteri</th><th>Fiyat</th><th>Ücret</th><th>Durum</th><th>Görüldü</th><th>Mesaj</th><th>Tarih</th></tr>
-      <% if (!rows.length) { %><tr><td colspan="9" class="center muted">Henüz teklif vermedin. <a href="/pro">Uygun taleplere göz at</a></td></tr><% } %>
-      <% rows.forEach(q => { %>
-        <tr>
-          <td><a href="/pro/teklif/<%= q.id %>"><%= q.id %></a></td>
-          <td><a href="/pro/teklif/<%= q.id %>"><%= q.cat_name %></a><div class="small muted"><%= q.city_name %></div></td>
-          <td><%= q.customer_name %></td>
-          <td><%= util.tl(q.price) %></td>
-          <td><%= util.tl(q.fee_paid) %></td>
-          <td><span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span></td>
-          <td><%= q.viewed_at ? '✓' : '-' %></td>
-          <td><%= q.msg_count %></td>
-          <td class="small"><%= q.created_at %></td>
-        </tr>
-      <% }) %>
-    </table>
-  </div>
+  <%- include('../partials/panel-head', { ttl: 'Tekliflerim', sub: 'Taleplere verdiğin tekliflerin durumu, müşterinin görüp görmediği ve mesajlar.', actions: [['Yeni taleplere bak', '/pro', 'accent', 'inbox']] }) %>
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'send', ttl: 'Henüz teklif vermedin', txt: 'Hizmet alanındaki açık taleplere teklif vererek iş almaya başla. İlk teklifler hediye olabilir.', cta: ['Uygun taleplere göz at', '/pro'] }) %></div>
+  <% } else { %>
+    <div class="kpis">
+      <div><b><%= rows.length %></b><span>Toplam teklif</span></div>
+      <div><b><%= nSent %></b><span>Cevap bekleyen</span></div>
+      <div><b><%= nAcc %></b><span>Kabul edilen</span></div>
+      <div><b><%= nSeen %></b><span>Müşterinin gördüğü</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Hizmet</th><th>Müşteri</th><th>Fiyat</th><th>Ücret</th><th>Durum</th><th>Görüldü</th><th>Mesaj</th><th>Tarih</th></tr>
+        <% rows.forEach(q => { %>
+          <tr>
+            <td><a href="/pro/teklif/<%= q.id %>"><%= q.id %></a></td>
+            <td><a href="/pro/teklif/<%= q.id %>"><b><%= q.cat_name %></b></a><div class="small muted"><%= q.city_name %></div></td>
+            <td><%= q.customer_name %></td>
+            <td><b><%= util.tl(q.price) %></b></td>
+            <td><%= util.tl(q.fee_paid) %></td>
+            <td><span class="badge <%= q.status %>"><%= util.STATUS_TR[q.status] %></span></td>
+            <td><%= q.viewed_at ? 'Evet' : 'Hayır' %></td>
+            <td><%= q.msg_count %></td>
+            <td class="small"><%= q.created_at %></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  <% } %>
 </div>
 <%- include('../partials/footer') %>

@@ -1,7 +1,9 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <h1>Favorilerim</h1>
-  <% if (!rows.length) { %><div class="card center muted">Henüz favori ilanın yok.</div><% } %>
+  <%- include('../partials/panel-head', { ttl: 'Favorilerim', sub: 'Beğenip kaydettiğin ilanlar. Karşılaştır, usta ile iletişime geç.' }) %>
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'heart', ttl: 'Henüz favori ilanın yok', txt: 'İlanlardaki kalp simgesine dokunarak beğendiklerini buraya kaydedebilirsin.', cta: ['İlanlara göz at', '/ara'], cta2: ['Ustaları keşfet', '/ustalar'] }) %></div>
+  <% } %>
   <div class="grid g4"><% rows.forEach(l => { %><%- include('../partials/lcard', { l }) %><% }) %></div>
 </div>
 <%- include('../partials/footer') %>

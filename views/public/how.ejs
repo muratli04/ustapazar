@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/legal.css">
+<%- include('../partials/phero', { cyKey: 'girne', kicker: 'Nasıl çalışır?', ttl: 'İşini anlat, ustalar sana gelsin', sub: 'Talep açmak ücretsiz. Birkaç dakikada ustalardan fiyat teklifi al, yorumları ve iş fotoğraflarını karşılaştır, içine sinen ustayı seç.', crumbs: [['Nasıl çalışır?']] }) %>
+<div class="wrap lg-wide">
+  <nav class="lg-tabs" aria-label="Bölümler"><a href="#musteri">Hizmet alıyorum</a><a href="#usta">Usta/firmayım</a><a href="/sss">Sık sorulan sorular</a><a href="/garanti">Garanti</a></nav>
+
+  <section class="lg-sec" id="musteri" style="scroll-margin-top:96px">
+    <h2>Hizmet almak istiyorsan</h2>
+    <p class="sub">Dört adımda doğru ustayı bul. Talep açmak ve teklifleri görmek ücretsizdir.</p>
+    <div class="stepcards">
+      <div class="stepcard"><div class="si"><%- util.icon('edit', 24) %></div><h3>Talebini yaz</h3><p>Hizmeti, şehrini ve işin detaylarını anlat; fotoğraf eklersen ustalar daha net fiyat verir.</p></div>
+      <div class="stepcard"><div class="si"><%- util.icon('inbox', 24) %></div><h3>Teklifler gelsin</h3><p>Bölgendeki uygun ustalar talebini görür ve en fazla <%= maxQuotes %> fiyat teklifi gönderir.</p></div>
+      <div class="stepcard"><div class="si"><%- util.icon('star', 24) %></div><h3>Karşılaştır</h3><p>Puanlara, gerçek yorumlara ve iş fotoğraflarına bak; mesajlaşarak sorularını sor.</p></div>
+      <div class="stepcard"><div class="si"><%- util.icon('shield', 24) %></div><h3>Seç ve güvende ol</h3><p>Beğendiğin teklifi kabul et. Bu iş <a href="/garanti">garanti</a> kapsamındadır (<%= util.tl(guaranteeLimit) %>'ye kadar).</p></div>
+    </div>
+    <p class="small muted" style="margin-top:14px"><b>İlanlardan da seçebilirsin:</b> Ustaların fotoğraflı ilanlarını incele; telefonla ara, WhatsApp'tan yaz ya da site içinden mesaj gönder.</p>
+    <div class="lg-cta"><a class="btn accent lg" href="/talep/yeni">Ücretsiz teklif al <%- util.icon('arrow', 18) %></a><a class="btn secondary lg" href="/ara">İlanlara göz at</a><a class="btn secondary lg" href="/ustalar">Ustalara göz at</a></div>
+  </section>
+
+  <section class="lg-sec" id="usta" style="scroll-margin-top:96px">
+    <h2>Usta veya firma olarak</h2>
+    <p class="sub">İş başına komisyon yok. Yalnızca teklif verdiğinde küçük bir ücret ödersin<% if (freeQuotes > 0) { %>; ilk <%= freeQuotes %> teklifin ücretsiz<% } %>.</p>
+    <div class="stepcards">
+      <div class="stepcard acc"><div class="si"><%- util.icon('users', 24) %></div><h3>Kayıt ol ve onaylan</h3><p>Hizmet kategorilerini ve çalışma bölgelerini seç, bilgilerini gir; ekibimiz başvurunu inceleyip onaylar.</p></div>
+      <div class="stepcard acc"><div class="si"><%- util.icon('bolt', 24) %></div><h3>Taleplere teklif ver</h3><p>Kategorine ve bölgene uyan talepleri panelinde gör, fiyatını ve notunu yazıp teklif gönder.<% if (freeQuotes > 0) { %> İlk <%= freeQuotes %> teklifin ücretsiz.<% } %></p></div>
+      <div class="stepcard acc"><div class="si"><%- util.icon('clock', 24) %></div><h3>Görülmezse iade</h3><p>Müşteri teklifini <%= refundHours %> saat içinde görmezse ya da talebi iptal ederse ücret otomatik iade edilir.</p></div>
+      <div class="stepcard acc"><div class="si"><%- util.icon('trend', 24) %></div><h3>İlan aç, öne çık</h3><p>Kendi ilanını yayınla<% if (free > 0) { %> (ilk ilanın ücretsiz)<% } %>; öne çıkar, vitrin ve yukarı taşı paketleriyle daha çok görün.</p></div>
+    </div>
+    <div class="lg-cta"><a class="btn lg" href="/hizmet-ver">Usta olarak kayıt ol</a><a class="btn secondary lg" href="/reklam-paketleri">Fiyatları gör</a><a class="btn secondary lg" href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a></div>
+  </section>
+
+  <section class="lg-sec">
+    <h2>Güvenle çalışmak için</h2>
+    <p class="sub">Güven, <%= siteName %>'nin merkezinde.</p>
+    <div class="valgrid">
+      <div class="val"><div class="vi"><%- util.icon('badge', 22) %></div><h3>Onaylı ustalar</h3><p>Hizmet verenler başvuru ve doğrulama sürecinden geçer.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('star', 22) %></div><h3>Gerçek yorumlar</h3><p>Yorumlar gerçek deneyime dayanır; sahte yorum yasaktır ve silinir.</p></div>
+      <div class="val"><div class="vi"><%- util.icon('chat', 22) %></div><h3>Korumalı mesajlaşma</h3><p>Mesajlar otomatik filtreden geçer; hakaret ve taciz engellenir.</p></div>
+    </div>
+    <p class="small muted" style="margin-top:16px">Merak ettiklerin için <a href="/sss">sık sorulan sorulara</a> göz at ya da <a href="/iletisim">bize yaz</a>.</p>
+  </section>
+</div>
+<%- include('../partials/footer') %>

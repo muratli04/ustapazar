@@ -1,13 +1,24 @@
 <%- include('../partials/header') %>
+<%- include('../partials/phero', { cyKey: 'sahil', kicker: 'Hizmetler', ttl: 'Hangi hizmete ihtiyacın var?', sub: "Kıbrıs genelinde " + Object.values(groups).reduce((a, l) => a + l.length, 0) + " farklı hizmet. Birini seç, ustaları ve fiyatları gör.", crumbs: [['Tüm hizmetler']] }) %>
 <div class="wrap">
-  <h1>Tüm hizmetler</h1>
-  <div class="grid g3">
-    <% Object.entries(groups).forEach(([g, list]) => { %>
-      <div class="card">
-        <h3><%= g %></h3>
-        <% list.forEach(c => { %><div style="padding:4px 0"><a href="/<%= c.slug %>"><%= c.name %></a></div><% }) %>
+  <form class="search2 inpage" action="/ara" method="get" autocomplete="off" role="search">
+    <div class="s-field s-what"><%- util.icon('search', 20) %><input type="text" name="q" data-suggest placeholder="Hizmet ara: örn. su kaçağı, alçıpan, DJ…" aria-label="Hizmet ara"></div>
+    <button class="btn accent">Ara</button>
+  </form>
+  <div class="group-grid">
+    <% Object.entries(groups).forEach(([g, list]) => { const ph = list.map(c => util.catPhoto(c.slug)).find(Boolean); %>
+      <div class="group-card">
+        <div class="gc-img" style="<%= ph ? `background-image:url('${util.img(ph, 700)}')` : '' %>"><h3><%= g %></h3></div>
+        <ul>
+          <% list.forEach(c => { %><li><a href="/<%= c.slug %>"><span><%= c.name %></span><%- util.icon('arrow', 16) %></a></li><% }) %>
+        </ul>
       </div>
     <% }) %>
+  </div>
+  <div class="quote-cta mt">
+    <span class="qc-ic"><%- util.icon('chat', 24) %></span>
+    <div><b>Aradığın hizmeti bulamadın mı?</b><div class="small">İşini kendi kelimelerinle anlat, uygun ustalar sana ulaşsın.</div></div>
+    <a class="btn accent" href="/talep/yeni">Ücretsiz teklif al</a>
   </div>
 </div>
 <%- include('../partials/footer') %>

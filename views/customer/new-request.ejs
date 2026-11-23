@@ -1,47 +1,45 @@
 <%- include('../partials/header') %>
+<%- include('../partials/phero', { cyKey: 'bellapais', kicker: 'Ücretsiz · 2 dakika', ttl: 'İşini anlat, ustalar sana teklif versin', sub: 'Bölgendeki onaylı ustalar birkaç saat içinde fiyat gönderir. Karşılaştır, beğendiğini seç. Seçme zorunluluğu yok.' }) %>
 <div class="wrap">
   <div class="side">
-    <div class="card">
-      <h1>Ücretsiz teklif al</h1>
-      <p class="muted">İşini anlat, bölgendeki uygun profesyoneller sana fiyat teklifi göndersin.</p>
+    <div class="card form-card">
+      <ol class="form-steps"><li class="on"><span>1</span> İş detayı</li><li><span>2</span> Teklifler gelsin</li><li><span>3</span> Ustanı seç</li></ol>
       <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
-      <form method="post" action="/talep/yeni">
+      <form method="post" action="/talep/yeni" data-once>
         <%- include('../partials/csrf') %>
-        <label>Hangi hizmete ihtiyacın var?</label>
-        <select name="category_id" required>
+        <div class="fld"><label for="n-cat">Hangi hizmete ihtiyacın var? <i class="rq" aria-hidden="true">*</i></label>
+        <select id="n-cat" name="category_id" required>
           <option value="">Hizmet seç</option>
           <% let g = null; categories.forEach(c => { if (c.group_name !== g) { if (g) { %></optgroup><% } g = c.group_name; %><optgroup label="<%= g %>"><% } %>
             <option value="<%= c.id %>" <%= v.category_id == c.id ? 'selected' : '' %>><%= c.name %></option>
           <% }) %></optgroup>
-        </select>
+        </select></div>
         <div class="row">
-          <div>
-            <label>Şehir</label>
-            <select name="city_id" data-districts="district" required>
+            <div class="fld"><label for="n-city">Şehir <i class="rq" aria-hidden="true">*</i></label>
+            <select id="n-city" name="city_id" data-districts="district" required>
               <option value="">Şehir seç</option>
               <% cities.forEach(c => { %><option value="<%= c.id %>" <%= v.city_id == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
-            </select>
-          </div>
-          <div>
-            <label>İlçe</label>
+            </select></div>
+          <div class="fld">
+            <label for="district">İlçe <span class="opt">isteğe bağlı</span></label>
             <select name="district_id" id="district" data-selected="<%= v.district_id || '' %>"><option value="">İlçe (isteğe bağlı)</option></select>
           </div>
         </div>
-        <label>İşi detaylı anlat</label>
-        <textarea name="details" required minlength="20" placeholder="Örnek: 3+1 daire, 120 m². Tavanlar dahil tüm odalar boyanacak, boya ustadan olsun. Eşyalar odada kalacak."><%= v.details || '' %></textarea>
-        <div class="hint">Ölçü, adet, malzeme tercihi gibi detaylar daha doğru fiyat almanı sağlar.</div>
+        <div class="fld"><label for="n-det">İşi detaylı anlat <i class="rq" aria-hidden="true">*</i></label>
+        <textarea id="n-det" name="details" required minlength="20" placeholder="Örnek: 3+1 daire, 120 m². Tavanlar dahil tüm odalar boyanacak, boya ustadan olsun. Eşyalar odada kalacak."><%= v.details || '' %></textarea>
+        <div class="hint">En az 20 karakter. Ölçü, adet, malzeme tercihi gibi detaylar daha doğru fiyat almanı sağlar.</div></div>
         <div class="row">
-          <div>
-            <label>Ne zaman?</label>
-            <select name="when_text">
+          <div class="fld">
+            <label for="n-when">Ne zaman?</label>
+            <select id="n-when" name="when_text">
               <% ['Esnek / fark etmez', 'Bu hafta içinde', '2 hafta içinde', '1 ay içinde', 'Acil (bugün-yarın)'].forEach(o => { %>
                 <option <%= v.when_text === o ? 'selected' : '' %>><%= o %></option>
               <% }) %>
             </select>
           </div>
-          <div>
-            <label>Tahmini bütçe <span class="muted">(isteğe bağlı)</span></label>
-            <input type="text" name="budget" value="<%= v.budget || '' %>" placeholder="Örn. 5.000 - 8.000 TL">
+          <div class="fld">
+            <label for="n-bud">Tahmini bütçe <span class="opt">isteğe bağlı</span></label>
+            <input id="n-bud" type="text" name="budget" value="<%= v.budget || '' %>" placeholder="Örn. 5.000 - 8.000 TL">
           </div>
         </div>
 
@@ -49,28 +47,31 @@
           <h3 class="mt">İletişim bilgilerin</h3>
           <p class="hint">Teklifler bu hesaba gelecek. Zaten üye misin? <a href="/giris">Giriş yap</a></p>
           <div class="row">
-            <div><label>Ad soyad</label><input type="text" name="g_name" value="<%= v.g_name || '' %>" required></div>
-            <div><label>Cep telefonu</label><input type="tel" name="g_phone" value="<%= v.g_phone || '' %>" placeholder="05XX XXX XX XX" required></div>
+            <div class="fld"><label for="g-n">Ad soyad <i class="rq" aria-hidden="true">*</i></label><input id="g-n" type="text" name="g_name" autocomplete="name" value="<%= v.g_name || '' %>" required></div>
+            <div class="fld"><label for="g-p">Cep telefonu <i class="rq" aria-hidden="true">*</i></label><input id="g-p" type="tel" name="g_phone" autocomplete="tel" value="<%= v.g_phone || '' %>" placeholder="05XX XXX XX XX" required></div>
           </div>
           <div class="row">
-            <div><label>E-posta</label><input type="email" name="g_email" value="<%= v.g_email || '' %>" required></div>
-            <div><label>Şifre belirle</label><input type="password" name="g_password" minlength="6" required autocomplete="new-password"></div>
+            <div class="fld"><label for="g-e">E-posta <i class="rq" aria-hidden="true">*</i></label><input id="g-e" type="email" name="g_email" autocomplete="email" value="<%= v.g_email || '' %>" required></div>
+            <div class="fld"><label for="g-pw">Şifre belirle <i class="rq" aria-hidden="true">*</i></label><input id="g-pw" type="password" name="g_password" minlength="8" required autocomplete="new-password"></div>
           </div>
-          <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">KVKK metnini</a> kabul ediyorum.</span></label>
+          <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">Gizlilik metnini</a> kabul ediyorum.</span></label>
         <% } %>
-        <button class="btn lg block mt">Ücretsiz teklif al</button>
+        <button class="btn accent lg block mt">Ücretsiz teklif al <%- util.icon('arrow', 18) %></button>
+        <p class="small muted center" style="margin-top:10px"><%- util.icon('shield', 14) %> Telefon numaran sadece teklif veren ustalarla paylaşılır.</p>
       </form>
     </div>
-    <div class="card sticky">
-      <h3>Seni neler bekliyor?</h3>
-      <ul class="small" style="padding-left:18px">
-        <li>Birkaç saat içinde en fazla 5 teklif</li>
-        <li>Teklif verenlerin profil, puan ve yorumlarını incele</li>
-        <li>Mesajlaşarak detayları netleştir</li>
-        <li>Beğendiğin teklifi seç, işin <a href="/garanti">garanti</a> kapsamında olsun</li>
-      </ul>
-      <p class="small muted">Teklif almak tamamen ücretsizdir, seçme zorunluluğu yoktur.</p>
-    </div>
+    <aside class="sticky">
+      <div class="card">
+        <h3>Seni neler bekliyor?</h3>
+        <ul class="tick-list">
+          <li><%- util.icon('bolt', 18) %><div><b>En fazla 5 teklif</b><span>Çoğu talebe birkaç saat içinde dönüş</span></div></li>
+          <li><%- util.icon('star', 18) %><div><b>Puan ve yorumlar</b><span>Teklif verenlerin geçmişini incele</span></div></li>
+          <li><%- util.icon('chat', 18) %><div><b>Mesajlaş, netleştir</b><span>Detayları ustayla konuş</span></div></li>
+          <li><%- util.icon('shield', 18) %><div><b>Garantili iş</b><span>Teklifle anlaşılan işler <a href="/garanti">garanti</a> kapsamında</span></div></li>
+        </ul>
+        <p class="small muted mb0">Teklif almak tamamen ücretsizdir, seçme zorunluluğu yoktur.</p>
+      </div>
+    </aside>
   </div>
 </div>
 <%- include('../partials/footer') %>

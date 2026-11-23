@@ -1,17 +1,42 @@
 <%- include('../partials/header') %>
-<div class="wrap narrow">
-  <div class="card">
-    <h1>Giriş yap</h1>
-    <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
-    <form method="post" action="/giris">
-      <%- include('../partials/csrf') %>
-      <label>E-posta</label>
-      <input type="email" name="email" value="<%= email %>" required autofocus autocomplete="email">
-      <label>Şifre</label>
-      <input type="password" name="password" required autocomplete="current-password">
-      <button class="btn block mt">Giriş yap</button>
-    </form>
-    <p class="center small mt">Hesabın yok mu? <a href="/kayit">Müşteri olarak üye ol</a> · <a href="/hizmet-ver">Hizmet veren ol</a></p>
+<% const I = util.icon; %>
+<div class="login-split">
+  <aside class="login-art" style="--cy:url('<%= util.img(util.cy('bellapais'), 1800) %>')">
+    <span class="place"><%- I('pin', 14) %> Bellapais Manastırı, Girne</span>
+    <h2>Kıbrıs'ın güvenilir ustaları bir tık uzağında.</h2>
+    <p>İşini anlat, bölgendeki onaylı ustalardan teklif al. Fiyatları, yorumları ve iş fotoğraflarını karşılaştır.</p>
+    <div class="la-stats">
+      <div><b>6</b><span>şehirde hizmet</span></div>
+      <div><b>35+</b><span>farklı hizmet</span></div>
+      <div><b>0 TL</b><span>teklif almak</span></div>
+    </div>
+    <div class="la-quote"><b>Usta mısın?</b> İlk <%= freeQuotes %> teklifin ücretsiz. Kart bilgisi yok, bakiye yüklemek yok. Hemen iş almaya başla.</div>
+  </aside>
+
+  <div class="login-form">
+    <div class="login-box">
+      <%- include('../partials/logo', { cls: 'lb-logo' }) %>
+      <h1>Tekrar hoş geldin</h1>
+      <p class="muted">Hesabına giriş yap, tekliflerini ve mesajlarını takip et.</p>
+      <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
+      <form method="post" action="/giris">
+        <%- include('../partials/csrf') %>
+        <label for="lg-email">E-posta</label>
+        <div class="field-ic"><%- I('chat', 18) %><input id="lg-email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="email" placeholder="ornek@mail.com"></div>
+        <label for="lg-pw">Şifre</label>
+        <div class="field-ic"><%- I('shield', 18) %><input id="lg-pw" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="pw-toggle" onclick="var i=document.getElementById('lg-pw');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Göster':'Gizle'">Göster</button></div>
+        <div class="lg-links"><a href="/sifremi-unuttum">Şifremi unuttum</a></div>
+        <button class="btn accent lg block mt">Giriş yap <%- I('arrow', 18) %></button>
+      </form>
+      <% if (typeof otpOn !== 'undefined' && otpOn) { %><a class="btn secondary block mt" href="/giris/kod"><%- I('shield', 16) %> Kodla giriş yap (şifresiz)</a><% } %>
+      <div class="or">Hesabın yok mu?</div>
+      <div class="join-grid">
+        <a href="/kayit"><b>Müşteri ol</b><span>Ücretsiz teklif al</span></a>
+        <a href="/hizmet-ver"><b>Usta ol</b><span class="free">İlk <%= freeQuotes %> teklif bedava</span></a>
+      </div>
+    </div>
   </div>
 </div>
+<style>.lg-links{text-align:right;margin-top:6px;font-size:.85rem}.lg-links a{font-weight:700}</style>
 <%- include('../partials/footer') %>

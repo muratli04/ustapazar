@@ -1,41 +1,51 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <h1>Merhaba <%= user.name.split(' ')[0] %> 👋</h1>
+  <%- include('../partials/panel-head', { ttl: 'Merhaba ' + user.name.split(' ')[0], sub: 'Bugün senin için neler var: yeni talepler, teklif durumun ve bakiyen.', actions: [['İlan ver', '/pro/ilan/yeni', 'secondary', 'plus'], ['Sayfamı gör', '/usta/' + user.id, 'secondary', 'external']] }) %>
   <% if (!p.approved) { %>
     <div class="flash info">Profilin inceleniyor. Onaylandıktan sonra taleplere teklif verebileceksin. Bu sırada <a href="/pro/profil">profilini</a> eksiksiz doldur.</div>
   <% } %>
   <% if (!catCount) { %><div class="flash error">Hiç kategori seçmemişsin, talep göremezsin. <a href="/pro/profil">Kategori ekle</a></div><% } %>
 
-  <div class="grid g4">
-    <div class="stat"><b><%= util.tl(p.balance) %></b><span>Bakiye · <a href="/pro/bakiye">Yükle</a></span></div>
-    <div class="stat"><b><%= stats.total || 0 %></b><span>Verilen teklif</span></div>
-    <div class="stat"><b><%= stats.won || 0 %></b><span>Kazanılan iş</span></div>
-    <div class="stat"><b><span class="stars">★</span> <%= p.rating_avg || '-' %></b><span><%= p.rating_count %> yorum</span></div>
+  <% if (freeLeft > 0) { %>
+  <div class="free-banner big">
+    <span class="gift"><%- util.icon('gift', 30) %></span>
+    <div><b><%= freeLeft %> ücretsiz teklif hakkın var!</b><div class="small">Hoş geldin hediyesi: ilk <%= freeQuotes %> teklifin bizden. Aşağıdaki taleplerden birini seç, hiç ödeme yapmadan teklif ver ve müşterinin telefonunu hemen gör.</div></div>
+    <% if (requests[0]) { %><a class="btn ok" href="/pro/talep/<%= requests[0].id %>">Hemen teklif ver</a><% } %>
+  </div>
+  <% } %>
+  <div class="kpis">
+    <a class="kpi-l" href="/pro/bakiye"><b><%= util.tl(p.balance) %></b><span>Bakiye · Yükle</span></a>
+    <a class="kpi-l" href="/pro/tekliflerim"><b><%= stats.total || 0 %></b><span>Verilen teklif</span></a>
+    <a class="kpi-l" href="/pro/tekliflerim"><b><%= stats.won || 0 %></b><span>Kazanılan iş</span></a>
+    <a class="kpi-l" href="/pro/yorumlar"><b><span class="stars">★</span> <%= p.rating_avg || '-' %></b><span><%= p.rating_count %> yorum</span></a>
   </div>
 
-  <div class="card mt" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-    <div><b>📣 Kendi ilanını aç, müşteri seni doğrudan arasın.</b><div class="small muted">Talepleri beklemeden görünür ol; öne çıkan ve vitrin paketleriyle rakiplerinin önüne geç.</div></div>
+  <div class="card promo">
+    <span class="promo-ic"><%- util.icon('tag', 22) %></span>
+    <div><b>Kendi ilanını aç, müşteri seni doğrudan arasın.</b><div class="small muted">Talepleri beklemeden görünür ol; öne çıkan ve vitrin paketleriyle rakiplerinin önüne geç.</div></div>
     <a class="btn secondary" href="/pro/ilanlar">İlanlarım</a>
   </div>
-  <h2 class="mt">Sana uygun yeni talepler (<%= requests.length %>)</h2>
-  <div class="card">
-    <% if (!requests.length) { %>
-      <p class="center muted">Şu an hizmet alanında açık talep yok. Daha fazla iş görmek için <a href="/pro/profil">kategori ve şehir ekleyebilirsin</a>.</p>
-    <% } %>
-    <% requests.forEach(r => { %>
-      <div class="list-item">
-        <div>
-          <a href="/pro/talep/<%= r.id %>"><b><%= r.cat_name %></b></a> · <%= r.city_name %><%= r.district_name ? ' / ' + r.district_name : '' %>
-          <div class="small"><%= r.details.slice(0, 160) %><%= r.details.length > 160 ? '…' : '' %></div>
-          <div class="small muted"><%= r.when_text || '' %><%= r.budget ? ' · Bütçe: ' + r.budget : '' %> · <%= r.created_at %></div>
-        </div>
-        <div style="text-align:right;min-width:150px">
-          <div class="small muted"><%= r.quote_count %>/<%= r.max_quotes %> teklif</div>
-          <div class="small">Teklif ücreti: <b><%= util.tl(r.quote_fee) %></b></div>
-          <a class="btn sm" style="margin-top:6px" href="/pro/talep/<%= r.id %>">İncele</a>
-        </div>
-      </div>
-    <% }) %>
-  </div>
+
+  <h2 class="sec-h" id="talepler">Sana uygun yeni talepler <span class="cnt"><%= requests.length %></span></h2>
+  <% if (!requests.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'inbox', ttl: 'Şu an açık talep yok', txt: 'Hizmet alanında açık talep göründüğünde burada listelenir. Daha fazla iş görmek için kategori ve şehir ekleyebilirsin.', cta: ['Kategori ve şehir ekle', '/pro/profil'] }) %></div>
+  <% } else { %>
+    <div class="req-list">
+      <% requests.forEach(r => { %>
+        <article class="card req">
+          <div class="req-bd">
+            <div class="req-t"><a href="/pro/talep/<%= r.id %>"><b><%= r.cat_name %></b></a><span class="muted"> · <%= r.city_name %><%= r.district_name ? ' / ' + r.district_name : '' %></span></div>
+            <p><%= r.details.slice(0, 180) %><%= r.details.length > 180 ? '…' : '' %></p>
+            <div class="small muted"><%= r.when_text || '' %><%= r.budget ? ' · Bütçe: ' + r.budget : '' %> · <%= r.created_at %></div>
+          </div>
+          <div class="req-side">
+            <div class="small muted"><%= r.quote_count %>/<%= r.max_quotes %> teklif</div>
+            <div class="small"><% if (freeLeft > 0) { %><span class="badge ok">Ücretsiz</span> <s class="muted"><%= util.tl(r.quote_fee) %></s><% } else { %>Teklif ücreti: <b><%= util.tl(r.quote_fee) %></b><% } %></div>
+            <a class="btn sm accent" href="/pro/talep/<%= r.id %>">İncele</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
 </div>
 <%- include('../partials/footer') %>

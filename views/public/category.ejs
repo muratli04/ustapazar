@@ -12,7 +12,7 @@
 
       <% if (prices && prices.n >= 3) { %>
         <div class="card">
-          <h3><%= place || 'Türkiye' %> <%= cat.name %> fiyatları</h3>
+          <h3><%= place || 'KKTC' %> <%= cat.name %> fiyatları</h3>
           <div class="grid g3">
             <div class="stat"><b><%= util.tl(prices.mn) %></b><span>En düşük teklif</span></div>
             <div class="stat"><b><%= util.tl(Math.round(prices.av)) %></b><span>Ortalama teklif</span></div>
@@ -31,7 +31,7 @@
               <div class="avatar"><%= p.business_name.charAt(0) %></div>
               <div>
                 <a href="/usta/<%= p.user_id %>"><b><%= p.business_name %></b></a>
-                <div class="small"><span class="stars"><%= util.stars(p.rating_avg) %></span> <%= p.rating_avg || '-' %> (<%= p.rating_count %>) · <%= p.jobs_done %> iş · <%= p.city_name %></div>
+                <div class="small"><%- util.rs(p.rating_avg) %> <%= p.rating_avg || '-' %> (<%= p.rating_count %>) · <%= p.jobs_done %> iş · <%= p.city_name %></div>
                 <div class="small muted"><%= (p.bio || '').slice(0, 140) %><%= (p.bio || '').length > 140 ? '…' : '' %></div>
               </div>
             </div>
@@ -45,7 +45,7 @@
         <div class="card">
           <% reviews.forEach(r => { %>
             <div class="list-item" style="display:block">
-              <span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name.split(' ')[0] %></b>
+              <%- util.rs(r.rating) %> <b><%= r.customer_name.split(' ')[0] %></b>
               <span class="small muted">· <%= r.district_name ? r.district_name + ', ' : '' %><%= r.city_name %> · <%= r.created_at.slice(0, 10) %></span>
               <p class="mb0"><%= r.comment %></p>
               <div class="small">Hizmet veren: <a href="/usta/<%= r.pid %>"><%= r.business_name %></a></div>

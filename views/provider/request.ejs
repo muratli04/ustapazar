@@ -1,6 +1,6 @@
 <%- include('../partials/header') %>
 <div class="wrap">
-  <div class="breadcrumb"><a href="/pro">İşler</a> › Talep #<%= r.id %></div>
+  <a class="ph2-back" href="/pro"><%- util.icon('arrow', 14) %> Taleplere dön</a>
   <div class="side">
     <div class="card">
       <h1><%= r.cat_name %></h1>
@@ -13,20 +13,23 @@
         <div class="flash info">Bu talep artık teklif almıyor.</div>
       <% } else { %>
         <h3 class="mt">Teklifini gönder</h3>
-        <form method="post" action="/pro/talep/<%= r.id %>/teklif" data-confirm="Teklif ücreti olarak bakiyenden <%= r.quote_fee %> TL düşülecek. Onaylıyor musun?">
+        <% const canPay = freeLeft > 0 || p.balance >= r.quote_fee; %>
+        <% if (freeLeft > 0) { %><div class="free-banner"><span class="gift"><%- util.icon('gift', 26) %></span><div><b>Bu teklif ücretsiz!</b><div class="small">Yeni usta hediyesi: <%= freeLeft %> ücretsiz teklif hakkın var. Bakiyenden hiçbir ücret düşülmez.</div></div></div><% } %>
+        <form method="post" action="/pro/talep/<%= r.id %>/teklif" data-once data-confirm="<%= freeLeft > 0 ? 'Ücretsiz teklif hakkından 1 tanesi kullanılacak. Onaylıyor musun?' : 'Teklif ücreti olarak bakiyenden ' + r.quote_fee + ' TL düşülecek. Onaylıyor musun?' %>">
           <%- include('../partials/csrf') %>
-          <label>Fiyatın (TL)</label>
-          <input type="number" name="price" min="1" required placeholder="Örn. 18000">
-          <label>Müşteriye mesajın</label>
-          <textarea name="message" required minlength="15" placeholder="Fiyata neler dahil, ne zaman başlayabilirsin, kaç günde bitirirsin? Kendini kısaca tanıt."></textarea>
-          <button class="btn lg block mt" <%= !p.approved || p.balance < r.quote_fee ? 'disabled' : '' %>>Teklif gönder (<%= util.tl(r.quote_fee) %>)</button>
+          <div class="fld"><label for="qp">Fiyatın (TL) <i class="rq" aria-hidden="true">*</i></label>
+          <input id="qp" type="number" name="price" min="1" required placeholder="Örn. 18000" inputmode="numeric"></div>
+          <div class="fld"><label for="qm">Müşteriye mesajın <i class="rq" aria-hidden="true">*</i></label>
+          <textarea id="qm" name="message" required minlength="15" placeholder="Fiyata neler dahil, ne zaman başlayabilirsin, kaç günde bitirirsin? Kendini kısaca tanıt."></textarea><div class="hint">En az 15 karakter.</div></div>
+          <button class="btn lg block mt <%= freeLeft > 0 ? 'ok' : '' %>" <%= !p.approved || !canPay ? 'disabled' : '' %>><%= freeLeft > 0 ? 'Ücretsiz teklif gönder' : 'Teklif gönder (' + util.tl(r.quote_fee) + ')' %></button>
         </form>
         <% if (!p.approved) { %><p class="small" style="color:var(--err)">Profilin onaylanınca teklif verebilirsin.</p><% } %>
-        <% if (p.balance < r.quote_fee) { %><p class="small" style="color:var(--err)">Bakiyen yetersiz. <a href="/pro/bakiye">Bakiye yükle</a></p><% } %>
+        <% if (!canPay) { %><p class="small" style="color:var(--err)">Bakiyen yetersiz. <a href="/pro/bakiye">Bakiye yükle</a></p><% } %>
       <% } %>
     </div>
     <div class="card sticky">
       <h3>Bakiyen: <%= util.tl(p.balance) %></h3>
+      <% if (freeLeft > 0) { %><p class="small"><span class="badge ok"><%= freeLeft %> ücretsiz teklif</span></p><% } %>
       <ul class="small" style="padding-left:18px">
         <li>Bu kategoride teklif ücreti <b><%= util.tl(r.quote_fee) %></b>.</li>
         <li>Bir talebe en fazla <%= r.max_quotes %> hizmet veren teklif verebilir.</li>

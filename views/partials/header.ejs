@@ -1,50 +1,105 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" translate="yes">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title ? title + ' | ' + siteName : siteName + ' - Teklif al ya da ustayı doğrudan bul' %></title>
-  <meta name="description" content="<%= metaDesc || 'Temizlikten tadilata, nakliyattan özel derse: ücretsiz teklif al ya da usta ilanlarını inceleyip doğrudan ulaş.' %>">
+  <title><%= title ? title + ' | ' + siteName : siteName + " - Kıbrıs'ın güvenilir usta ve hizmet rehberi" %></title>
+  <meta name="description" content="<%= metaDesc || 'KKTC genelinde klima, solar, tadilat, temizlik, havuz ve daha fazlası: ustaların iş fotoğraflarını ve yorumlarını incele, ücretsiz teklif al.' %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23e8590c%22/><text x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22>U</text></svg>">
-</head>
-<body>
+  <link rel="stylesheet" href="/static/modern.css">
+  <link rel="stylesheet" href="/static/pro.css">
+  <link rel="stylesheet" href="/static/pages.css">
+  <link rel="stylesheet" href="/static/panel.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#0a7f94">
+  <link rel="canonical" href="<%= baseUrl %><%= path %>">
+  <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="<%= siteName %>">
+  <meta property="og:title" content="<%= title ? title + ' | ' + siteName : siteName + " - Kıbrıs'ın güvenilir usta ve hizmet rehberi" %>">
+  <meta property="og:description" content="<%= metaDesc || 'KKTC genelinde klima, solar, tadilat, temizlik, havuz ve daha fazlası: ustaların iş fotoğraflarını ve yorumlarını incele, ücretsiz teklif al.' %>">
+  <meta property="og:url" content="<%= baseUrl %><%= path %>"><meta property="og:image" content="<%= baseUrl %>/static/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+<% if (/^\/(admin|pro|giris|kayit|hesabim|dogrula|sifre|mesajlar|talep|odeme|favorilerim|destek)/.test(path)) { %>  <meta name="robots" content="noindex,nofollow">
+<% } %></head>
+<body<% if (path.startsWith('/admin')) { %> class="is-admin" style="--acy:url('<%= util.img(util.cy('marina'), 2000) %>')"<% } %>>
+<%# Üst çubuk: logo, genel bağlantılar, mesaj ikonu, hesap menüsü, ana CTA %>
+<% const _I = util.icon; const _role = user ? user.role : null; const _on = (p) => (path === p || path.startsWith(p + '/')) ? ' aria-current="page"' : ''; %>
+<a class="skip-link" href="#icerik">İçeriğe geç</a>
+<% if (typeof verifyBanner !== 'undefined' && verifyBanner) { %><div class="verify-bar" role="status"><div class="wrap"><%- _I('alert', 18) %><span><b>E-posta adresini doğrula:</b> ustalara talebin ancak doğrulayınca ulaşır.</span><a href="/dogrula/baslat">Kodu gönder</a></div></div><% } %>
 <header class="top">
-  <div class="wrap">
-    <a class="logo" href="/"><span class="dot">U</span><%= siteName %></a>
-    <button class="menu-toggle" aria-label="Menü">☰</button>
-    <nav class="nav">
-      <a href="/ara">İlanlar</a>
+  <div class="wrap hd">
+    <%- include('logo', { kktc: true }) %>
+    <nav class="nav hd-nav" id="ana-menu" aria-label="Ana menü">
+      <a href="/ustalar"<%- _on('/ustalar') %>>Ustalar</a>
+      <a href="/ara"<%- _on('/ara') %>>İlanlar</a>
+      <a href="/hizmetler"<%- _on('/hizmetler') %>>Hizmetler</a>
       <% if (!user) { %>
-        <a href="/hizmetler">Hizmetler</a>
-        <a href="/hizmet-ver">Usta mısın?</a>
-        <a href="/giris">Giriş yap</a>
-        <a class="btn sm" href="/talep/yeni">Ücretsiz teklif al</a>
-      <% } else if (user.role === 'customer') { %>
-        <a href="/taleplerim">Taleplerim<% if (newQuoteCount) { %><span class="pill"><%= newQuoteCount %></span><% } %></a>
-        <a href="/mesajlar">Mesajlar<% if (unread) { %><span class="pill"><%= unread %></span><% } %></a>
-        <a href="/favorilerim">Favoriler</a>
-        <a href="/destek">Destek</a>
-        <a href="/hesabim">Hesabım</a>
-        <form class="inline" method="post" action="/cikis"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike" style="padding:8px 12px">Çıkış</button></form>
-        <a class="btn sm" href="/talep/yeni">Teklif al</a>
-      <% } else if (user.role === 'provider') { %>
-        <a href="/pro">Talepler</a>
-        <a href="/pro/tekliflerim">Tekliflerim</a>
-        <a href="/pro/ilanlar">İlanlarım</a>
-        <a href="/mesajlar">Mesajlar<% if (unread) { %><span class="pill"><%= unread %></span><% } %></a>
-        <a href="/pro/bakiye">Bakiye: <b><%= util.tl(provider ? provider.balance : 0) %></b></a>
-        <a href="/pro/profil">Profil</a>
-        <form class="inline" method="post" action="/cikis"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike" style="padding:8px 12px">Çıkış</button></form>
-      <% } else { %>
-        <a href="/admin">Yönetim</a>
-        <a href="/hesabim">Hesabım</a>
-        <form class="inline" method="post" action="/cikis"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike" style="padding:8px 12px">Çıkış</button></form>
+        <a href="/hizmet-ver" class="hd-pro">Usta mısın? <span class="badge ok"><%= freeQuotes %> teklif bedava</span></a>
+        <a class="only-m" href="/giris">Giriş yap</a>
+        <a class="btn accent only-m" href="/talep/yeni">Ücretsiz teklif al</a>
+      <% } else if (_role === 'customer') { %>
+        <a class="btn accent only-m" href="/talep/yeni">Teklif al</a>
+      <% } else if (_role === 'provider') { %>
+        <a class="btn accent only-m" href="/pro/ilan/yeni">İlan ver</a>
       <% } %>
     </nav>
+
+    <div class="hd-right">
+      <%- include('lang-switch') %>
+      <% if (!user) { %>
+        <a class="hd-login" href="/giris">Giriş yap</a>
+        <a class="btn accent sm hd-cta" href="/talep/yeni">Ücretsiz teklif al</a>
+      <% } else { %>
+        <% if (_role !== 'admin') { %>
+          <a class="hd-icon" href="/mesajlar" aria-label="Mesajlar<%= unread ? ' (' + unread + ' okunmamış)' : '' %>" title="Mesajlar"><%- _I('chat', 22) %><% if (unread) { %><span class="dotb"><%= unread > 9 ? '9+' : unread %></span><% } %></a>
+        <% } %>
+        <div class="acct" data-acct>
+          <button type="button" class="acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu" aria-label="Hesap menüsü">
+            <span class="acct-av"><%= util.initials(user.name) %></span>
+            <span class="acct-nm"><%= (_role === 'provider' && typeof provider !== 'undefined' && provider && provider.business_name) ? provider.business_name : user.name.split(' ')[0] %></span>
+            <%- _I('chevron', 16) %>
+            <% if (_role === 'customer' && newQuoteCount) { %><span class="dotb"><%= newQuoteCount %></span><% } %>
+          </button>
+          <div class="acct-menu" id="acct-menu" role="menu" hidden>
+            <div class="acct-head">
+              <span class="acct-av lg"><%= util.initials(user.name) %></span>
+              <div><b><%= user.name %></b><small><%= _role === 'provider' ? 'Hizmet veren' : _role === 'admin' ? 'Yönetici' : 'Müşteri' %> · <%= user.email %></small></div>
+            </div>
+            <% if (_role === 'provider') { %>
+              <% const fqLeft = (typeof provider !== 'undefined' && provider) ? Math.max(0, freeQuotes - (provider.free_quotes_used || 0)) : 0; %>
+              <a class="acct-bal" role="menuitem" href="/pro/bakiye"><span><%- _I('wallet', 18) %> Bakiye</span><b><%= util.tl(typeof provider !== 'undefined' && provider ? provider.balance : 0) %></b></a>
+              <% if (fqLeft > 0) { %><a class="acct-free" role="menuitem" href="/pro"><%- _I('gift', 16) %> <%= fqLeft %> ücretsiz teklif hakkın var</a><% } %>
+              <a role="menuitem" href="/pro"><%- _I('home', 18) %> Panelim</a>
+              <a role="menuitem" href="/pro/ilanlar"><%- _I('file', 18) %> İlanlarım</a>
+              <a role="menuitem" href="/usta/<%= user.id %>"><%- _I('external', 18) %> Herkese açık sayfam</a>
+              <a role="menuitem" href="/pro/profil"><%- _I('edit', 18) %> Profilim</a>
+              <a role="menuitem" href="/hesabim"><%- _I('settings', 18) %> Hesap ayarları</a>
+            <% } else if (_role === 'customer') { %>
+              <a role="menuitem" href="/taleplerim"><%- _I('inbox', 18) %> Taleplerim<% if (newQuoteCount) { %><span class="pill"><%= newQuoteCount %> yeni</span><% } %></a>
+              <a role="menuitem" href="/mesajlar"><%- _I('chat', 18) %> Mesajlar<% if (unread) { %><span class="pill"><%= unread %></span><% } %></a>
+              <a role="menuitem" href="/favorilerim"><%- _I('heart', 18) %> Favorilerim</a>
+              <a role="menuitem" href="/destek"><%- _I('help', 18) %> Destek</a>
+              <a role="menuitem" href="/hesabim"><%- _I('settings', 18) %> Hesabım</a>
+            <% } else { %>
+              <a role="menuitem" href="/admin"><%- _I('grid', 18) %> Yönetim paneli</a>
+              <a role="menuitem" href="/hesabim"><%- _I('settings', 18) %> Hesabım</a>
+            <% } %>
+            <form method="post" action="/cikis" class="acct-out"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" role="menuitem"><%- _I('logout', 18) %> Çıkış yap</button></form>
+          </div>
+        </div>
+        <% if (_role === 'customer') { %><a class="btn accent sm hd-cta" href="/talep/yeni"><%- _I('plus', 16) %> Teklif al</a>
+        <% } else if (_role === 'provider') { %><a class="btn accent sm hd-cta" href="/pro/ilan/yeni"><%- _I('plus', 16) %> İlan ver</a><% } %>
+      <% } %>
+      <button type="button" class="menu-toggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="ana-menu"><%- _I('menu', 22) %></button>
+    </div>
   </div>
 </header>
-<main>
+<%- include('panel-nav') %>
+<main id="icerik">
 <div class="wrap">
-<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+<% if (flash) { %><div class="flash <%= flash.type %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>"><%= flash.msg %></div><% } %>
 </div>

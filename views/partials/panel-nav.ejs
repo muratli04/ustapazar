@@ -1,0 +1,41 @@
+<%# Giriş sonrası panel sekme çubuğu (usta / müşteri). Yönetim panelinin kendi menüsü var. %>
+<%
+  const _pI = util.icon;
+  const _pr = user ? user.role : null;
+  const _pp = path;
+  const _is = (...pre) => pre.some((x) => _pp === x || _pp.startsWith(x + '/') || (x.endsWith('-') && _pp.startsWith(x)));
+  let _tabs = null;
+  if (_pr === 'provider' && (_pp === '/pro' || _pp.startsWith('/pro/') || _pp === '/mesajlar' || _pp.startsWith('/mesajlar/') || _pp === '/hesabim' || _pp.startsWith('/odeme/'))) {
+    const _bal = (typeof provider !== 'undefined' && provider) ? provider.balance : 0;
+    _tabs = [
+      ['/pro', 'Genel bakış', 'home', _pp === '/pro'],
+      ['/pro#talepler', 'Talepler', 'inbox', _pp.startsWith('/pro/talep/')],
+      ['/pro/tekliflerim', 'Tekliflerim', 'send', _pp === '/pro/tekliflerim' || _pp.startsWith('/pro/teklif/')],
+      ['/pro/ilanlar', 'İlanlarım', 'file', _pp.startsWith('/pro/ilan')],
+      ['/pro/portfoy', 'Portföy', 'image', _pp === '/pro/portfoy'],
+      ['/pro/yorumlar', 'Yorumlar', 'star', _pp === '/pro/yorumlar'],
+      ['/pro/siparisler', 'Siparişler', 'card', _pp.startsWith('/pro/siparis') || _pp.startsWith('/odeme/')],
+      ['/pro/bakiye', 'Bakiye', 'wallet', _pp === '/pro/bakiye', util.tl(_bal)],
+      ['/pro/profil', 'Profil', 'user', _pp === '/pro/profil'],
+      ['/mesajlar', 'Mesajlar', 'chat', _pp.startsWith('/mesajlar'), unread || 0],
+      ['/hesabim', 'Hesap', 'settings', _pp === '/hesabim'],
+    ];
+  } else if (_pr === 'customer' && (_pp === '/taleplerim' || (_pp.startsWith('/talep/') && _pp !== '/talep/yeni') || _pp.startsWith('/mesajlar') || _pp === '/favorilerim' || _pp === '/destek' || _pp === '/hesabim')) {
+    _tabs = [
+      ['/taleplerim', 'Taleplerim', 'inbox', _pp === '/taleplerim' || (_pp.startsWith('/talep/') && _pp !== '/talep/yeni'), newQuoteCount || 0],
+      ['/mesajlar', 'Mesajlar', 'chat', _pp.startsWith('/mesajlar'), unread || 0],
+      ['/favorilerim', 'Favoriler', 'heart', _pp === '/favorilerim'],
+      ['/destek', 'Destek', 'help', _pp === '/destek'],
+      ['/hesabim', 'Hesabım', 'settings', _pp === '/hesabim'],
+    ];
+  }
+%>
+<% if (_tabs) { %>
+<div class="ptabs-bar">
+  <nav class="wrap ptabs" aria-label="Panel menüsü">
+    <% _tabs.forEach(([href, label, ic, on, extra]) => { %>
+      <a href="<%= href %>" class="<%= on ? 'on' : '' %>"<% if (on) { %> aria-current="page"<% } %>><%- _pI(ic, 18) %><span><%= label %></span><% if (extra) { %><em class="<%= typeof extra === 'number' ? 'pill' : 'amt' %>"><%= extra %></em><% } %></a>
+    <% }) %>
+  </nav>
+</div>
+<% } %>

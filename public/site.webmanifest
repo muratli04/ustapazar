@@ -1,0 +1,15 @@
+{
+  "name": "ustada - Kıbrıs'ın usta rehberi",
+  "short_name": "ustada",
+  "description": "KKTC genelinde güvenilir ustaları iş fotoğrafları ve gerçek yorumlarla bul, ücretsiz teklif al.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f9fb",
+  "theme_color": "#0a7f94",
+  "lang": "tr",
+  "icons": [
+    { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/static/img/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

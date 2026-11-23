@@ -1,96 +1,165 @@
 <%- include('../partials/header') %>
-<% const icons = { 'Ev Hizmetleri': '🧽', 'Tadilat': '🛠️', 'Nakliyat': '🚚', 'Özel Ders': '📚', 'Organizasyon': '🎉', 'Teknik': '💻', 'Sağlık & Güzellik': '🥗' }; %>
-<section class="hero" style="margin-top:-28px">
+<%
+  const I = util.icon;
+  const feat = topPros[0];
+  const heroShots = [util.catPhoto('havuz-bakimi'), util.catPhoto('gunes-enerjisi-solar'), util.catPhoto('tesisat-su')];
+  const rating = avgRating ? avgRating.toFixed(1) : '4.8';
+%>
+<section class="hero2 cy-bg" style="--cy:url('<%= util.img(util.cy('girne'), 2000) %>')">
   <div class="wrap">
-    <h1>Ustanı iki yoldan bul: teklif al ya da ilanlardan seç.</h1>
-    <p class="lead">İşini anlat, bölgendeki ustalar sana fiyat teklifi göndersin. Ya da <%= counts.listings %> usta ilanını incele, beğendiğine hemen ulaş.</p>
-    <form class="search" action="/ara" method="get">
-      <input type="text" name="q" list="catlist" placeholder="Hangi hizmeti arıyorsun? (örn. boya badana)">
-      <datalist id="catlist"><% cats.forEach(c => { %><option value="<%= c.name %>"><% }) %></datalist>
-      <select name="sehir">
-        <option value="">Tüm Türkiye</option>
-        <% cities.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
-      </select>
-      <button class="btn lg">Ara</button>
-    </form>
-    <div style="margin-top:14px"><a class="btn secondary" href="/talep/yeni">📝 Ücretsiz teklif al</a></div>
-    <div class="trust">
-      <div><b><%= counts.providers %>+</b>onaylı usta</div>
-      <div><b><%= counts.listings %></b>yayında ilan</div>
-      <div><b><%= counts.requests %>+</b>hizmet talebi</div>
+    <div class="hero2-copy">
+      <span class="eyebrow2"><%- I('pin', 16) %> Lefkoşa · Girne · Gazimağusa · Güzelyurt · İskele · Lefke</span>
+      <h1>İşini anlat, Kıbrıs'ın <span class="hl">en iyi ustaları</span> sana teklif versin.</h1>
+      <p class="lead">Klimadan solara, boyadan havuz bakımına <b><%= counts.providers %>+ onaylı usta</b>. Fiyatları karşılaştır, gerçek yorumları oku, içine sinen ustayı seç. Teklif almak tamamen ücretsiz.</p>
+
+      <form class="search2" action="/ara" method="get" autocomplete="off" role="search">
+        <div class="s-field s-what">
+          <%- I('search', 20) %>
+          <input type="text" name="q" data-suggest placeholder="Ne yaptırmak istiyorsun? Örn. klima montajı" aria-label="Hizmet ara">
+        </div>
+        <div class="s-field s-where">
+          <%- I('pin', 18) %>
+          <select name="sehir" aria-label="Şehir">
+            <option value="">Tüm KKTC</option>
+            <% cities.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <button class="btn accent lg">Usta bul</button>
+      </form>
+
+      <div class="hero-chips2"><span>Sık aranan:</span>
+        <a href="/klima-montaj-ve-servis">Klima servisi</a><a href="/gunes-enerjisi-solar">Güneş paneli</a><a href="/havuz-bakimi">Havuz bakımı</a><a href="/boya-badana">Boya badana</a><a href="/evden-eve-nakliyat">Evden eve nakliyat</a>
+      </div>
+
+      <div class="proof">
+        <div class="avs">
+          <% topPros.slice(0, 4).forEach((p, i) => { %><span class="av c<%= i %>"><%= util.initials(p.business_name) %></span><% }) %>
+        </div>
+        <div><div class="rating-line"><%- util.rs(rating) %> <b><%= rating %>/5</b></div><div class="small muted"><%= reviewCount %> doğrulanmış müşteri yorumu</div></div>
+      </div>
+    </div>
+
+    <div class="hero2-visual" aria-hidden="true">
+      <div class="mosaic">
+        <% heroShots.forEach((f, i) => { %><div class="m m<%= i %>" style="background-image:url('<%= util.img(f, 900) %>')"></div><% }) %>
+      </div>
+      <div class="float f1">
+        <span class="fi ok"><%- I('chat', 18) %></span>
+        <div><b>3 yeni teklif geldi</b><div class="small muted">Villa havuz bakımı · Girne</div></div>
+      </div>
+      <% if (feat) { %>
+      <div class="float f2">
+        <span class="av c1"><%= util.initials(feat.business_name) %></span>
+        <div><b><%= feat.business_name %></b><div class="rating-line small"><%- util.rs(feat.rating_avg) %> <%= feat.rating_avg.toFixed(1) %> · <%= feat.jobs_done %> iş</div></div>
+      </div>
+      <% } %>
     </div>
   </div>
 </section>
 
+<section class="trustbar">
+  <div class="wrap">
+    <div><%- I('badge', 26) %><b>Onaylı ustalar</b><span>Kimlik ve iletişim kontrolü</span></div>
+    <div><%- I('star', 26) %><b>Gerçek yorumlar</b><span>Sadece iş yaptıran müşteriden</span></div>
+    <div><%- I('shield', 26) %><b>Garantili iş</b><span>Teklifle anlaşılan işlerde</span></div>
+    <div><%- I('bolt', 26) %><b>Hızlı teklif</b><span>Çoğu talebe aynı gün dönüş</span></div>
+  </div>
+</section>
+
 <div class="wrap">
-  <% if (showcase.length) { %>
   <section class="section">
-    <h2>Vitrin</h2>
-    <div class="grid g4"><% showcase.forEach(l => { %><%- include('../partials/lcard', { l, vitrin: true }) %><% }) %></div>
-  </section>
-  <% } %>
-
-  <section class="section">
-    <h2>İki yol, tek hedef: doğru usta</h2>
-    <div class="grid g2">
-      <div class="card">
-        <h3>📝 Teklif al</h3>
-        <p class="muted">Ne istediğini bilmiyorsan ya da fiyat karşılaştırmak istiyorsan: işini anlat, en fazla 5 usta sana fiyat teklifi göndersin. Platform üzerinden anlaştığın işler <a href="/garanti">garanti</a> kapsamında.</p>
-        <a class="btn" href="/talep/yeni">Talep oluştur</a>
-      </div>
-      <div class="card">
-        <h3>🔎 İlanlardan seç</h3>
-        <p class="muted">Ustaların fotoğraflı ilanlarını, fiyatlarını ve yorumlarını incele. Beğendiğin ustayı hemen ara, WhatsApp'tan yaz ya da mesaj gönder.</p>
-        <a class="btn secondary" href="/ara">İlanlara göz at</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>Popüler hizmetler</h2>
-    <div class="grid g4">
-      <% popular.forEach(c => { %>
-        <a class="cat-card" href="/<%= c.slug %>"><div class="ic"><%= icons[c.group_name] || '⭐' %></div><b><%= c.name %></b><div class="small muted"><%= c.group_name %></div></a>
+    <div class="section-head"><div><span class="kicker">Popüler hizmetler</span><h2>Kıbrıs'ta en çok aranan işler</h2></div><a class="link-arrow" href="/hizmetler">Tüm hizmetler <%- I('arrow', 18) %></a></div>
+    <div class="svc-grid">
+      <% popular.forEach((c, i) => { %>
+        <a class="svc <%= i === 0 ? 'big' : '' %>" href="/<%= c.slug %>">
+          <div class="svc-img" style="background-image:url('<%= util.img(util.catPhoto(c.slug), i === 0 ? 1000 : 600) %>')"></div>
+          <div class="svc-bd"><b><%= c.name %></b><span><%= c.pros >= 3 ? c.pros + ' usta hazır' : 'Ücretsiz teklif al →' %></span></div>
+        </a>
       <% }) %>
     </div>
   </section>
 
-  <% if (latest.length) { %>
   <section class="section">
-    <h2>Son eklenen ilanlar</h2>
-    <div class="grid g4"><% latest.forEach(l => { %><%- include('../partials/lcard', { l }) %><% }) %></div>
-    <p class="mt"><a href="/ara">Tüm ilanları gör →</a></p>
+    <div class="how">
+      <div>
+        <span class="kicker">Nasıl çalışır?</span>
+        <h2>3 adımda doğru ustayı bul</h2>
+        <ol class="how-steps">
+          <li><span><%- I('edit', 22) %></span><div><b>İşini anlat</b><p>Ne istediğini, nerede ve ne zaman gerektiğini yaz. 2 dakika sürer, ücretsiz.</p></div></li>
+          <li><span><%- I('chat', 22) %></span><div><b>Teklifleri karşılaştır</b><p>Bölgendeki ustalar fiyat gönderir. Puanlarına, yorumlarına ve iş fotoğraflarına bak.</p></div></li>
+          <li><span><%- I('check', 22) %></span><div><b>Ustanı seç, işin bitsin</b><p>Mesajlaş, anlaş. İş bitince yorum yap ve diğerlerine yol göster.</p></div></li>
+        </ol>
+        <a class="btn accent lg" href="/talep/yeni">Ücretsiz teklif al <%- I('arrow', 18) %></a>
+      </div>
+      <div class="how-img" style="background-image:url('<%= util.img(util.catPhoto('ev-temizligi'), 1000) %>')">
+        <div class="quote-card">
+          <div class="small muted">Talep #1284 · Boya badana · Lefkoşa</div>
+          <div class="qrow"><span class="av c0">AB</span><div><b>Akdeniz Boya</b><div class="small muted">4.9 ★ · 2 saat önce</div></div><b class="price">18.500 TL</b></div>
+          <div class="qrow"><span class="av c2">YD</span><div><b>Yıldız Dekor</b><div class="small muted">4.7 ★ · 3 saat önce</div></div><b class="price">21.000 TL</b></div>
+          <div class="qrow"><span class="av c3">KT</span><div><b>Kıbrıs Tadilat</b><div class="small muted">4.8 ★ · 5 saat önce</div></div><b class="price">19.750 TL</b></div>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <% if (topPros.length) { %>
+  <section class="section">
+    <div class="section-head"><div><span class="kicker">Öne çıkanlar</span><h2>En yüksek puanlı ustalar</h2></div><a class="link-arrow" href="/ustalar">Tüm ustalar <%- I('arrow', 18) %></a></div>
+    <div class="grid g4"><% topPros.forEach(p => { %><%- include('../partials/pcard', { p }) %><% }) %></div>
+  </section>
+  <% } %>
+
+  <% if (showcase.length) { %>
+</div>
+  <section class="cy-band" style="--cy:url('<%= util.img(util.cy('marina'), 2000) %>')">
+    <div class="wrap">
+      <div class="section-head"><div><span class="kicker">Vitrin</span><h2>Öne çıkan usta ilanları</h2></div><a class="link-arrow" href="/ara">Tüm ilanlar <%- I('arrow', 18) %></a></div>
+      <div class="grid g4 glass-cards"><% showcase.slice(0, showcase.length >= 4 ? showcase.length - showcase.length % 4 : showcase.length).forEach(l => { %><%- include('../partials/lcard', { l, vitrin: true }) %><% }) %></div>
+    </div>
+  </section>
+<div class="wrap">
   <% } %>
 
   <% if (reviews.length) { %>
-  <section class="section">
-    <h2>Müşteriler ne diyor?</h2>
-    <div class="grid g3">
-      <% reviews.forEach(r => { %>
-        <div class="card">
-          <div class="stars"><%= util.stars(r.rating) %></div>
-          <p><%= (r.comment || '').slice(0, 180) %></p>
-          <div class="small muted"><%= r.customer_name.split(' ')[0] %> · <a href="/usta/<%= r.pid %>"><%= r.business_name %></a></div>
-        </div>
+</div>
+  <section class="cy-band light" style="--cy:url('<%= util.img(util.cy('bellapaisKemer'), 2000) %>')">
+    <div class="wrap">
+    <div class="section-head"><div><span class="kicker">Müşteri yorumları</span><h2>Ustalarımızla çalışanlar ne diyor?</h2></div></div>
+    <div class="grid g3 glass-cards">
+      <% reviews.forEach((r, i) => { %>
+        <figure class="review-card">
+          <%- util.rs(r.rating) %>
+          <blockquote class="q">“<%= (r.comment || '').slice(0, 170) %><%= (r.comment || '').length > 170 ? '…' : '' %>”</blockquote>
+          <figcaption><span class="av c<%= i % 4 %>"><%= util.initials(r.customer_name) %></span><div><b><%= r.customer_name.split(' ')[0] %> <%= (r.customer_name.split(' ')[1] || '').charAt(0) %>.</b><div class="small muted"><a href="/usta/<%= r.pid %>/<%= util.slugify(r.business_name) %>"><%= r.business_name %></a></div></div></figcaption>
+        </figure>
       <% }) %>
     </div>
+    </div>
   </section>
+<div class="wrap">
   <% } %>
 
   <section class="section">
-    <h2>Kategoriler</h2>
-    <div class="grid g3">
-      <% Object.entries(groups).forEach(([g, list]) => { %>
-        <div><h3><%= icons[g] || '⭐' %> <%= g %></h3><div class="chips"><% list.forEach(c => { %><a href="/<%= c.slug %>"><%= c.name %></a><% }) %></div></div>
-      <% }) %>
+    <div class="section-head"><div><span class="kicker">Şehrini seç</span><h2>KKTC'nin her yerinde ustalar</h2></div></div>
+    <div class="city-photos">
+      <% cityCounts.forEach(c => { %><a href="/ustalar?sehir=<%= c.id %>" style="background-image:url('<%= util.img(util.cy(c.slug), 600) %>')"><span><b><%= c.name %></b><small><%= c.n %> usta</small></span></a><% }) %>
     </div>
   </section>
 
   <section class="section">
-    <div class="cta-band">
-      <div><h2 style="color:#fff">Usta mısın? İki kanaldan müşteri kazan.</h2><p>Gelen taleplere teklif ver, kendi ilanını aç ve öne çıkar. İlk ilanın ücretsiz.</p></div>
-      <a class="btn lg" href="/hizmet-ver">Hemen başla</a>
+    <div class="pro-cta">
+      <div class="pro-cta-copy">
+        <span class="free-pill"><%- I('gift', 18) %> İlk <%= freeQuotes %> teklifin ücretsiz</span>
+        <h2>Usta mısın? Müşteriler seni bekliyor.</h2>
+        <p>Bölgendeki gerçek iş taleplerini gör, sadece istediğin işlere teklif ver. Komisyon yok, aylık ücret yok.</p>
+        <ul>
+          <li><%- I('check', 18) %> Kayıt ol, ilk <%= freeQuotes %> teklifini <b>hiç ödeme yapmadan</b> ver</li>
+          <li><%- I('check', 18) %> Müşteri teklifini görmezse ücretin <b>otomatik iade</b></li>
+          <li><%- I('check', 18) %> İş fotoğrafların ve yorumlarınla güven kazan</li>
+        </ul>
+        <a class="btn accent lg" href="/hizmet-ver">Ücretsiz kayıt ol <%- I('arrow', 18) %></a>
+      </div>
+      <div class="pro-cta-img" style="background-image:url('<%= util.img(util.catPhoto('marangoz'), 900) %>')"></div>
     </div>
   </section>
 </div>

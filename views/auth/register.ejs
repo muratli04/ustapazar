@@ -1,5 +1,5 @@
 <%- include('../partials/header') %>
-<div class="wrap narrow">
+<div class="auth-bg" style="--cy:url('<%= util.img(util.cy('bellapaisKemer'), 1800) %>')"><div class="wrap narrow">
   <div class="card">
     <h1>Üye ol</h1>
     <p class="muted">Ücretsiz üye ol, ihtiyacın olan hizmet için dakikalar içinde teklif al.</p>
@@ -13,11 +13,13 @@
       <label>Cep telefonu</label>
       <input type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required>
       <label>Şifre</label>
-      <input type="password" name="password" minlength="6" required autocomplete="new-password">
-      <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">KVKK metnini</a> okudum, kabul ediyorum.</span></label>
+      <input type="password" name="password" minlength="8" required autocomplete="new-password">
+      <div class="hint">En az 8 karakter; harf ve rakam içermeli.</div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">Gizlilik metnini</a> okudum, kabul ediyorum.</span></label>
       <button class="btn block mt">Üye ol</button>
     </form>
     <p class="center small mt">Zaten üye misin? <a href="/giris">Giriş yap</a></p>
   </div>
-</div>
+</div></div>
 <%- include('../partials/footer') %>

@@ -1,99 +1,53 @@
 <%- include('../partials/header') %>
-<div class="wrap <%= slug === 'reklam-paketleri' ? '' : 'medium' %>">
-  <h1><%= title %></h1>
-  <% if (slug === 'reklam-paketleri') { %>
-    <div class="card" style="margin-bottom:16px">
-      <h3>Taleplere teklif vermek</h3>
-      <p class="mb0">Teklif başına kategoriye göre <b><%= util.tl(fees.mn) %> – <%= util.tl(fees.mx) %></b> arası ücret, teklif bakiyenden düşer. İş başına komisyon yoktur.<% if (bonus > 0) { %> Yeni ustalara <b><%= util.tl(bonus) %></b> hoş geldin bakiyesi.<% } %>
-        Müşteri teklifini <%= refundHours %> saat içinde görmezse ya da talebi iptal ederse ücret <b>otomatik iade</b> edilir. Bakiye kredi kartıyla yüklenir.</p>
+<link rel="stylesheet" href="/static/legal.css">
+<%- include('../partials/phero', { cyKey: doc.cy, kicker: doc.kicker, ttl: title, sub: doc.sub, crumbs: [[title]] }) %>
+<div class="wrap lg-layout">
+  <aside class="lg-side" aria-label="İçindekiler">
+    <details class="lg-toc" id="lgToc" open>
+      <summary>İçindekiler <span class="chev"><%- util.icon('arrow', 16) %></span></summary>
+      <nav><ol>
+        <% toc.forEach((t) => { %><li><a href="#<%= t.id %>"><%= t.text %></a></li><% }) %>
+      </ol></nav>
+    </details>
+    <div class="lg-other">
+      <b>Diğer belgeler</b>
+      <% related.forEach((r) => { %><a href="/<%= r.slug %>" class="<%= r.slug === slug ? 'cur' : '' %>"><%= r.title %></a><% }) %>
     </div>
-    <h3>İlan ve reklam paketleri</h3>
-    <p class="muted">Kendi ilanını aç, müşteri seni doğrudan arasın.<% if (free > 0) { %> <b>İlk <%= free %> ilanın <%= freeDays %> gün ücretsiz.</b><% } %></p>
-    <div class="grid g3">
-      <% packages.forEach((pk, i) => { %>
-        <div class="pkg <%= pk.type === 'featured' && pk.days <= 7 ? 'hl' : '' %>">
-          <span class="badge"><%= util.STATUS_TR[pk.type] %></span>
-          <h3 class="mb0"><%= pk.name %></h3>
-          <div class="amt"><%= util.tl(pk.price) %></div>
-          <p class="small muted mb0"><%= pk.description %></p>
-        </div>
-      <% }) %>
+  </aside>
+  <article class="lg-doc">
+    <p class="lg-ptitle"><%= siteName %> · <%= title %></p>
+    <div class="lg-meta">
+      <% if (doc.version) { %>
+        <span class="lg-chip"><%- util.icon('clock', 14) %> Yürürlük tarihi: <%= legalUpdated %></span>
+        <span class="lg-chip"><%- util.icon('file', 14) %> Sürüm <%= doc.version %></span>
+      <% } else { %>
+        <span class="lg-chip"><%- util.icon('clock', 14) %> Son güncelleme: <%= legalUpdated %></span>
+      <% } %>
+      <button type="button" class="lg-chip lg-print" onclick="window.print()"><%- util.icon('file', 14) %> Yazdır / PDF</button>
     </div>
-    <p class="small muted mt">Fiyatlara KDV dahildir. Kredi kartı ve banka kartıyla ödeme yapabilirsin, taksit seçenekleri ödeme sayfasında gösterilir.</p>
-    <a class="btn lg" href="/hizmet-ver">Hemen ilan ver</a>
-  <% } else { %>
-  <div class="card">
-  <% if (slug === 'nasil-calisir') { %>
-    <h3>Hizmet arayanlar için iki yol</h3>
-    <p><b>1. Teklif al:</b></p>
-    <ol>
-      <li>Hizmeti, şehrini ve işin detaylarını yazarak talep oluştur. Ücretsizdir.</li>
-      <li>Bölgendeki ustalar en fazla <%= maxQuotes %> fiyat teklifi gönderir.</li>
-      <li>Puanları ve yorumları karşılaştır, mesajlaşarak soru sor, beğendiğin teklifi kabul et. Bu iş <a href="/garanti">garanti</a> kapsamındadır.</li>
-    </ol>
-    <p><b>2. İlanlardan seç:</b> Ustaların fotoğraflı ilanlarını incele; telefonla ara, WhatsApp'tan yaz ya da site içinden mesaj gönder.</p>
-    <h3>Ustalar için</h3>
-    <ol>
-      <li><b>Teklif ver:</b> Kategori ve bölgene uyan talepleri panelinde gör. Her teklifin kategoriye göre küçük bir ücreti var; müşteri teklifini <%= refundHours %> saat içinde görmezse ücret otomatik iade edilir.</li>
-      <li><b>İlan aç:</b> Kendi hizmet ilanını yayınla<% if (free > 0) { %> (ilk ilan ücretsiz)<% } %>. Öne çıkan, vitrin ve yukarı taşı paketleriyle daha çok görün.</li>
-    </ol>
-    <a class="btn" href="/talep/yeni">Teklif al</a> <a class="btn secondary" href="/ara">İlanlara göz at</a> <a class="btn secondary" href="/reklam-paketleri">Usta fiyatları</a>
-  <% } else if (slug === 'garanti') { %>
-    <p><%= siteName %> üzerinden teklifini kabul ederek anlaştığın hizmet verenin, işi yaparken sana doğrudan verdiği maddi zararlar <b><%= util.tl(guaranteeLimit) %></b>'ye kadar garanti kapsamındadır.</p>
-    <h3>Kapsam</h3>
-    <ul>
-      <li>Hizmet sırasında eşyalarına veya evine verilen hasar</li>
-      <li>Ödeme yapıldığı halde işin hiç yapılmaması</li>
-      <li>Kabul edilen teklifte yazan işin yapılmaması</li>
-    </ul>
-    <h3>Kapsam dışı</h3>
-    <ul>
-      <li>Platform dışında anlaşılan işler</li>
-      <li>Hizmet verenin tavsiyesine aykırı kullanımdan doğan zararlar</li>
-      <li>Fiyat anlaşmazlıkları ve beğeni farkları</li>
-    </ul>
-    <h3>Nasıl başvurulur?</h3>
-    <p>İşin bitiminden itibaren 30 gün içinde fotoğraf ve açıklamayla <a href="/destek">destek sayfasından</a> başvur. Ekibimiz 2 iş günü içinde dönüş yapar.</p>
-    <p class="small muted">Bu metin örnek şablondur; yayına almadan önce hukuki danışmanınızla gözden geçirin.</p>
-  <% } else if (slug === 'hakkimizda') { %>
-    <p><%= siteName %>, hizmet arayanları usta ve firmalarla buluşturan bir platformdur: ister teklif al, ister ilanlardan seç.</p>
-    <p><%= company.name %><br><%= company.address %><br><%= company.phone %> · <%= company.email %></p>
-  <% } else if (slug === 'mesafeli-satis-sozlesmesi') { %>
-    <p class="small muted">Örnek şablondur; yayına almadan önce bir avukata kontrol ettirin.</p>
-    <h3>1. Taraflar</h3>
-    <p><b>Satıcı:</b> <%= company.name %>, <%= company.address %>, Vergi: <%= company.tax %>, <%= company.email %><br><b>Alıcı:</b> Platformda hizmet veren hesabıyla reklam paketi satın alan kişi veya firma.</p>
-    <h3>2. Konu</h3>
-    <p>Alıcının elektronik ortamda satın aldığı teklif bakiyesi ile ilan yayını ve reklam hizmetlerinin (standart yayın, öne çıkarma, vitrin, yukarı taşıma) satışı ve ifasına ilişkin hak ve yükümlülükler.</p>
-    <h3>3. Hizmetin ifası</h3>
-    <p>Hizmet, ödemenin onaylanmasıyla birlikte, ilan moderasyonu gerektiriyorsa onay sonrasında elektronik ortamda anında ifa edilir. Paket süresi ödeme anından başlar.</p>
-    <h3>4. Cayma hakkı</h3>
-    <p>Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi uyarınca, elektronik ortamda anında ifa edilen hizmetlerde cayma hakkı bulunmamaktadır. İade koşulları <a href="/iptal-iade">İptal ve İade</a> sayfasında belirtilmiştir.</p>
-    <h3>5. Uyuşmazlık</h3>
-    <p>Uyuşmazlıklarda Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.</p>
-  <% } else if (slug === 'iptal-iade') { %>
-    <p class="small muted">Örnek şablondur; yayına almadan önce bir avukata kontrol ettirin.</p>
-    <ul>
-      <li>Kullanılmaya başlanmış reklam paketleri iade edilmez.</li>
-      <li>Teklif bakiyesinin kullanılmamış kısmı, hesabını kapatman halinde talebin üzerine iade edilir.</li>
-      <li>Müşterinin görmediği teklif ücretleri sistem tarafından otomatik olarak bakiyene iade edilir.</li>
-      <li>İlanınız moderasyonda reddedilirse, ilgili yayın paketi bedeli talebiniz üzerine ödeme yönteminize iade edilir.</li>
-      <li>Teknik bir hata nedeniyle hizmet sağlanamazsa bedel iade edilir ya da süre uzatılır.</li>
-      <li>İade talepleri için: <%= company.email %>. İadeler 14 gün içinde kartınıza yansır.</li>
-    </ul>
-  <% } else if (slug === 'kullanim-kosullari') { %>
-    <p class="small muted">Örnek şablondur; yayına almadan önce bir avukata kontrol ettirin.</p>
-    <ol>
-      <li><%= siteName %> bir aracı bir platformdur; teklif ve ilanlarda belirtilen hizmetleri sağlamaz ve taraflar arasındaki anlaşmanın tarafı değildir.</li>
-      <li>İlan sahipleri, ilan içeriğinin doğruluğundan ve sundukları hizmetten sorumludur.</li>
-      <li>Yanıltıcı, yasa dışı ya da başkasına ait içerik barındıran ilanlar yayından kaldırılır, ücret iadesi yapılmaz.</li>
-      <li>Sahte yorum, spam ve kullanıcıları dolandırma girişimi hesap kapatma sebebidir.</li>
-    </ol>
-  <% } else if (slug === 'kvkk') { %>
-    <p class="small muted">Örnek şablondur; yayına almadan önce bir avukata kontrol ettirin.</p>
-    <p>6698 sayılı KVKK kapsamında ad soyad, e-posta, telefon, ilan ve mesaj içerikleriniz; hizmetin sunulması, ödeme işlemleri ve yasal yükümlülükler amacıyla işlenir. Kart bilgileriniz sistemimizde saklanmaz, doğrudan lisanslı ödeme kuruluşu tarafından işlenir.</p>
-    <p>Başvurular için: <%= company.email %></p>
-  <% } %>
-  </div>
-  <% } %>
+    <div class="lg-body"><%- body %></div>
+    <div class="lg-foot">
+      <span><%= company.name %><% if (company.tax) { %> · <%= company.tax %><% } %></span>
+      <span>Sorularınız için: <a href="/iletisim">İletişim</a></span>
+    </div>
+  </article>
 </div>
+<script>
+(function () {
+  var toc = document.getElementById('lgToc');
+  if (toc && window.matchMedia('(max-width:1000px)').matches) toc.removeAttribute('open');
+  var links = [].slice.call(document.querySelectorAll('.lg-toc a'));
+  if (!links.length) return;
+  links.forEach(function (a) { a.addEventListener('click', function () { if (window.matchMedia('(max-width:1000px)').matches && toc) toc.removeAttribute('open'); }); });
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  function spy() {
+    var cur = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top <= 140) cur = h; });
+    links.forEach(function (a) { a.classList.toggle('on', cur && a.getAttribute('href') === '#' + cur.id); });
+  }
+  var tick = false;
+  window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; spy(); }); } }, { passive: true });
+  spy();
+})();
+</script>
 <%- include('../partials/footer') %>

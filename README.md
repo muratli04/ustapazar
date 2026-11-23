@@ -1,126 +1,61 @@
-# UstaPazar: Teklif + İlan Hizmet Pazaryeri
+# ustada: Kıbrıs (KKTC) hizmet pazaryeri
 
-Tek uygulamada iki model bir arada:
+Müşteri iş talebi açar, bölgedeki **onaylı ustalar teklif verir**; ya da müşteri **usta sayfalarına ve ilanlarına** bakıp doğrudan ulaşır. Her ustanın kendi sayfası, iş fotoğrafları (portföy), yıldız/puan sistemi ve yorumları vardır. Gelir: teklif ücreti, ilan/reklam paketleri, kombo paketler.
 
-1. **Teklif al** (Armut modeli): Müşteri talep açar. Bölgedeki ustalar teklif başına ücret ödeyerek fiyat teklifi gönderir. Müşteri teklifleri karşılaştırır, birini seçer; iş garanti kapsamına girer.
-2. **İlanlardan seç** (ilan modeli): Ustalar fotoğraflı hizmet ilanı açar. Müşteri arar, telefon, WhatsApp ya da mesajla doğrudan ulaşır. Ustalar ilanlarını yayınlamak ve öne çıkarmak için reklam paketi satın alır.
+**Teknoloji:** Node.js 18+ (24 önerilir) · Express 5 · EJS · SQLite · multer · nodemailer
 
-Tek üyelik, tek usta profili, tek admin paneli ve ortak ödeme altyapısı kullanılır (iyzico, PayTR, demo).
-
-**Teknoloji:** Node.js 18+ · Express 5 · EJS · SQLite (better-sqlite3) · multer
-
-## Hızlı başlangıç
+## Geliştirme ortamı
 
 ```bash
-npm install
-cp .env.example .env     # SESSION_SECRET, BASE_URL ve ödeme anahtarları
-npm start                # http://localhost:3000
-npm test                 # iki model için uçtan uca testler
+npm install --ignore-scripts   # better-sqlite3 derlenemezse Node'un yerleşik node:sqlite'ı kullanılır
+npm run dev                    # http://localhost:3001  (demo veri, kodlar ekranda görünür)
+npm test                       # tüm uçtan uca testler
+npm run reset                  # demo veritabanını sıfırla (sunucu kapalıyken)
+npm run backup                 # veritabanı yedeği
 ```
 
-| Rol | E-posta | Şifre |
-|---|---|---|
-| Yönetici | admin@ustapazar.local | admin123 |
-| Müşteri | musteri@ustapazar.local | demo123 |
-| Usta (boya) | usta@ustapazar.local | demo123 |
-| Usta (temizlik) | temizlik@ustapazar.local | demo123 |
-| Usta (nakliyat) | nakliyat@ustapazar.local | demo123 |
+Demo hesaplar yalnızca geliştirmede yüklenir: `admin@ustapazar.local / admin123`, `musteri@ustapazar.local / demo123`, `usta@ustapazar.local / demo123`.
+**Canlıda demo hesap/veri oluşmaz** (`NODE_ENV=production`).
 
-> Yayına almadan önce admin şifresini değiştirin, demo hesapları askıya alın ve `SESSION_SECRET` olarak uzun, rastgele bir değer girin.
+## Canlıya alma kontrol listesi
 
-## Gelir kalemleri
+1. **Sunucu:** Linux VPS (Ubuntu), Node.js 20+, alan adı ve HTTPS (Nginx + Let's Encrypt ya da Cloudflare). Uygulama `127.0.0.1:3001`'de çalışır, Nginx `proxy_pass` eder.
+2. **`.env`:** `.env.example`'ı kopyalayın. Zorunlu: `NODE_ENV=production`, `SESSION_SECRET` (32+ karakter rastgele), `BASE_URL` (https), `TRUST_PROXY=1` (Nginx/Cloudflare arkasında), `ADMIN_EMAIL`. Güvensiz yapılandırmada uygulama **açılmayı reddeder**.
+3. **İlk yönetici:** `ADMIN_EMAIL` (+ isteğe bağlı `ADMIN_PASSWORD`, en az 12 karakter) verip başlatın. Şifre verilmezse rastgele geçici şifre açılış günlüğünde **bir kez** yazılır; girişte değiştirin.
+4. **Doğrulama kodu kanalı (zorunlu önerilir):** `SMTP_*` (e-posta) ve/veya `SMS_PROVIDER`. Bu olmadan e-posta doğrulama, kodla giriş, şifre sıfırlama ve **yönetici iki adımlı girişi kapalı** kalır (uygulama bunu açılışta uyarır). Admin › Güvenlik günlüğü sayfası aktif kanalı gösterir.
+5. **Ödeme:** Canlıda sahte "demo" ödeme kapalıdır. Admin › Ayarlar'da banka adı/IBAN girin: **Havale/EFT** yöntemi açılır, ustalar havale yapıp bildirir, siz Admin › Siparişler'den onaylarsınız. Kart ödemesi için iyzico veya PayTR anahtarlarını girin (bu sağlayıcılar Türkiye'de kayıtlı firma ister; KKTC'de sanal POS için bankanızla görüşün. `src/payments/` içinde yeni sağlayıcı eklemek kolaydır).
+6. **Yasal metinler:** Admin › Ayarlar'da firma ünvanı, adres, vergi/sicil no, e-posta ve telefonu doldurun. Sitedeki sözleşme ve politika metinleri (`views/public/legal/`) genel şablondur: **yayından önce bir avukata kontrol ettirin.** Metin değişince `legal_updated` tarihini güncelleyin.
+7. **Süreç yönetimi:** `pm2 start src/app.js --name ustada` ya da systemd. İzleme: `GET /healthz`.
+8. **Yedek:** Veritabanı canlıda **her gün otomatik** yedeklenir (`data/backups`, son 14). Ayrıca `data/uploads` klasörünü (fotoğraflar) ve yedekleri sunucu dışına kopyalayın (`rsync`, `rclone`).
+9. **Ayarlar:** Admin › Ayarlar: ücretsiz teklif sayısı, ilan onayı, garanti limiti, KDV. Admin › Reklam paketleri: fiyatlar ve kombo paketler.
 
-| Kalem | Nasıl | Ayar |
-|---|---|---|
-| **Teklif ücreti** | Usta bir talebe teklif verince teklif bakiyesinden düşer (kategoriye göre) | Admin › Kategoriler |
-| **Teklif bakiyesi yükleme** | Usta bakiyesini kartla yükler (250, 500, 1.000 ya da 2.500 TL) | `src/routes/payment.js` |
-| **İlan yayını** | Standart ilan, 30 veya 90 gün (ilk ilan ücretsiz) | Admin › Reklam paketleri |
-| **Öne çıkan / Vitrin / Yukarı taşı** | Aramalarda en üstte, ana sayfa vitrini, listede başa çıkma | Admin › Reklam paketleri |
-
-Ustayı korumak için: müşteri teklifi belirlenen sürede (varsayılan 72 saat) görmezse ya da talebi iptal ederse teklif ücreti **otomatik iade** edilir.
-
-## Ödeme sistemi (`src/payments/`)
-
-| Sağlayıcı | Akış | Doğrulama |
-|---|---|---|
-| Demo | Sahte kart sayfası (`4242 4242 4242 4242` başarılı) | Test amaçlı, tahsilat yapmaz |
-| iyzico | Checkout Form, dönüş adresi `/odeme/iyzico/callback` | Token ile sonuç iyzico'dan sorgulanır, sipariş kodu ve tutar kontrol edilir |
-| PayTR | iFrame, bildirim adresi `/odeme/paytr/bildirim` | HMAC imza kontrolü, cevap olarak "OK" döner |
-
-- Aktif sağlayıcı **Admin › Ayarlar & ödeme** sayfasından seçilir. API anahtarları `.env` dosyasında tutulur.
-- Kart bilgisi bu sunucuya hiç gelmez.
-- Sipariş işleme idempotenttir: aynı bildirim iki kez gelse de bakiye ya da paket bir kez yüklenir.
-- Ödenen her sipariş için KDV ayrıştırmalı makbuz sayfası vardır.
-
-**Canlıya geçiş:**
-1. iyzico ya da PayTR'ye üye işyeri başvurusu yapın. Mesafeli satış sözleşmesi ve iptal-iade sayfaları sitede hazır.
-2. Anahtarları `.env` dosyasına yazın ve önce test ortamında deneyin.
-3. PayTR kullanıyorsanız panelde Bildirim URL olarak `https://alanadiniz.com/odeme/paytr/bildirim` girin.
-4. `BASE_URL` değerini sitenin HTTPS adresi yapın, uygulamayı yeniden başlatın ve sağlayıcıyı Admin › Ayarlar'dan seçin.
-
-## Özellikler
-
-**Müşteri**
-- Talep oluşturma (formu doldururken üye olunabilir), gelen teklifleri karşılaştırma, teklif kabulü, işi tamamlama, puan verme
-- İlan arama: kategori, şehir, ilçe, kelime ve sıralama ile
-- İlan sayfasında fotoğraf galerisi, "Telefonu göster", WhatsApp, mesaj
-- Favoriler, ilan şikayeti, destek ve garanti başvurusu
-- Kategori sayfalarında hem ilanlar hem "ücretsiz teklif al" seçeneği, gerçek tekliflerden fiyat aralığı ve yorumlar
-
-**Usta (`/pro`)**
-- **Talepler:** bölgesine uyan talepler, ücretli teklif, teklif mesajları, teklif bakiyesi
-- **İlanlar (`/pro/ilanlar`):**
-  - İlan oluşturma, 8 fotoğrafa kadar yükleme (dosyanın gerçekten resim olduğu kontrol edilir)
-  - Hizmet verilen ilçeler, paket satın alma
-  - Görüntülenme, telefon tıklaması ve mesaj istatistikleri
-- Ortak profil (kategoriler, şehirler, WhatsApp), yorumlara cevap, sipariş ve makbuzlar
-
-**Admin (`/admin`)**
-- Gelir paneli: teklif ücretleri ve reklam satışları ayrı ayrı
-- Talepler ve teklifler, ilan moderasyonu (onay, gerekçeli red, hediye süre ya da reklam tanımlama)
-- Siparişler (iade ve elle onay), teklif bakiyesi hareketleri, reklam paketleri, kategori bazında teklif ücretleri
-- Kullanıcılar (onay, askıya alma, manuel bakiye), şehirler, yorum moderasyonu, ilan şikayetleri, destek talepleri, ayarlar
-
-**Güvenlik ve SEO**
-- bcrypt, CSRF (fotoğraf yüklenen formlar dahil), oturum yenileme, giriş denemesi limiti, rol bazlı yetki
-- `/istanbul/kadikoy/boya-badana` gibi sayfalar, `/ilan/12/slug` adresleri, sitemap ve robots.txt
-
-## Klasör yapısı
-
-```
-src/
-  app.js, db.js, seed.js, middleware.js, util.js
-  services.js           teklif kuralları (ücret, iade, eşleşme)
-  listings.js           ilan arama ve sıralama
-  payments/             index.js, demo.js, iyzico.js, paytr.js
-  routes/
-    public.js           ana sayfa, arama, kategori, ilan ve usta sayfaları
-    auth.js             giriş, kayıt, hesap
-    customer.js         talepler (müşteri)
-    provider.js         talepler, teklifler, bakiye, profil (usta)
-    provider-listings.js  ilanlar ve paketler (usta)
-    listings.js         ilan etkileşimleri: telefon, mesaj, favori, şikayet
-    payment.js          ödeme akışları ve callback'ler
-    messages.js         teklif mesajları
-    admin.js
-views/  public/  test/
-data/                   veritabanı ve fotoğraflar (git'e girmez)
+### Nginx örneği
+```nginx
+server {
+  server_name www.ornek.com;
+  client_max_body_size 8m;
+  location / { proxy_pass http://127.0.0.1:3001; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header X-Forwarded-Proto $scheme; }
+}
 ```
 
-## Yayına alma
+## Güvenlik özeti
 
-```bash
-npm ci --omit=dev
-cp .env.example .env && nano .env
-npm i -g pm2 && pm2 start src/app.js --name ustapazar && pm2 save
+- **Giriş:** bcrypt (maliyet 12), şifre politikası (8+ karakter, harf+rakam, yaygın şifre engeli; yönetici 12+), hesap kilidi (8 hatalı denemede 15 dk), IP ve hesap bazlı hız sınırı, kullanıcı sızdırmayan hata mesajları, giriş sonrası oturum yenileme.
+- **OTP:** 6 haneli kriptografik kod, yalnızca HMAC saklanır, 10 dk geçerli, 5 deneme, 60 sn bekleme, saatlik/günlük gönderim sınırı. Kullanım: kayıt sonrası e-posta doğrulama, kodla (şifresiz) giriş, şifre sıfırlama, yönetici zorunlu ve kullanıcı isteğe bağlı iki adımlı doğrulama.
+- **Oturum:** HttpOnly + SameSite + Secure çerez, 14 gün, şifre değişince/sıfırlanınca diğer oturumlar kapanır.
+- **İstek:** CSRF jetonu, CSP ve diğer güvenlik başlıkları, HSTS (canlıda), genel ve POST hız sınırları, yükleme doğrulaması (içerik imzası kontrolü, SVG yüklenemez), `/uploads` sandbox.
+- **İçerik filtresi:** mesaj, yorum, talep, ilan ve profil metinleri yayından önce taranır: telefon/e-posta/link/WhatsApp yönlendirmesi (teklif aşamasında), küfür, tehdit. Engellenenler Admin › Mesaj filtresi'nde; tekrarlayanlar geçici susturulur.
+- **Kayıt:** denetim günlüğü (giriş, kod, şifre, yönetici işlemleri), sözleşme onayı kaydı (kullanıcı, sürüm, IP, tarih).
+- **Doğrulanmamış hesap:** talebi ustalara gösterilmez, yazma işlemleri kapalıdır.
+
+## Yapı
+
 ```
-
-Nginx reverse proxy ve Let's Encrypt SSL kullanın; ödeme sağlayıcıları HTTPS ister. `data/` klasörünü düzenli olarak yedekleyin.
-
-## Yol haritası
-
-- E-arşiv fatura entegrasyonu, SMS doğrulama, e-posta ve SMS bildirimleri
-- Kategoriye özel talep soruları, talebe fotoğraf ekleme
-- Abonelik paketleri, indirim kuponları, fotoğrafların küçültülmesi
-
-> Sözleşme, KVKK ve garanti metinleri örnek şablondur; yayından önce bir avukata kontrol ettirin.
+src/app.js          Uygulama, güvenlik başlıkları, yönlendirme
+src/routes/         auth (giriş/OTP/kayıt), public, provider*, customer, admin, payment, messages
+src/filter.js       İçerik filtresi        src/otp.js, delivery.js   Kod üretimi ve gönderimi
+src/security.js     Denetim, şifre politikası, hız sınırı   src/migrate.js  Şema göçleri ve paket kataloğu
+src/payments/       Havale, iyzico, PayTR, demo (yalnızca geliştirme)
+views/, public/     EJS görünümleri, CSS/JS, logo ve simgeler (public/img)
+test/               smoke, listings, provider-page, legal, filter, filter-routes, auth, packages
+```

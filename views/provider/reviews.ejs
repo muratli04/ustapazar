@@ -1,20 +1,37 @@
 <%- include('../partials/header') %>
+<% const vis = rows.filter(r => r.is_visible); const avg = vis.length ? vis.reduce((a, r) => a + r.rating, 0) / vis.length : 0;
+   const dist = [5, 4, 3, 2, 1].map(n => [n, vis.filter(r => r.rating === n).length]); %>
 <div class="wrap medium">
-  <h1>Yorumlarım</h1>
-  <div class="card">
-    <% if (!rows.length) { %><p class="center muted">Henüz yorum yok. İşini bitirdiğin müşterilerden değerlendirme istemeyi unutma.</p><% } %>
-    <% rows.forEach(r => { %>
-      <div class="list-item" style="display:block">
-        <div><span class="stars"><%= util.stars(r.rating) %></span> <b><%= r.customer_name %></b> · <span class="muted small"><%= r.cat_name %> · <%= r.created_at.slice(0, 10) %></span>
-          <% if (!r.is_visible) { %><span class="badge cancelled">Gizlendi</span><% } %></div>
-        <p><%= r.comment || '' %></p>
-        <form method="post" action="/pro/yorumlar/<%= r.id %>/cevap" style="display:flex;gap:8px">
-          <%- include('../partials/csrf') %>
-          <input type="text" name="reply" value="<%= r.reply || '' %>" placeholder="Yoruma herkese açık cevap yaz…" maxlength="1000">
-          <button class="btn secondary sm">Kaydet</button>
-        </form>
+  <%- include('../partials/panel-head', { ttl: 'Yorumlarım', sub: 'Müşterilerin sana verdiği puanlar. Yorumlara herkese açık cevap yazabilirsin.' }) %>
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'star', ttl: 'Henüz yorum yok', txt: 'İşini bitirdiğin müşterilerden değerlendirme istemeyi unutma. İyi yorumlar sayfanı arama sonuçlarında öne çıkarır.', cta: ['Sayfamı gör', '/usta/' + user.id] }) %></div>
+  <% } else { %>
+    <section class="card rv-sum">
+      <div class="rv-big"><b><%= avg ? avg.toFixed(1) : '-' %></b><div><%- util.rs(avg) %></div><span><%= vis.length %> yorum</span></div>
+      <div class="rv-bars">
+        <% dist.forEach(([n, c]) => { %><div><span><%= n %> <%- util.icon('star', 12) %></span><i><u style="width:<%= vis.length ? Math.round(c * 100 / vis.length) : 0 %>%"></u></i><em><%= c %></em></div><% }) %>
       </div>
-    <% }) %>
-  </div>
+    </section>
+    <div class="rv-list">
+      <% rows.forEach(r => { %>
+        <article class="card rvc">
+          <header>
+            <span class="av-sq sm"><%= util.initials(r.customer_name) %></span>
+            <div><b><%= r.customer_name %></b><div class="small muted"><%= r.cat_name || '' %> · <%= r.created_at.slice(0, 10) %></div></div>
+            <div class="rv-st"><%- util.rs(r.rating) %><% if (!r.is_visible) { %> <span class="badge cancelled">Gizlendi</span><% } %></div>
+          </header>
+          <% if (r.comment) { %><p class="rv-c"><%= r.comment %></p><% } else { %><p class="rv-c muted">Yazılı yorum bırakılmamış.</p><% } %>
+          <form method="post" action="/pro/yorumlar/<%= r.id %>/cevap" class="rv-reply" data-once>
+            <%- include('../partials/csrf') %>
+            <label for="rp<%= r.id %>"><%= r.reply ? 'Cevabın (herkese açık)' : 'Cevap yaz' %></label>
+            <div class="inline-fld">
+              <input id="rp<%= r.id %>" type="text" name="reply" value="<%= r.reply || '' %>" placeholder="Yoruma herkese açık cevap yaz…" maxlength="1000">
+              <button class="btn secondary sm">Kaydet</button>
+            </div>
+          </form>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
 </div>
 <%- include('../partials/footer') %>

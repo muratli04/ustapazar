@@ -1,19 +1,20 @@
 </main>
-<footer class="foot">
+<footer class="foot" style="--fcy:url('<%= util.img(util.cy('lefke'), 1800) %>')">
   <div class="wrap cols">
     <div>
-      <a class="logo" href="/" style="color:var(--ink)"><span class="dot">U</span><%= siteName %></a>
-      <p>İhtiyacını anlat, ustalar sana teklif versin ya da ilanları incele, beğendiğin ustaya doğrudan ulaş.</p>
+      <%- include('logo') %>
+      <p>Kıbrıs'ın usta rehberi. İşini anlat, ustalar teklif versin; iş fotoğraflarına ve gerçek yorumlara bakarak güvenle seç.</p>
     </div>
-    <div><b>Hizmet alanlar</b><a href="/talep/yeni">Ücretsiz teklif al</a><a href="/ara">Usta ilanları</a><a href="/hizmetler">Tüm hizmetler</a><a href="/nasil-calisir">Nasıl çalışır?</a><a href="/garanti">Garanti</a></div>
+    <div><b>Hizmet alanlar</b><a href="/talep/yeni">Ücretsiz teklif al</a><a href="/ustalar">Tüm ustalar</a><a href="/ara">Usta ilanları</a><a href="/hizmetler">Tüm hizmetler</a><a href="/nasil-calisir">Nasıl çalışır?</a><a href="/garanti">Garanti</a></div>
     <div><b>Ustalar</b><a href="/hizmet-ver">Kayıt ol</a><a href="/reklam-paketleri">Fiyatlar ve paketler</a><a href="/giris">Giriş yap</a></div>
-    <div><b>Kurumsal</b><a href="/hakkimizda">Hakkımızda</a><a href="/kullanim-kosullari">Kullanım koşulları</a><a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a><a href="/iptal-iade">İptal ve iade</a><a href="/kvkk">KVKK</a></div>
+    <div><b>Kurumsal</b><a href="/hakkimizda">Hakkımızda</a><a href="/sss">Sık sorulan sorular</a><a href="/iletisim">İletişim</a><a href="/kullanim-kosullari">Kullanım koşulları</a><a href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a><a href="/iptal-iade">İptal ve iade</a><a href="/kvkk">Gizlilik ve kişisel veriler</a><a href="/cerez-politikasi">Çerez politikası</a><a href="/topluluk-kurallari">Topluluk kuralları</a></div>
   </div>
   <div class="wrap small" style="margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
     <span>© <%= new Date().getFullYear() %> <%= siteName %></span>
-    <span>🔒 Ödemeler lisanslı ödeme kuruluşu altyapısıyla, 256-bit SSL üzerinden alınır.</span>
+    <span>📍 Lefkoşa · Girne · Gazimağusa · Güzelyurt · İskele · Lefke</span>
   </div>
 </footer>
 <script src="/static/app.js"></script>
+<script src="/static/i18n.js" defer></script>
 </body>
 </html>

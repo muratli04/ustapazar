@@ -1,26 +1,24 @@
 <%- include('../partials/header') %>
 <div class="wrap medium">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-    <h1 class="mb0">Taleplerim</h1>
-    <a class="btn" href="/talep/yeni">+ Yeni talep</a>
-  </div>
-  <div class="card mt">
-    <% if (!rows.length) { %>
-      <p class="center muted">Henüz talebin yok. <a href="/talep/yeni">İlk talebini oluştur</a>, dakikalar içinde teklif gelsin.</p>
-    <% } %>
-    <% rows.forEach(r => { %>
-      <div class="list-item">
-        <div>
-          <a href="/talep/<%= r.id %>"><b><%= r.cat_name %></b></a> · <span class="muted"><%= r.city_name %></span>
-          <div class="small muted"><%= r.details.slice(0, 110) %><%= r.details.length > 110 ? '…' : '' %></div>
-          <div class="small muted">#<%= r.id %> · <%= r.created_at %></div>
-        </div>
-        <div style="text-align:right">
-          <span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span>
-          <div class="small mt" style="margin-top:6px"><b><%= r.quote_count %></b> teklif<% if (r.new_count) { %> · <span style="color:var(--brand)"><%= r.new_count %> yeni</span><% } %></div>
-        </div>
-      </div>
-    <% }) %>
-  </div>
+  <%- include('../partials/panel-head', { ttl: 'Taleplerim', sub: 'Açtığın talepler ve gelen teklifler. Karşılaştır, beğendiğini seç.', actions: [['Yeni talep', '/talep/yeni', 'accent', 'plus']] }) %>
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'inbox', ttl: 'Henüz talebin yok', txt: 'İşini birkaç cümleyle anlat, bölgendeki ustalar dakikalar içinde teklif göndersin. Ücretsiz ve seçme zorunluluğu yok.', cta: ['İlk talebini oluştur', '/talep/yeni'], cta2: ['Ustaları keşfet', '/ustalar'] }) %></div>
+  <% } else { %>
+    <div class="req-list">
+      <% rows.forEach(r => { %>
+        <a class="card req link" href="/talep/<%= r.id %>">
+          <div class="req-bd">
+            <div class="req-t"><b><%= r.cat_name %></b><span class="muted"> · <%= r.city_name %></span></div>
+            <p><%= r.details.slice(0, 120) %><%= r.details.length > 120 ? '…' : '' %></p>
+            <div class="small muted">#<%= r.id %> · <%= r.created_at %></div>
+          </div>
+          <div class="req-side">
+            <span class="badge <%= r.status %>"><%= util.STATUS_TR[r.status] %></span>
+            <div class="small"><b><%= r.quote_count %></b> teklif<% if (r.new_count) { %> · <span class="new-q"><%= r.new_count %> yeni</span><% } %></div>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
 </div>
 <%- include('../partials/footer') %>

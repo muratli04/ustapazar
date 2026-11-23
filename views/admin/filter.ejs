@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+<%
+  const I = util.icon;
+  const R = { phone: 'Telefon', email: 'E-posta', link: 'Link', social: 'Sosyal medya yönlendirme', profanity: 'Küfür / hakaret', threat: 'Tehdit' };
+  const C = { quote: 'Teklif aşaması', quote_accepted: 'Teklif kabul edildi', direct: 'Doğrudan mesaj', public: 'Yorum / profil / ilan' };
+%>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Mesaj filtresi</h1>
+    <p class="muted">Tüm mesajlar, yorumlar, talep metinleri, ilan ve profil yazıları yayınlanmadan önce otomatik denetlenir. Engellenen içerik gönderilmez, kullanıcıya nedeni söylenir ve buraya kaydedilir. 24 saatte 5 engelde kullanıcının mesaj gönderimi 1 saat kısıtlanır.</p>
+
+    <div class="ed-summary">
+      <% Object.keys(R).slice(0, 4).forEach(k => { %><div><b><%= byReason[k] || 0 %></b><span><%= R[k] %> (7 gün)</span></div><% }) %>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:18px">
+      <div class="card">
+        <h3>Kurallar</h3>
+        <ul class="small" style="padding-left:18px;margin:0">
+          <li><b>Teklif aşaması</b> ve <b>yorum/profil/ilan</b>: telefon, e-posta, link, WhatsApp/Instagram yönlendirmesi, küfür ve tehdit engellenir.</li>
+          <li><b>Teklif kabul edildikten sonra</b>: iletişim bilgisi serbest; link, küfür ve tehdit yine engelli.</li>
+          <li><b>Doğrudan mesaj</b> (ilan/usta sayfasından): link, küfür ve tehdit engelli. İletişim bilgisi aşağıdaki ayara bağlı.</li>
+        </ul>
+        <form method="post" action="/admin/filtre/ayar" style="margin-top:12px">
+          <%- include('../partials/csrf') %>
+          <label class="check"><input type="checkbox" name="direct_contact" value="1" <%= directContact ? 'checked' : '' %>> <span>Doğrudan mesajlarda telefon/e-posta paylaşımına izin ver <span class="muted small">(ustanın telefonu ilanında zaten görünür)</span></span></label>
+          <button class="btn sm mt">Kaydet</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Bu hafta en çok engellenenler</h3>
+        <% if (!top.length) { %><p class="muted small mb0">Kayıt yok.</p><% } %>
+        <% top.forEach(t => { %>
+          <div class="list-item"><div><a href="/admin/kullanicilar/<%= t.id %>"><b><%= t.name %></b></a><div class="small muted"><%= t.email %> · son: <%= t.last %></div></div><span class="badge rejected"><%= t.n %> engel</span></div>
+        <% }) %>
+      </div>
+    </div>
+
+    <h2>Engellenen içerikler</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Zaman</th><th>Kullanıcı</th><th>Alan</th><th>Neden</th><th>İçerik</th></tr>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td class="small"><%= r.created_at %></td>
+            <td class="small"><% if (r.user_id) { %><a href="/admin/kullanicilar/<%= r.user_id %>"><%= r.name || ('#' + r.user_id) %></a><% } else { %>misafir<% } %></td>
+            <td class="small"><%= C[r.context] || r.context %></td>
+            <td class="small"><% r.reasons.split(',').forEach(x => { %><span class="badge rejected"><%= R[x] || x %></span> <% }) %></td>
+            <td class="small" style="max-width:340px;overflow-wrap:anywhere"><%= r.excerpt %></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="5" class="muted center">Henüz engellenen içerik yok.</td></tr><% } %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
