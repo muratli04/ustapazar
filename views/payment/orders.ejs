@@ -1,5 +1,5 @@
 <%- include('../partials/header') %>
-<% const ptype = { topup: 'Bakiye yükleme', bundle: 'Kombo paket', listing: 'İlan yayını', featured: 'Öne çıkarma', showcase: 'Ana sayfa vitrini', bump: 'Yukarı taşı' }; %>
+<% const ptype = { topup: 'Bakiye yükleme', bundle: 'Kombo paket', listing: 'İlan yayını', featured: 'Öne çıkarma', showcase: 'Ana sayfa vitrini', bump: 'Yukarı taşı', booking_plan: 'Randevu planı' }; %>
 <div class="wrap">
   <%- include('../partials/panel-head', { ttl: 'Siparişlerim', sub: 'Kartla yaptığın tüm ödemeler ve makbuzların.', actions: [['Bakiye yükle', '/pro/bakiye', 'secondary', 'wallet']] }) %>
   <% if (!rows.length) { %>

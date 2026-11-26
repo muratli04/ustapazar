@@ -1,5 +1,4 @@
 <%- include('../partials/header') %>
-<link rel="stylesheet" href="/static/legal.css">
 <%- include('../partials/phero', { cyKey: 'girne', kicker: 'İletişim', ttl: 'Bize ulaş', sub: 'Sorun, öneri ya da iş birliği: mesajını bırak, en geç 2 iş günü içinde dönüş yapalım.', crumbs: [['İletişim']] }) %>
 <div class="wrap lg-wide">
   <div class="ct-layout">
@@ -24,18 +23,18 @@
     </form>
 
     <aside class="ct-side">
-      <div class="ct-card"><div class="vi"><%- util.icon('chat', 20) %></div><div><b>E-posta</b><a href="mailto:<%= company.email %>"><%= company.email %></a></div></div>
+      <% if (company.email) { %><div class="ct-card"><div class="vi"><%- util.icon('chat', 20) %></div><div><b>E-posta</b><a href="mailto:<%= company.email %>"><%= company.email %></a></div></div><% } %>
       <% if (company.phone) { %><div class="ct-card"><div class="vi"><%- util.icon('phone', 20) %></div><div><b>Telefon</b><a href="tel:<%= company.phone.replace(/[^+\d]/g, '') %>"><%= company.phone %></a></div></div><% } %>
       <div class="ct-card"><div class="vi"><%- util.icon('pin', 20) %></div><div><b>Adres</b><span><%= company.name %><br><%= company.fullAddress %></span></div></div>
       <div class="ct-card"><div class="vi"><%- util.icon('clock', 20) %></div><div><b>Yanıt süresi</b><span>2 iş günü içinde</span></div></div>
       <div class="ct-support">
         <% if (user) { %>
-          <h3>Destek ve garanti başvurusu</h3>
-          <p>Bir talebinle ilgili sorun, garanti başvurusu ya da şikayet için destek sayfasını kullan; başvurunu hesabından takip edebilirsin.</p>
+          <h3>Destek başvurusu</h3>
+          <p>Bir talebinle ilgili sorun ya da şikayet için destek sayfasını kullan; başvurunu hesabından takip edebilirsin.</p>
           <a class="btn" href="/destek">Destek sayfasına git</a>
         <% } else { %>
           <h3>Hesabın var mı?</h3>
-          <p>Giriş yaparsan destek ve garanti başvurunu hesabından yapıp takip edebilirsin.</p>
+          <p>Giriş yaparsan destek başvurunu hesabından yapıp takip edebilirsin.</p>
           <a class="btn" href="/giris">Giriş yap</a>
         <% } %>
       </div>

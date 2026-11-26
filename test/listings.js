@@ -16,6 +16,7 @@ process.env.PAYTR_MERCHANT_KEY = 'testkey';
 process.env.PAYTR_MERCHANT_SALT = 'testsalt';
 
 const app = require('../src/app');
+require('../src/db').setSetting('guarantee_limit', '10000'); // garanti sayfası açıkken sınanır (varsayılan kapalı)
 const { db } = require('../src/db');
 const pay = require('../src/payments');
 

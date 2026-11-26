@@ -1,6 +1,6 @@
 <%- include('../partials/header') %>
 <div class="wrap medium">
-  <%- include('../partials/panel-head', { ttl: 'Destek ve garanti başvurusu', sub: 'Bir sorun mu yaşadın? Bize yaz, en kısa sürede dönüş yapalım.' }) %>
+  <%- include('../partials/panel-head', { ttl: guaranteeLimit > 0 ? 'Destek ve garanti başvurusu' : 'Destek', sub: 'Bir sorun mu yaşadın? Bize yaz, en kısa sürede dönüş yapalım.' }) %>
   <section class="card">
     <form method="post" action="/destek" data-once>
       <%- include('../partials/csrf') %>
@@ -13,7 +13,7 @@
       <% } %>
       <div class="fld"><label for="s-sub">Konu <i class="rq" aria-hidden="true">*</i></label>
       <select id="s-sub" name="subject">
-        <% ['Garanti başvurusu (hasar / eksik iş)', 'Hizmet veren şikayeti', 'Ödeme / bakiye', 'Hesap sorunu', 'Öneri', 'Diğer'].forEach(s => { %><option><%= s %></option><% }) %>
+        <% [...(guaranteeLimit > 0 ? ['Garanti başvurusu (hasar / eksik iş)'] : []), 'Hizmet veren şikayeti', 'Ödeme / bakiye', 'Hesap sorunu', 'Öneri', 'Diğer'].forEach(s => { %><option><%= s %></option><% }) %>
       </select></div>
       <div class="fld"><label for="s-body">Açıklama <i class="rq" aria-hidden="true">*</i></label>
       <textarea id="s-body" name="body" required minlength="10" placeholder="Yaşadığın sorunu tarih ve detaylarıyla anlat."></textarea>

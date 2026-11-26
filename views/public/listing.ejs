@@ -30,9 +30,9 @@
         <p class="desc"><%= l.description %></p>
         <div class="lm-actions">
           <% if (user) { %>
-            <form method="post" action="/ilan/<%= l.id %>/favori" class="inline"><%- include('../partials/csrf') %><button class="btn secondary sm"><%= fav ? '♥ Favorilerde' : '♡ Favorilere ekle' %></button></form>
+            <form method="post" action="/ilan/<%= l.id %>/favori" class="inline"><%- include('../partials/csrf') %><button class="btn secondary sm"><%= fav ? 'Favorilerde' : 'Favorilere ekle' %></button></form>
           <% } %>
-          <details class="small"><summary class="btn ghost sm" style="list-style:none">⚑ İlanı şikayet et</summary>
+          <details class="small"><summary class="btn ghost sm" style="list-style:none">İlanı şikayet et</summary>
             <form method="post" action="/ilan/<%= l.id %>/sikayet" style="margin-top:8px">
               <%- include('../partials/csrf') %>
               <select name="reason"><option>Yanıltıcı bilgi</option><option>Dolandırıcılık şüphesi</option><option>Uygunsuz içerik</option><option>Ulaşılamıyor</option><option>Diğer</option></select>

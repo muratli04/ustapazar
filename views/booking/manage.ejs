@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; let sids = []; try { sids = JSON.parse(a.service_ids || '[]'); } catch (e) { sids = []; } sids = sids.map(Number).filter(Boolean); if (!sids.length) sids = [Number(a.service_id)]; const live = ['pending', 'confirmed'].includes(a.status);
+   const d = a.start_at.slice(0, 10).split('-'); %>
+<div class="wrap medium bk-manage">
+  <div class="bk-card">
+    <div class="bk-ok">
+      <% if (a.status === 'cancelled') { %><div class="tick bad"><%- I('x', 30) %></div><h1>Randevu iptal edildi</h1>
+      <% } else if (a.status === 'pending') { %><div class="tick wait"><%- I('clock', 30) %></div><h1>Onay bekleniyor</h1><p class="muted">İşletme randevunu onaylayınca haber verilecek. Bu sayfayı kaydet.</p>
+      <% } else if (a.status === 'confirmed') { %><div class="tick"><%- I('check', 30) %></div><h1>Randevun onaylandı</h1>
+      <% } else { %><div class="tick"><%- I('calendar', 28) %></div><h1><%= statusLabel[a.status] %></h1><% } %>
+    </div>
+    <div class="bk-code"><span>Randevu kodu</span><b class="notranslate" translate="no"><%= a.code.slice(0, 6).toUpperCase() %></b></div>
+    <dl class="bk-kv">
+      <dt>İşletme</dt><dd><a href="/randevu/<%= a.slug %>"><%= a.biz_title || a.business_name %></a></dd>
+      <dt>Hizmet</dt><dd><%= a.service_name %><% if (a.price != null) { %> · <%= util.tl(a.price) %><% } %></dd>
+      <dt>Tarih</dt><dd><%= d[2] %>.<%= d[1] %>.<%= d[0] %> · <%= a.start_at.slice(11, 16) %> – <%= a.end_at.slice(11, 16) %></dd>
+      <% if (a.location_type === 'customer') { %><dt>Hizmet yeri</dt><dd>Senin adresin: <%= a.customer_address %></dd><% } %>
+      <dt>Kişi</dt><dd><%= a.staff_name %></dd>
+      <% if (a.address) { %><dt>Adres</dt><dd><%= a.address %></dd><% } %>
+      <dt>Ad</dt><dd><%= a.customer_name %></dd>
+    </dl>
+    <% if (live) { %>
+      <div class="bk-acts"><a class="btn secondary" href="/randevu/r/<%= a.code %>/takvim.ics"><%- I('calendar', 16) %> Takvime ekle</a>
+      <% if (canChange) { %>
+        <details class="bk-resched"><summary class="btn secondary">Randevuyu ertele</summary>
+          <form method="post" action="/randevu/r/<%= a.code %>/ertele" id="rs" data-once>
+            <%- include('../partials/csrf') %>
+            <input type="hidden" name="tarih" id="rs-t"><input type="hidden" name="saat" id="rs-s">
+            <div class="bk-days" id="rs-days"></div><div class="bk-slots" id="rs-slots"></div>
+            <button class="btn" id="rs-go" disabled>Yeni saate taşı</button>
+          </form>
+        </details>
+        <form method="post" action="/randevu/r/<%= a.code %>/iptal" data-confirm="Randevunu iptal etmek istediğine emin misin?" class="bk-cancel"><%- include('../partials/csrf') %><button class="btn danger">Randevuyu iptal et</button></form>
+      <% } else { %><p class="small muted bk-note">Randevuya <%= a.cancel_hours %> saatten az kaldığı için online değişiklik yapılamaz. Lütfen işletmeyi arayın.</p><% } %>
+      </div>
+    <% } %>
+    <p class="small muted bk-note">Bu sayfanın bağlantısı sana özeldir; başkalarıyla paylaşma.</p>
+  </div>
+</div>
+<% if (live && canChange) { %>
+<script>
+(function () {
+  var base = '/randevu/<%= a.slug %>', det = document.querySelector('details'), loaded = false;
+  var WD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  var q = 'hizmet=<%= sids.join(',') %>&calisan=<%= a.staff_id %>';
+  var days = document.getElementById('rs-days'), slots = document.getElementById('rs-slots'), t = document.getElementById('rs-t'), s = document.getElementById('rs-s'), go = document.getElementById('rs-go');
+  det.addEventListener('toggle', function () {
+    if (!det.open || loaded) return; loaded = true;
+    fetch(base + '/gunler?' + q).then(function (r) { return r.json(); }).then(function (j) {
+      (j.dates || []).slice(0, 30).forEach(function (d) {
+        var dt = new Date(d + 'T00:00:00'), b = document.createElement('button'); b.type = 'button'; b.className = 'bk-day';
+        b.innerHTML = '<small>' + WD[dt.getDay()] + '</small><b>' + dt.getDate() + '</b><small>' + MON[dt.getMonth()] + '</small>';
+        b.onclick = function () {
+          days.querySelectorAll('.bk-day').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); t.value = d; s.value = ''; go.disabled = true; slots.innerHTML = '';
+          fetch(base + '/musait?' + q + '&tarih=' + d).then(function (r) { return r.json(); }).then(function (k) {
+            (k.slots || []).forEach(function (x) { var c = document.createElement('button'); c.type = 'button'; c.className = 'bk-slot'; c.textContent = x;
+              c.onclick = function () { slots.querySelectorAll('.bk-slot').forEach(function (y) { y.classList.remove('on'); }); c.classList.add('on'); s.value = x; go.disabled = false; }; slots.appendChild(c); });
+          });
+        };
+        days.appendChild(b);
+      });
+    });
+  });
+})();
+</script>
+<% } %>
+<%- include('../partials/footer') %>

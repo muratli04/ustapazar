@@ -12,6 +12,8 @@ function checkConfig() {
   const warns = [];
   const secret = process.env.SESSION_SECRET || '';
   if (isProd) {
+    const demo = db.prepare("SELECT COUNT(*) c FROM users WHERE email LIKE '%@ustapazar.local'").get().c;
+    if (demo) (process.env.SEED_DEMO === '1' ? warns : problems).push(`Veritabanında ${demo} demo hesap var (şifreleri herkesçe biliniyor). Canlıda boş bir veritabanıyla başlayın (data klasörünü geliştirme bilgisayarından kopyalamayın). Yalnızca kapalı bir deneme sunucusu için: SEED_DEMO=1`);
     if (secret.length < 32 || /gelistirme|degistir|change|secret|buraya/i.test(secret)) problems.push('SESSION_SECRET en az 32 karakterlik rastgele bir değer olmalı (örn: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))").');
     if (!/^https:\/\//.test(process.env.BASE_URL || '')) warns.push('BASE_URL https:// ile başlamalı (ödeme geri dönüşleri ve e-postalar için).');
     if (!process.env.TRUST_PROXY && process.env.NODE_ENV === 'production') warns.push('Ters vekil (nginx/Cloudflare) arkasındaysanız TRUST_PROXY=1 verin; yoksa IP adresleri ve hız sınırları yanlış çalışır. (Doğrudan internete açıksanız yok sayın.)');

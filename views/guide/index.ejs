@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/extras.css">
+<%- include('../partials/jsonld', { ld }) %>
+<main class="gd-wrap">
+  <nav class="gd-crumbs" aria-label="Sayfa yolu"><a href="/">Ana sayfa</a> / Rehber</nav>
+  <div class="gd-head">
+    <h1>Rehber</h1>
+    <p>Usta seçimi, teklif karşılaştırma, tadilat ve bakım için kısa ve anlaşılır yazılar. Genel bilgilendirme amaçlıdır; hukuki ya da teknik tavsiye yerine geçmez.</p>
+  </div>
+  <% if (!posts.length) { %>
+    <div class="gd-empty">Henüz rehber yazısı yayınlanmadı.</div>
+  <% } else { %>
+    <div class="gd-grid">
+      <% posts.forEach((p) => { %>
+        <a class="gd-card" href="/rehber/<%= p.slug %>">
+          <% if (p.cover) { %><div class="gd-cover" style="background-image:url('<%= util.img(p.cover, 640) %>')" role="img" aria-label="<%= p.title %>"></div><% } %>
+          <div class="gd-body">
+            <span class="gd-meta"><%= p.date %> · <%= p.read_min %> dk okuma</span>
+            <h2><%= p.title %></h2>
+            <% if (p.excerpt) { %><p><%= p.excerpt %></p><% } %>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

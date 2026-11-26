@@ -109,4 +109,4 @@ function escapeHtml(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<
 function maskEmail(e) { const [a, d] = String(e).split('@'); return (a.length <= 2 ? a[0] + '*' : a.slice(0, 2) + '***') + '@' + d; }
 function maskPhone(p) { const d = String(p || '').replace(/\D/g, ''); return d.length > 5 ? d.slice(0, 4) + ' *** ** ' + d.slice(-2) : '***'; }
 
-module.exports = { mode, enabled, sendCode, sendEmail, maskEmail, maskPhone, smtpConfigured, smsProvider, intlPhone };
+module.exports = { mode, enabled, sendCode, sendEmail, sendSms, maskEmail, maskPhone, smtpConfigured, smsProvider, intlPhone };

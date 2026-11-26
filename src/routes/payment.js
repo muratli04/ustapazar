@@ -184,7 +184,7 @@ router.get('/pro/siparis/:code', onlyPro, (req, res) => {
   const vat = Number(getSetting('vat_rate', 20));
   res.render('payment/receipt', {
     title: 'Makbuz ' + o.code, o, l, p, vat,
-    company: { name: getSetting('company_name', 'UstaVitrin Teknoloji A.Ş.'), address: getSetting('company_address', ''), tax: getSetting('company_tax', '') },
+    company: { name: getSetting('company_name', '') || getSetting('site_name', 'ustada'), address: getSetting('company_address', ''), tax: getSetting('company_tax', '') },
   });
 });
 

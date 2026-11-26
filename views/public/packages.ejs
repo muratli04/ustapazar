@@ -1,5 +1,4 @@
 <%- include('../partials/header') %>
-<link rel="stylesheet" href="/static/legal.css">
 <%- include('../partials/phero', { cyKey: 'marina', kicker: 'Ustalar için', ttl: 'Ustalar için fiyatlar ve paketler', sub: 'İş başına komisyon yok. Taleplere teklif ver, kendi ilanını aç, istersen öne çık: ödediğin tutar hep önceden belli.', crumbs: [['Ustalar için fiyatlar']] }) %>
 <div class="wrap lg-wide">
   <div class="pk-intro">
@@ -27,6 +26,23 @@
 
   <% if (free > 0) { %><p class="pk-note" style="margin:-24px 0 28px">İlk <%= free %> ilanın <b><%= freeDays %> gün ücretsiz</b> yayınlanır. Aşağıdaki paketler ek ilan ve daha fazla görünürlük içindir.</p><% } %>
 
+  <% if (bookingPlans && bookingPlans.length) { %>
+    <section class="pk-group" id="paket-randevu">
+      <h2><%- util.icon('calendar', 24) %> Online randevu sistemi</h2>
+      <p class="sub">İlk <%= trialMonths %> ay tüm özellikler ücretsiz. Sonra aylık, 6 aylık ya da yıllık plan seç. <a href="/randevu-sistemi">Ayrıntılar</a></p>
+      <div class="pk-cards">
+        <% bookingPlans.forEach((b) => { %>
+          <div class="pk-card">
+            <h3><%= b.name %></h3>
+            <p class="small"><%= b.max_staff == null ? 'Sınırsız' : b.max_staff %> çalışan · <%= b.max_appts == null ? 'sınırsız' : b.max_appts %> randevu/ay</p>
+            <div class="price"><%= util.tl(b.price_month) %> <small>/ ay</small></div>
+            <p class="d"><% if (b.price_half > 0) { %><%= util.tl(b.price_half) %> / 6 ay<% } %><% if (b.price_half > 0 && b.price_year > 0) { %> · <% } %><% if (b.price_year > 0) { %><%= util.tl(b.price_year) %> / yıl<% } %></p>
+            <a class="btn secondary" href="/hizmet-ver"><%= trialMonths %> ay ücretsiz başla</a>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
   <% if (!groups.length) { %>
     <div class="card"><p class="mb0">Güncel paketler yakında burada olacak. Sorularınız için <a href="/iletisim">bize yazın</a>.</p></div>
   <% } %>
@@ -37,7 +53,7 @@
       <div class="pk-cards">
         <% g.items.forEach((pk) => { %>
           <div class="pk-card <%= pk.popular ? 'pop' : '' %>">
-            <% if (pk.popular) { %><span class="pk-badge">Popüler</span><% } %>
+            <% if (pk.popular) { %><span class="pk-badge">Önerilen</span><% } %>
             <h3><%= pk.name %></h3>
             <div class="price"><%= util.tl(pk.price) %></div>
             <% if (pk.perDay > 0) { %><div class="per">günlük yaklaşık <%= util.tl(pk.perDay) %></div><% } %>
@@ -50,7 +66,7 @@
     </section>
   <% }) %>
 
-  <p class="pk-note">Tüm fiyatlara <b>KDV dahildir</b> (%<%= vat %>). Ödeme kredi veya banka kartıyla, güvenli ödeme sayfası üzerinden yapılır; kart bilgileri sistemimizde saklanmaz. Paketler anında ifa edilen dijital hizmetlerdir; kullanılmaya başlanan paketler iade edilmez. Ayrıntılar: <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a>, <a href="/iptal-iade">İptal ve iade</a>, <a href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a>.</p>
+  <p class="pk-note">Tüm fiyatlara <b>KDV dahildir</b> (%<%= vat %>). <% if (cardPay) { %>Ödeme kredi veya banka kartıyla, güvenli ödeme sayfası üzerinden yapılır; kart bilgileri sistemimizde saklanmaz.<% } else { %>Ödeme banka havalesi / EFT ile yapılır; ödemen onaylanınca paket tanımlanır.<% } %> Paketler anında ifa edilen dijital hizmetlerdir; kullanılmaya başlanan paketler iade edilmez. Ayrıntılar: <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a>, <a href="/iptal-iade">İptal ve iade</a>, <a href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a>.</p>
   <div class="lg-cta" style="margin-bottom:48px"><a class="btn accent lg" href="/hizmet-ver">Hemen ilan ver</a><a class="btn secondary lg" href="/nasil-calisir#usta">Nasıl çalışır?</a><a class="btn secondary lg" href="/sss">Sık sorulan sorular</a></div>
 </div>
 <%- include('../partials/footer') %>

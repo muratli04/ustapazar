@@ -79,6 +79,19 @@ function saveDistricts(listingId, cityId, ids) {
 
 function cleanupFiles(req) { (req.files || []).forEach((f) => fs.unlink(f.path, () => {})); }
 
+// İstatistikler: son 7 / 30 gün, önceki dönemle karşılaştırma
+router.get('/istatistik', (req, res) => {
+  const days = req.query.gun === '7' ? 7 : 30;
+  const S = require('../stats');
+  const s = S.summary(req.user.id, days);
+  const quotes = db.prepare(`SELECT COUNT(*) sent, COALESCE(SUM(status='accepted'),0) won, COALESCE(SUM(viewed_at IS NOT NULL),0) viewed
+    FROM quotes WHERE provider_id=? AND created_at >= datetime('now','localtime',?)`).get(req.user.id, `-${days} days`);
+  const top = db.prepare('SELECT id, title, views, phone_clicks FROM listings WHERE provider_id=? ORDER BY views DESC, phone_clicks DESC LIMIT 5').all(req.user.id);
+  const spent = db.prepare("SELECT COALESCE(SUM(amount),0) s FROM orders WHERE provider_id=? AND status='paid' AND package_type!='topup' AND created_at >= datetime('now','localtime',?)").get(req.user.id, `-${days} days`).s;
+  const msgs = db.prepare("SELECT COUNT(*) c FROM threads WHERE provider_id=? AND created_at >= datetime('now','localtime',?)").get(req.user.id, `-${days} days`).c;
+  res.render('provider/stats', { title: 'İstatistiklerim', days, s, quotes, top, spent, msgs, hasListing: top.length > 0 });
+});
+
 // İlanlarım
 router.get('/ilanlar', (req, res) => {
   const listings = db.prepare(`SELECT l.*, c.name cat_name,

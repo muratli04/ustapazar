@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Çalışanlar ve saatler', sub: 'Her çalışan ya da kaynak (oda, koltuk, araç) kendi takvimine sahiptir. Öğle arası için aynı güne ikinci bir aralık yaz.' }) %>
+  <%- include('panel-tabs', { cur: 'stf' }) %>
+
+  <% staff.forEach(s => { const byDay = (d) => s.hours.filter(h => h.weekday === d); %>
+    <form class="stf" method="post" action="/pro/randevu/calisanlar/<%= s.id %>" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="row2">
+        <div class="fld"><label>Ad</label><input type="text" name="name" required maxlength="80" value="<%= s.name %>"></div>
+        <div class="fld"><label>Unvan <span class="opt">isteğe bağlı</span></label><input type="text" name="title" maxlength="60" value="<%= s.title || '' %>"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px"><input type="checkbox" name="is_active" value="1" <%= s.is_active ? 'checked' : '' %>> Randevu alıyor</label>
+      <b class="small">Yaptığı hizmetler <span class="muted">(hiçbiri seçili değilse tümünü yapar)</span></b>
+      <div class="svc-checks"><% services.forEach(v => { %><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="svc" value="<%= v.id %>" <%= s.service_ids.includes(v.id) ? 'checked' : '' %>> <%= v.name %></label><% }) %><% if (!services.length) { %><span class="muted small">Önce Hizmetler sekmesinden hizmet ekle.</span><% } %></div>
+      <b class="small">Çalışma saatleri <span class="muted">(boş bırakılan gün kapalı)</span></b>
+      <div class="hrs" style="margin-top:8px">
+        <% days.forEach((dn, d) => { const hs = byDay(d); %>
+          <b><%= dn %></b>
+          <div class="pair"><input type="time" name="h<%= d %>as" value="<%= hs[0] ? hs[0].start_time : '' %>" aria-label="<%= dn %> başlangıç"> – <input type="time" name="h<%= d %>ae" value="<%= hs[0] ? hs[0].end_time : '' %>" aria-label="<%= dn %> bitiş"></div>
+          <div class="pair"><input type="time" name="h<%= d %>bs" value="<%= hs[1] ? hs[1].start_time : '' %>" aria-label="<%= dn %> ikinci başlangıç"> – <input type="time" name="h<%= d %>be" value="<%= hs[1] ? hs[1].end_time : '' %>" aria-label="<%= dn %> ikinci bitiş"></div>
+        <% }) %>
+      </div>
+      <p style="margin:14px 0 0"><button class="btn sm">Kaydet</button>
+      <button class="btn sm danger" formaction="/pro/randevu/calisanlar/<%= s.id %>/sil" formnovalidate onclick="return confirm('Bu çalışan silinsin mi?')">Sil</button></p>
+    </form>
+  <% }) %>
+
+  <form class="stf" method="post" action="/pro/randevu/calisanlar" data-once style="border-style:dashed">
+    <%- include('../partials/csrf') %>
+    <h3 style="margin:0 0 10px">Yeni çalışan / kaynak ekle</h3>
+    <div class="row2">
+      <div class="fld"><label>Ad</label><input type="text" name="name" required maxlength="80" placeholder="Örn. Ayşe, 2 numaralı oda"></div>
+      <div class="fld"><label>Unvan</label><input type="text" name="title" maxlength="60"></div>
+    </div>
+    <button class="btn">Ekle</button>
+  </form>
+
+  <section class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 10px">İzinler ve tatiller</h3>
+    <p class="small muted">Bu tarihlerde seçilen çalışan (ya da tüm işletme) için randevu alınmaz.</p>
+    <% timeoff.forEach(t => { %>
+      <form method="post" action="/pro/randevu/izinler/<%= t.id %>/sil" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)">
+        <%- include('../partials/csrf') %>
+        <span><b><%= t.date_from.split('-').reverse().join('.') %><%= t.date_to !== t.date_from ? ' – ' + t.date_to.split('-').reverse().join('.') : '' %><%= t.start_time ? ' ' + t.start_time + '–' + t.end_time : '' %></b> · <%= t.staff_name || 'Tüm işletme' %><%= t.note ? ' · ' + t.note : '' %></span>
+        <button class="btn sm danger">Kaldır</button>
+      </form>
+    <% }) %>
+    <form method="post" action="/pro/randevu/izinler" style="margin-top:14px" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="row2">
+        <div class="fld"><label>Başlangıç</label><input type="date" name="date_from" required></div>
+        <div class="fld"><label>Bitiş <span class="opt">boş = tek gün</span></label><input type="date" name="date_to"></div>
+        <div class="fld"><label>Başlangıç saati <span class="opt">boş = tüm gün</span></label><input type="time" name="start_time"></div>
+        <div class="fld"><label>Bitiş saati</label><input type="time" name="end_time"></div>
+        <div class="fld"><label>Kim için</label><select name="staff_id"><option value="">Tüm işletme</option><% staff.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></div>
+        <div class="fld"><label>Not</label><input type="text" name="note" maxlength="100" placeholder="Bayram, yıllık izin…"></div>
+      </div>
+      <button class="btn secondary">İzin ekle</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/footer') %>

@@ -42,7 +42,7 @@
 <h2 id="bildirim">İhlali nasıl bildirirsiniz?</h2>
 <ol class="cl">
   <li>İlanlarda, ilan sayfasındaki <b>"İlanı şikayet et"</b> seçeneğini kullanın.</li>
-  <li>Mesaj, yorum, hesap veya başka bir konuda ihlal görürseniz <a href="/iletisim">İletişim</a> formunu veya <a href="mailto:<%= company.email %>"><%= company.email %></a> adresini kullanın; giriş yaptıysanız <a href="/destek">destek sayfasından</a> başvurabilirsiniz.</li>
+  <li>Mesaj, yorum, hesap veya başka bir konuda ihlal görürseniz <a href="/iletisim">İletişim</a> formunu veya <% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %> adresini kullanın; giriş yaptıysanız <a href="/destek">destek sayfasından</a> başvurabilirsiniz.</li>
   <li>Bildiriminizde; ilgili kullanıcıyı/ilanı/yorumu, ne olduğunu ve varsa tarih ile ekran görüntüsünü belirtin. Bildirimleriniz gizli tutulur.</li>
   <li>Acil bir güvenlik tehdidi (can ve mal güvenliği) varsa önce yerel acil durum numaralarını ve polisi arayın.</li>
 </ol>

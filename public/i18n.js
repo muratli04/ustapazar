@@ -29,6 +29,9 @@
   document.documentElement.setAttribute('lang', cur);
   document.documentElement.classList.add('is-translated');
   if (RTL[cur]) document.documentElement.setAttribute('dir', 'rtl');
+  if (RTL[cur] && !document.querySelector('link[href*="Vazirmatn"]')) {
+    var vf = document.createElement('link'); vf.rel = 'stylesheet'; vf.href = 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap'; document.head.appendChild(vf);
+  }
   window.gtInit = function () {
     new google.translate.TranslateElement({ pageLanguage: 'tr', autoDisplay: false, includedLanguages: Object.keys(NAMES).join(',') }, 'google_translate_element');
   };

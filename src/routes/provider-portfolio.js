@@ -45,12 +45,12 @@ router.post('/portfoy/:id/sil', (req, res) => {
 
 router.post('/profil-resmi', uploadOne.single('avatar'), (req, res) => {
   const f = req.file;
-  if (!f || !isRealImage(f.path)) { if (f) removeFile(f.filename); req.flash('error', 'Geçerli bir fotoğraf seçin (JPG, PNG, WEBP).'); return res.redirect('/pro/portfoy'); }
+  if (!f || !isRealImage(f.path)) { if (f) removeFile(f.filename); req.flash('error', 'Geçerli bir fotoğraf seçin (JPG, PNG, WEBP).'); return res.redirect(req.query.donus === 'profil' ? '/pro/profil' : '/pro/portfoy'); }
   const old = db.prepare('SELECT avatar FROM providers WHERE user_id=?').get(req.user.id).avatar;
   db.prepare('UPDATE providers SET avatar=? WHERE user_id=?').run(f.filename, req.user.id);
   removeFile(old);
   req.flash('success', 'Profil resmin güncellendi.');
-  res.redirect('/pro/portfoy');
+  res.redirect(req.query.donus === 'profil' ? '/pro/profil' : '/pro/portfoy');
 });
 
 module.exports = router;

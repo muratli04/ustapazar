@@ -3,7 +3,7 @@
   photo: cat ? util.catPhoto(cat.slug) : city ? util.cy(city.slug) : null,
   kicker: cat ? cat.group_name : 'İlanlar',
   ttl: heading + (cat ? ' fiyatları ve ustaları' : ''),
-  sub: total + ' ilan bulundu' + (cat ? '. Ustalara doğrudan ulaş ya da ücretsiz teklif al, fiyatları karşılaştır.' : '.'),
+  sub: (total ? total + ' ilan bulundu' : 'Bu bölümde henüz ilan yok') + (cat ? '. Ücretsiz teklif al, fiyatları karşılaştır.' : '.'),
   crumbs: [cat && [cat.name, '/' + cat.slug], city && cat && [city.name, '/' + city.slug + '/' + cat.slug], district && [district.name]].filter(Boolean),
 }) %>
 <div class="wrap">
@@ -35,7 +35,7 @@
       <div class="quote-cta">
         <span class="qc-ic"><%- util.icon('chat', 24) %></span>
         <div><b><%= cat ? cat.name + ' için' : 'İşin için' %> ücretsiz teklif al</b>
-          <div class="small">İşini 2 dakikada anlat, <%= place ? place + ' bölgesindeki' : 'bölgendeki' %> ustalar sana fiyat göndersin. Seçtiğin iş garanti kapsamında.</div></div>
+          <div class="small">İşini 2 dakikada anlat, <%= place ? place + ' bölgesindeki' : 'bölgendeki' %> ustalar sana fiyat göndersin.<% if (guaranteeLimit > 0) { %> Seçtiğin iş garanti kapsamında.<% } %></div></div>
         <a class="btn accent" href="/talep/yeni<%= cat ? '?kategori=' + cat.slug + (city ? '&sehir=' + city.slug : '') : '' %>">Teklif al <%- util.icon('arrow', 16) %></a>
       </div>
       <% if (prices && prices.n >= 3) { %>
@@ -47,14 +47,16 @@
       <% } %>
       <% if (!rows.length) { %>
         <div class="card center">
-          <p class="muted">Aramana uygun ilan bulunamadı. Filtreleri genişlet ya da yukarıdan ücretsiz teklif al: ustalar sana kendileri ulaşsın.</p>
+          <p class="muted">Burada henüz ilan yok. Filtreleri genişlet ya da ücretsiz teklif al: uygun ustalar sana kendileri ulaşsın. Usta mısın? <a href="/hizmet-ver">İlk ilanı sen aç.</a></p>
           <% if (related.length) { %><p class="small"><b>Bunu mu arıyordun?</b></p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><% related.forEach(c => { %><a class="chip-b" href="<%= c.url %>"><%= c.name %></a><% }) %></div>
           <% } %>
           <p class="mt"><a class="btn accent" href="/talep/yeni">Ücretsiz teklif al</a> <a class="btn secondary" href="/hizmetler">Tüm hizmetler</a></p>
         </div>
       <% } %>
+      <div class="lr-grid">
       <% rows.forEach(l => { %><%- include('../partials/lrow', { l }) %><% }) %>
+      </div>
       <% if (pages > 1) { %>
         <div class="pagination">
           <% for (let i = 1; i <= pages; i++) { const qs = new URLSearchParams({ ...(q ? { q } : {}), ...(sort !== 'default' ? { sirala: sort } : {}), sayfa: i }); %>

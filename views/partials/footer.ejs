@@ -1,20 +1,26 @@
-</main>
-<footer class="foot" style="--fcy:url('<%= util.img(util.cy('lefke'), 1800) %>')">
-  <div class="wrap cols">
-    <div>
+<% if (typeof panelShell !== 'undefined' && panelShell && panelShell.open) { %></div></div><% } %>
+<footer class="site-foot">
+  <div class="wrap foot-top">
+    <div class="foot-brand">
       <%- include('logo') %>
       <p>Kıbrıs'ın usta rehberi. İşini anlat, ustalar teklif versin; iş fotoğraflarına ve gerçek yorumlara bakarak güvenle seç.</p>
+      <a class="foot-cta" href="/talep/yeni">Ücretsiz teklif al <%- util.icon('arrow', 16) %></a>
     </div>
-    <div><b>Hizmet alanlar</b><a href="/talep/yeni">Ücretsiz teklif al</a><a href="/ustalar">Tüm ustalar</a><a href="/ara">Usta ilanları</a><a href="/hizmetler">Tüm hizmetler</a><a href="/nasil-calisir">Nasıl çalışır?</a><a href="/garanti">Garanti</a></div>
-    <div><b>Ustalar</b><a href="/hizmet-ver">Kayıt ol</a><a href="/reklam-paketleri">Fiyatlar ve paketler</a><a href="/giris">Giriş yap</a></div>
-    <div><b>Kurumsal</b><a href="/hakkimizda">Hakkımızda</a><a href="/sss">Sık sorulan sorular</a><a href="/iletisim">İletişim</a><a href="/kullanim-kosullari">Kullanım koşulları</a><a href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a><a href="/iptal-iade">İptal ve iade</a><a href="/kvkk">Gizlilik ve kişisel veriler</a><a href="/cerez-politikasi">Çerez politikası</a><a href="/topluluk-kurallari">Topluluk kuralları</a></div>
+    <div class="foot-cols">
+      <div><b>Hizmet alanlar</b><a href="/talep/yeni">Ücretsiz teklif al</a><a href="/ustalar">Tüm ustalar</a><a href="/randevu">Online randevu</a><a href="/randevu-sistemi">İşletmeler için randevu</a><a href="/ara">Usta ilanları</a><a href="/hizmetler">Tüm hizmetler</a><a href="/nasil-calisir">Nasıl çalışır?</a><% if (typeof guaranteeLimit !== 'undefined' && guaranteeLimit > 0) { %><a href="/garanti">Garanti</a><% } %></div>
+      <div><b>Ustalar</b><a href="/hizmet-ver">Kayıt ol</a><a href="/reklam-paketleri">Fiyatlar ve paketler</a><a href="/giris">Giriş yap</a></div>
+      <div><b>Kurumsal</b><a href="/hakkimizda">Hakkımızda</a><a href="/rehber">Rehber</a><a href="/sss">Sık sorulan sorular</a><a href="/iletisim">İletişim</a><a href="/kullanim-kosullari">Kullanım koşulları</a><a href="/hizmet-veren-sozlesmesi">Hizmet veren sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a><a href="/iptal-iade">İptal ve iade</a><a href="/kvkk">Gizlilik ve kişisel veriler</a><a href="/cerez-politikasi">Çerez politikası</a><a href="/topluluk-kurallari">Topluluk kuralları</a><a href="#" data-cookie-settings>Çerez ayarları</a></div>
+    </div>
   </div>
-  <div class="wrap small" style="margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <div class="wrap small foot-bot">
     <span>© <%= new Date().getFullYear() %> <%= siteName %></span>
-    <span>📍 Lefkoşa · Girne · Gazimağusa · Güzelyurt · İskele · Lefke</span>
+    <span class="foot-cities"><%- util.icon('pin', 14) %> Lefkoşa · Girne · Gazimağusa · Güzelyurt · İskele · Lefke</span>
   </div>
 </footer>
+<%- include('cookie-banner') %>
 <script src="/static/app.js"></script>
+<script src="/static/cookie.js" defer></script>
+<script src="/static/share.js" defer></script>
 <script src="/static/i18n.js" defer></script>
 </body>
 </html>

@@ -24,7 +24,8 @@ router.get('/', (req, res) => {
 function loadRequestForPro(req, res) {
   const id = Number(req.params.id);
   if (!canSeeRequest(req.user.id, id)) {
-    res.status(404).render('error', { title: 'Bulunamadı', message: 'Bu talep sizin hizmet alanınızda değil.' });
+    const ap = db.prepare('SELECT approved FROM providers WHERE user_id=?').get(req.user.id);
+    res.status(404).render('error', { title: 'Bulunamadı', message: ap && !ap.approved ? 'Hesabın henüz onaylanmadı. Onaylandıktan sonra taleplere teklif verebilirsin.' : 'Bu talep sizin hizmet alanınızda değil.' });
     return null;
   }
   return db.prepare(`SELECT r.*, c.name cat_name, c.quote_fee, ci.name city_name, d.name district_name, u.name customer_name, u.phone customer_phone,
@@ -55,6 +56,7 @@ router.post('/talep/:id/teklif', (req, res) => {
   if (filter.guard(req, res, message, 'quote', '/pro/talep/' + r.id)) return;
   try {
     const qid = sendQuote(req.user.id, r.id, price, message);
+    if (process.env.NODE_ENV !== 'test') require('../notify').notifyQuote(qid);
     const q = db.prepare('SELECT is_free FROM quotes WHERE id=?').get(qid);
     const left = freeQuotesLeft(db.prepare('SELECT * FROM providers WHERE user_id=?').get(req.user.id));
     req.flash('success', q.is_free
@@ -94,7 +96,7 @@ router.get('/profil', (req, res) => {
   const myCats = db.prepare('SELECT category_id FROM provider_categories WHERE provider_id=?').all(req.user.id).map((r) => r.category_id);
   const myCities = db.prepare('SELECT city_id FROM provider_cities WHERE provider_id=?').all(req.user.id).map((r) => r.city_id);
   res.render('provider/profile', {
-    title: 'Profilim', p, myCats, myCities, services: db.prepare('SELECT * FROM provider_services WHERE provider_id=? ORDER BY sort, id').all(req.user.id),
+    title: 'Profilim', p, myCats, notif: db.prepare('SELECT notify_email, notify_sms FROM users WHERE id=?').get(req.user.id), smsOn: !!require('../delivery').smsProvider(), mailOn: require('../delivery').smtpConfigured(), myCities, services: db.prepare('SELECT * FROM provider_services WHERE provider_id=? ORDER BY sort, id').all(req.user.id),
     categories: db.prepare('SELECT * FROM categories WHERE is_active=1 ORDER BY group_name, name').all(),
     cities: db.prepare('SELECT * FROM cities ORDER BY name').all(),
   });
@@ -129,6 +131,7 @@ router.post('/profil', (req, res) => {
     // Instagram: yalnızca geçerli kullanıcı adı saklanır
     const insta = instaUrl(req.body.instagram);
     db.prepare('UPDATE providers SET instagram=? WHERE user_id=?').run(insta ? insta.handle : null, req.user.id);
+    db.prepare('UPDATE users SET notify_email=?, notify_sms=? WHERE id=?').run(req.body.notify_email ? 1 : 0, req.body.notify_sms ? 1 : 0, req.user.id);
 
     // Fiyat listesi: formdaki satırlar sırayla yeniden yazılır
     const list = (k) => (Array.isArray(req.body[k]) ? req.body[k] : req.body[k] != null ? [req.body[k]] : []);

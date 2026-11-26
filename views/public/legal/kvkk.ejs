@@ -5,7 +5,7 @@
   <tr><th>Veri sorumlusu</th><td><%= company.name %></td></tr>
   <tr><th>Adres</th><td><%= company.fullAddress %></td></tr>
   <% if (company.mersis) { %><tr><th>Mersis / Sicil No</th><td><%= company.mersis %></td></tr><% } %>
-  <tr><th>E-posta</th><td><a href="mailto:<%= company.email %>"><%= company.email %></a></td></tr>
+  <tr><th>E-posta</th><td><% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %></td></tr>
   <% if (company.phone) { %><tr><th>Telefon</th><td><%= company.phone %></td></tr><% } %>
 </table>
 
@@ -26,7 +26,7 @@
   <li>Taleplerin Hizmet Verenlere iletilmesi, tekliflerin ve mesajlaşmanın sağlanması, ilanların yayınlanması;</li>
   <li>Hizmet Verenlerin onay ve doğrulama süreçleri;</li>
   <li>Ödeme, bakiye, sipariş, iade ve faturalama işlemleri;</li>
-  <li>Garanti başvuruları, şikayet ve destek taleplerinin değerlendirilmesi;</li>
+  <li><%= guaranteeLimit > 0 ? 'Garanti başvuruları, şikayet' : 'Şikayet' %> ve destek taleplerinin değerlendirilmesi;</li>
   <li>Dolandırıcılık, spam, hakaret ve kötüye kullanımın önlenmesi; sahte yorum tespiti; platformun güvenliği;</li>
   <li>Yasal yükümlülüklerin yerine getirilmesi, yetkili makamların taleplerine yanıt verilmesi;</li>
   <li>Hizmetin iyileştirilmesi ve teknik sorunların giderilmesi;</li>
@@ -56,7 +56,7 @@
 <div class="tbl-scroll"><table class="kv">
   <tr><th>Veri</th><th>Süre</th></tr>
   <tr><td>Hesap ve profil verileri</td><td>Hesabınız açık olduğu sürece; kapatmanızdan sonra yasal zorunluluklar dışında silinir veya anonimleştirilir</td></tr>
-  <tr><td>Talep, teklif, mesaj ve yorumlar</td><td>Hesap süresi boyunca; uyuşmazlık, garanti ve güvenlik için kapanıştan sonra en fazla 2 yıl</td></tr>
+  <tr><td>Talep, teklif, mesaj ve yorumlar</td><td>Hesap süresi boyunca; uyuşmazlık ve güvenlik için kapanıştan sonra en fazla 2 yıl</td></tr>
   <tr><td>Ödeme, sipariş ve fatura kayıtları</td><td>İlgili vergi ve ticaret mevzuatındaki süreler boyunca (genellikle 10 yıl)</td></tr>
   <tr><td>Engellenen mesaj ve güvenlik kayıtları</td><td>En fazla 2 yıl; devam eden bir inceleme varsa sona erene kadar</td></tr>
   <tr><td>Sunucu ve erişim kayıtları (IP, log)</td><td>Güvenlik için makul süre, genellikle 1 yıla kadar</td></tr>
@@ -86,7 +86,7 @@
 
 <h2 id="basvuru">Başvuru yolu</h2>
 <ol class="cl">
-  <li>Haklarınızı kullanmak için <a href="mailto:<%= company.email %>"><%= company.email %></a> adresine e-posta gönderebilir, <a href="/iletisim">İletişim</a> formunda "Kişisel veri başvurusu" konusunu seçebilir veya <%= company.fullAddress %> adresine yazılı başvuruda bulunabilirsiniz.</li>
+  <li>Haklarınızı kullanmak için <% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %> adresine e-posta gönderebilir, <a href="/iletisim">İletişim</a> formunda "Kişisel veri başvurusu" konusunu seçebilir veya <%= company.fullAddress %> adresine yazılı başvuruda bulunabilirsiniz.</li>
   <li>Başvurunuzda ad soyad, hesabınızla ilişkili e-posta ve telefon bilgisi ile talebinizi açıkça belirtin. Kimliğinizi doğrulamak için ek bilgi isteyebiliriz.</li>
   <li>Başvurunuzu, talebin niteliğine göre en geç <b>30 gün</b> içinde ücretsiz olarak sonuçlandırırız. Cevabın olumsuz olması veya cevap verilmemesi hâlinde, yetkili kurum ve mahkemelere başvuru hakkınız saklıdır.</li>
 </ol>

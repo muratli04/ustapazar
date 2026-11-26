@@ -4,8 +4,8 @@
   "description": "KKTC genelinde güvenilir ustaları iş fotoğrafları ve gerçek yorumlarla bul, ücretsiz teklif al.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f9fb",
-  "theme_color": "#0a7f94",
+  "background_color": "#fbf9f5",
+  "theme_color": "#0b2f3a",
   "lang": "tr",
   "icons": [
     { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png" },

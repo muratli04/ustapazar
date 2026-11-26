@@ -7,6 +7,8 @@ const pay = require('../payments');
 const { NOW } = require('../db');
 const sec = require('../security');
 const delivery = require('../delivery');
+const B = require('../booking');
+const csv = require('../csv');
 const router = express.Router();
 
 router.use(requireRole('admin'));
@@ -31,9 +33,9 @@ router.get('/', (req, res) => {
     open: one("SELECT COUNT(*) c FROM requests WHERE status='open'").c,
     hired: one("SELECT COUNT(*) c FROM requests WHERE status IN ('hired','completed')").c,
     quotes: one("SELECT COUNT(*) c FROM quotes WHERE status!='refunded'").c,
-    revenue: -one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='quote_fee'").s
+    revenue: 0 - one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='quote_fee'").s
       - one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='refund'").s,
-    revenue30: -one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='quote_fee' AND created_at > datetime('now','localtime','-30 days')").s
+    revenue30: 0 - one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='quote_fee' AND created_at > datetime('now','localtime','-30 days')").s
       - one("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE type='refund' AND created_at > datetime('now','localtime','-30 days')").s,
     adRevenue: one("SELECT COALESCE(SUM(amount),0) s FROM orders WHERE status='paid' AND package_type!='topup'").s,
     adRevenue30: one("SELECT COALESCE(SUM(amount),0) s FROM orders WHERE status='paid' AND package_type!='topup' AND paid_at > datetime('now','localtime','-30 days')").s,
@@ -51,7 +53,7 @@ router.get('/', (req, res) => {
     (SELECT COUNT(*) FROM quotes q WHERE q.request_id=r.id AND q.status!='refunded') quote_count
     FROM requests r JOIN categories c ON c.id=r.category_id JOIN cities ci ON ci.id=r.city_id JOIN users u ON u.id=r.customer_id
     ORDER BY r.id DESC LIMIT 10`).all();
-  res.render('admin/dashboard', { title: 'Yönetim paneli', stats, daily, topCats, latest });
+  res.render('admin/dashboard', { title: 'Yönetim paneli', stats, daily, topCats, latest, launchMissing: require('../readiness').missing().length });
 });
 
 // Kategoriler
@@ -64,7 +66,7 @@ router.get('/kategoriler', (req, res) => {
 
 router.post('/kategoriler', (req, res) => {
   const name = String(req.body.name || '').trim();
-  if (name.length < 2) { req.flash('error', 'Kategori adı girin.'); return res.redirect('/admin/kategoriler'); }
+  if (name.length < 2 || name.length > 60) { req.flash('error', 'Kategori adı 2-60 karakter olmalı.'); return res.redirect('/admin/kategoriler'); }
   const slug = slugify(name);
   if (db.prepare('SELECT 1 FROM categories WHERE slug=?').get(slug) || db.prepare('SELECT 1 FROM cities WHERE slug=?').get(slug)) {
     req.flash('error', 'Bu isimde bir kategori ya da şehir zaten var.'); return res.redirect('/admin/kategoriler');
@@ -76,6 +78,8 @@ router.post('/kategoriler', (req, res) => {
 });
 
 router.post('/kategoriler/:id', (req, res) => {
+  const nm = String(req.body.name || '').trim();
+  if (nm.length < 2 || nm.length > 60) { req.flash('error', 'Kategori adı 2-60 karakter olmalı.'); return res.redirect('/admin/kategoriler'); }
   db.prepare('UPDATE categories SET name=?, group_name=?, quote_fee=?, description=?, is_active=? WHERE id=?')
     .run(String(req.body.name).trim(), String(req.body.group_name).trim(), Math.max(0, Number(req.body.quote_fee) || 0),
       String(req.body.description || '').trim(), req.body.is_active ? 1 : 0, Number(req.params.id));
@@ -115,7 +119,7 @@ router.post('/sehirler/:id/ilce', (req, res) => {
 });
 
 // Kullanıcılar
-router.get('/kullanicilar', (req, res) => {
+function usersQuery(req, limit) {
   const role = ['customer', 'provider', 'admin'].includes(req.query.rol) ? req.query.rol : null;
   const q = String(req.query.q || '').trim();
   const pending = req.query.bekleyen === '1';
@@ -125,8 +129,18 @@ router.get('/kullanicilar', (req, res) => {
   if (role) { sql += ' AND u.role=?'; args.push(role); }
   if (pending) sql += ' AND p.approved=0';
   if (q) { sql += ' AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR p.business_name LIKE ?)'; args.push(...Array(4).fill(`%${q}%`)); }
-  sql += ' ORDER BY u.id DESC LIMIT 200';
-  res.render('admin/users', { title: 'Kullanıcılar', rows: db.prepare(sql).all(...args), role, q, pending });
+  sql += ` ORDER BY u.id DESC LIMIT ${limit}`;
+  return { rows: db.prepare(sql).all(...args), role, q, pending };
+}
+router.get('/kullanicilar', (req, res) => {
+  const { rows, role, q, pending } = usersQuery(req, 200);
+  res.render('admin/users', { title: 'Kullanıcılar', rows, role, q, pending });
+});
+router.get('/kullanicilar.csv', (req, res) => {
+  const { rows } = usersQuery(req, 50000);
+  sec.audit(req, 'admin_csv', `kullanıcılar ${rows.length} satır`);
+  csv.send(res, 'kullanicilar.csv', ['ID', 'Ad', 'E-posta', 'Telefon', 'Rol', 'İşletme', 'Onaylı', 'Aktif', 'Bakiye (TL)', 'Kayıt tarihi'],
+    rows.map((u) => [u.id, u.name, u.email, u.phone, { customer: 'Müşteri', provider: 'Hizmet veren', admin: 'Yönetici' }[u.role], u.business_name, u.role === 'provider' ? (u.approved ? 'Evet' : 'Hayır') : '', u.is_active ? 'Evet' : 'Hayır', u.role === 'provider' ? u.balance : '', u.created_at]));
 });
 
 router.get('/kullanicilar/:id', (req, res) => {
@@ -313,17 +327,32 @@ router.post('/paketler/:id', (req, res) => {
 });
 
 // Siparişler
-router.get('/siparisler', (req, res) => {
+function ordersQuery(req, limit) {
   const status = ['pending', 'paid', 'failed', 'refunded', 'cancelled'].includes(req.query.durum) ? req.query.durum : null;
   const rows = db.prepare(`SELECT o.*, p.business_name, l.title FROM orders o JOIN providers p ON p.user_id=o.provider_id
-    LEFT JOIN listings l ON l.id=o.listing_id ${status ? 'WHERE o.status=?' : ''} ORDER BY o.id DESC LIMIT 500`).all(...(status ? [status] : []));
+    LEFT JOIN listings l ON l.id=o.listing_id ${status ? 'WHERE o.status=?' : ''} ORDER BY o.id DESC LIMIT ${limit}`).all(...(status ? [status] : []));
+  return { rows, status };
+}
+router.get('/siparisler', (req, res) => {
+  const { rows, status } = ordersQuery(req, 500);
   res.render('admin/orders', { title: 'Siparişler', rows, status });
+});
+router.get('/siparisler.csv', (req, res) => {
+  const { rows } = ordersQuery(req, 50000);
+  sec.audit(req, 'admin_csv', `siparişler ${rows.length} satır`);
+  csv.send(res, 'siparisler.csv', ['Kod', 'İşletme', 'İlan', 'Paket', 'Tür', 'Tutar (TL)', 'Sağlayıcı', 'Referans', 'Durum', 'Ödeme tarihi', 'Oluşturulma'],
+    rows.map((o) => [o.code, o.business_name, o.title, o.package_name, o.package_type, o.amount, o.gateway, o.gateway_ref, o.status, o.paid_at, o.created_at]));
 });
 
 // Not: iade işlemi ödeme sağlayıcının panelinden yapılır; burada yalnızca kayıt güncellenir
 router.post('/siparisler/:id/iade', (req, res) => {
-  db.prepare("UPDATE orders SET status='refunded' WHERE id=? AND status='paid'").run(Number(req.params.id));
-  req.flash('info', 'Sipariş iade edildi olarak işaretlendi. Para iadesini ödeme sağlayıcının panelinden yapmayı unutmayın.');
+  const r = pay.refundOrder(Number(req.params.id));
+  if (!r) req.flash('error', 'Yalnızca ödenmiş bir sipariş iade edilebilir.');
+  else {
+    sec.audit(req, 'admin_iade', r.order.code);
+    req.flash('info', 'Sipariş iade edildi olarak işaretlendi ve verilen bakiye / süre geri alındı. Para iadesini ödeme sağlayıcının panelinden yapmayı unutmayın.');
+    if (r.balance !== null && r.balance < 0) req.flash('error', `Dikkat: usta yüklenen bakiyeyi kullanmış; bakiyesi şu an ${r.balance} TL.`);
+  }
   back(req, res, '/admin/siparisler');
 });
 router.post('/siparisler/:id/onayla', (req, res) => {
@@ -331,6 +360,85 @@ router.post('/siparisler/:id/onayla', (req, res) => {
   pay.fulfillOrder(Number(req.params.id), 'MANUEL-' + req.user.id);
   req.flash('success', 'Sipariş ödendi olarak işaretlendi ve paket uygulandı.');
   back(req, res, '/admin/siparisler');
+});
+
+// ---- Randevular ----
+const APPT_STATUS = ['pending', 'confirmed', 'cancelled', 'completed', 'no_show'];
+const likeEsc = (s) => '%' + String(s).replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+function apptFilter(req) {
+  const w = ['1=1'], a = [];
+  const f = { isletme: Number(req.query.isletme) || 0, durum: APPT_STATUS.includes(req.query.durum) ? req.query.durum : '', from: B.isDate(req.query.bas) ? req.query.bas : '', to: B.isDate(req.query.bit) ? req.query.bit : '', q: String(req.query.q || '').trim().slice(0, 80) };
+  if (f.isletme) { w.push('a.provider_id=?'); a.push(f.isletme); }
+  if (f.durum) { w.push('a.status=?'); a.push(f.durum); }
+  if (f.from) { w.push('substr(a.start_at,1,10)>=?'); a.push(f.from); }
+  if (f.to) { w.push('substr(a.start_at,1,10)<=?'); a.push(f.to); }
+  if (f.q) { w.push("(a.customer_name LIKE ? ESCAPE '\\' OR a.customer_phone LIKE ? ESCAPE '\\' OR a.customer_email LIKE ? ESCAPE '\\' OR a.code LIKE ? ESCAPE '\\' OR p.business_name LIKE ? ESCAPE '\\')"); a.push(...Array(5).fill(likeEsc(f.q))); }
+  return { f, where: w.join(' AND '), args: a };
+}
+const APPT_FROM = 'FROM appointments a JOIN providers p ON p.user_id=a.provider_id JOIN booking_staff st ON st.id=a.staff_id';
+router.get('/randevular', (req, res) => {
+  const { f, where, args } = apptFilter(req);
+  const total = db.prepare(`SELECT COUNT(*) c ${APPT_FROM} WHERE ${where}`).get(...args).c;
+  const per = 50, pages = Math.max(1, Math.ceil(total / per)), page = Math.min(pages, Math.max(1, Number(req.query.s) || 1));
+  const rows = db.prepare(`SELECT a.*, p.business_name, st.name staff_name ${APPT_FROM} WHERE ${where} ORDER BY a.start_at DESC, a.id DESC LIMIT ${per} OFFSET ${(page - 1) * per}`).all(...args);
+  const ym = B.today().slice(0, 7);
+  const biz = db.prepare(`SELECT s.provider_id, s.slug, s.enabled, s.admin_suspended, s.suspend_reason, p.business_name, COUNT(a.id) total,
+      COALESCE(SUM(a.status='no_show'),0) no_show, COALESCE(SUM(a.status IN ('completed','no_show')),0) closed,
+      COALESCE(SUM(a.status!='cancelled' AND substr(a.start_at,1,7)=?),0) month_n
+    FROM booking_settings s JOIN providers p ON p.user_id=s.provider_id LEFT JOIN appointments a ON a.provider_id=s.provider_id
+    GROUP BY s.provider_id ORDER BY total DESC, p.business_name LIMIT 100`).all(ym).map((b) => ({ ...b, plan: B.currentPlan(b.provider_id), rate: b.closed ? Math.round(b.no_show * 100 / b.closed) : null }));
+  const qs = new URLSearchParams(Object.entries({ isletme: f.isletme || '', durum: f.durum, bas: f.from, bit: f.to, q: f.q }).filter(([, v]) => v)).toString();
+  res.render('admin/appointments', { title: 'Randevular', rows, f, biz, total, page, pages, qs, statusLabel: B.STATUS_LABEL, plans: B.plans(false) });
+});
+router.get('/randevular.csv', (req, res) => {
+  const { where, args } = apptFilter(req);
+  const rows = db.prepare(`SELECT a.*, p.business_name, st.name staff_name ${APPT_FROM} WHERE ${where} ORDER BY a.start_at DESC, a.id DESC LIMIT 50000`).all(...args);
+  sec.audit(req, 'admin_csv', `randevular ${rows.length} satır`);
+  csv.send(res, 'randevular.csv', ['Kod', 'İşletme', 'Çalışan', 'Hizmet', 'Başlangıç', 'Bitiş', 'Durum', 'İptal eden', 'Müşteri', 'Telefon', 'E-posta', 'Fiyat (TL)', 'Oluşturulma'],
+    rows.map((a) => [a.code, a.business_name, a.staff_name, a.service_name, a.start_at, a.end_at, B.STATUS_LABEL[a.status] || a.status, a.cancelled_by, a.customer_name, a.customer_phone, a.customer_email, a.price, a.created_at]));
+});
+router.post('/randevular/isletme/:id/askiya', (req, res) => {
+  const st = B.getSettings(Number(req.params.id));
+  if (!st) { req.flash('error', 'İşletme bulunamadı.'); return res.redirect('/admin/randevular'); }
+  if (req.body.islem === 'ac') {
+    db.prepare('UPDATE booking_settings SET admin_suspended=0, suspend_reason=NULL WHERE provider_id=?').run(st.provider_id);
+    sec.audit(req, 'admin_randevu_askiyi_kaldir', `işletme #${st.provider_id}`);
+    req.flash('success', 'Askı kaldırıldı. İşletme sayfasını yeniden yayınlayabilir.');
+  } else {
+    const reason = String(req.body.reason || '').trim().slice(0, 200) || null;
+    db.prepare('UPDATE booking_settings SET admin_suspended=1, enabled=0, suspend_reason=? WHERE provider_id=?').run(reason, st.provider_id);
+    sec.audit(req, 'admin_randevu_askiya_al', `işletme #${st.provider_id}${reason ? ': ' + reason : ''}`);
+    req.flash('success', 'İşletmenin randevu sayfası askıya alındı ve yayından kaldırıldı.');
+  }
+  res.redirect('/admin/randevular');
+});
+router.post('/randevular/isletme/:id/plan', (req, res) => {
+  const st = B.getSettings(Number(req.params.id));
+  const plan = db.prepare('SELECT * FROM booking_plans WHERE id=?').get(Number(req.body.plan_id));
+  if (!st || !plan) { req.flash('error', 'İşletme veya plan bulunamadı.'); return res.redirect('/admin/randevular'); }
+  if (plan.code === 'free') db.prepare('UPDATE booking_settings SET plan_id=NULL, plan_until=NULL WHERE provider_id=?').run(st.provider_id);
+  else B.applyPlan(st.provider_id, plan.id, B.periodMonths(req.body.period));
+  sec.audit(req, 'admin_randevu_plan_ata', `işletme #${st.provider_id} -> ${plan.name}`);
+  req.flash('success', 'Plan tanımlandı.');
+  res.redirect('/admin/randevular');
+});
+
+// ---- Randevu planları (fiyat ve limitler) ----
+router.get('/randevu-planlari', (req, res) => {
+  const rows = db.prepare(`SELECT bp.*, (SELECT COUNT(*) FROM booking_settings s WHERE s.plan_id=bp.id AND s.plan_until > datetime('now','localtime')) active_n FROM booking_plans bp ORDER BY sort, id`).all();
+  res.render('admin/booking-plans', { title: 'Randevu planları', rows });
+});
+router.post('/randevu-planlari/:id', (req, res) => {
+  const p = db.prepare('SELECT * FROM booking_plans WHERE id=?').get(Number(req.params.id));
+  if (!p) { req.flash('error', 'Plan bulunamadı.'); return res.redirect('/admin/randevu-planlari'); }
+  const num = (v, max) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+  const lim = (v) => (String(v == null ? '' : v).trim() === '' ? null : Math.max(1, num(v, 100000)));
+  const free = p.code === 'free';
+  db.prepare('UPDATE booking_plans SET name=?, max_staff=?, max_appts=?, price_month=?, price_half=?, price_year=?, is_active=? WHERE id=?')
+    .run(String(req.body.name || '').trim().slice(0, 40) || p.name, lim(req.body.max_staff), lim(req.body.max_appts), free ? 0 : num(req.body.price_month, 1000000), free ? 0 : num(req.body.price_half, 10000000), free ? 0 : num(req.body.price_year, 10000000), free || req.body.is_active ? 1 : 0, p.id);
+  sec.audit(req, 'admin_randevu_plan_guncelle', `#${p.id} ${p.name}: ${req.body.price_month}/${req.body.price_year} TL, ${req.body.max_staff || '-'} çalışan, ${req.body.max_appts || '-'} randevu`);
+  req.flash('success', 'Plan güncellendi.');
+  res.redirect('/admin/randevu-planlari');
 });
 
 // Yorumlar
@@ -431,8 +539,8 @@ router.post('/iletisim-mesajlari/:id/sil', (req, res) => {
 
 const SETTINGS = [
   ['site_name', 'Site adı', 'ustada', 'text'],
-  ['site_phone', 'Destek telefonu', '0850 000 00 00', 'text'],
-  ['site_email', 'Destek e-postası', 'destek@ustapazar.com', 'text'],
+  ['site_phone', 'Destek telefonu (boşsa gösterilmez)', '', 'text'],
+  ['site_email', 'Destek e-postası (yayından önce zorunlu)', '', 'text'],
   ['payment_gateway', 'Ödeme sağlayıcı (pos / havale / iyzico / paytr / demo)', process.env.NODE_ENV === 'production' ? 'havale' : 'demo', 'text'],
   ['bank_name', 'Havale: banka adı', '', 'text'],
   ['bank_holder', 'Havale: hesap sahibi', '', 'text'],
@@ -447,8 +555,8 @@ const SETTINGS = [
   ['listing_moderation', 'İlanlar yayından önce onaylansın (1/0)', '1', 'number'],
   ['free_listings', 'Usta başına ücretsiz ilan hakkı', '1', 'number'],
   ['free_listing_days', 'Ücretsiz ilan süresi (gün)', '30', 'number'],
-  ['guarantee_limit', 'Garanti üst limiti (TL)', '10000', 'number'],
-  ['company_name', 'Firma ünvanı (makbuz ve sözleşmelerde)', 'ustada Teknoloji Ltd.', 'text'],
+  ['guarantee_limit', 'Garanti üst limiti (TL). 0 = garanti programı kapalı; yazılan tutar sitede vaat olarak yayınlanır', '0', 'number'],
+  ['company_name', 'Firma ünvanı (makbuz ve sözleşmelerde; yayından önce zorunlu)', '', 'text'],
   ['company_address', 'Firma adresi', '', 'text'],
   ['company_tax', 'Vergi dairesi / no', '', 'text'],
   ['company_mersis', 'Mersis / ticaret sicil no', '', 'text'],
@@ -468,9 +576,20 @@ router.post('/ayarlar', (req, res) => {
     return res.redirect('/admin/ayarlar');
   }
   const changed = [];
-  for (const [k] of SETTINGS) if (k in req.body && String(req.body[k]).trim() !== String(getSetting(k, ''))) { changed.push(k); setSetting(k, String(req.body[k]).trim()); }
+  const bad = [];
+  for (const [k, label, , type] of SETTINGS) {
+    if (!(k in req.body)) continue;
+    let v = String(req.body[k]).trim();
+    if (type === 'number') {
+      const n = Number(v.replace(',', '.'));
+      if (v === '' || !Number.isFinite(n) || n < 0 || n > 10000000 || (k === 'vat_rate' && n > 100)) { bad.push(label.split(' (')[0]); continue; }
+      v = String(n);
+    } else v = v.slice(0, k === 'site_name' ? 60 : 300);
+    if (v !== String(getSetting(k, ''))) { changed.push(k); setSetting(k, v); }
+  }
   if (changed.length) sec.audit(req, 'admin_ayar', changed.join(', '));
-  req.flash('success', 'Ayarlar kaydedildi.');
+  if (bad.length) req.flash('error', 'Geçersiz değer atlandı (sayı ve sınırlar içinde olmalı): ' + bad.join(', '));
+  else req.flash('success', 'Ayarlar kaydedildi.');
   res.redirect('/admin/ayarlar');
 });
 

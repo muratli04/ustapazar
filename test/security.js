@@ -16,6 +16,7 @@ process.env.UPLOAD_DIR = path.join(tmp, 'uploads');
 process.env.NODE_ENV = 'test';
 
 const app = require('../src/app');
+require('../src/db').setSetting('guarantee_limit', '10000'); // garanti sayfası açıkken sınanır (varsayılan kapalı)
 const { db, uploadDir } = require('../src/db');
 const sec = require('../src/security');
 const otp = require('../src/otp');

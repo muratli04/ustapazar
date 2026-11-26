@@ -45,7 +45,7 @@
 <h2 id="basvuru">İade talebi nasıl yapılır?</h2>
 <ol class="cl">
   <li>Otomatik iadeler (görülmeyen teklif, iptal edilen talep) için herhangi bir başvuru gerekmez; tutar bakiyende görünür.</li>
-  <li>Diğer iade talepleri için <a href="mailto:<%= company.email %>"><%= company.email %></a> adresine veya <a href="/iletisim">İletişim</a> formuna; hesabınızdaki ad/e-posta, işlem tarihi ve tutarı ile talebinizin gerekçesini yazın. Giriş yaptıysanız <a href="/destek">destek sayfasından</a> da başvurabilirsiniz.</li>
+  <li>Diğer iade talepleri için <% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %> adresine veya <a href="/iletisim">İletişim</a> formuna; hesabınızdaki ad/e-posta, işlem tarihi ve tutarı ile talebinizin gerekçesini yazın. Giriş yaptıysanız <a href="/destek">destek sayfasından</a> da başvurabilirsiniz.</li>
   <li>Başvurular en geç <b>2 iş günü</b> içinde değerlendirilir ve sonucu e-posta ile bildirilir.</li>
 </ol>
 

@@ -6,7 +6,7 @@
   <% } %>
   <% if (!catCount) { %><div class="flash error">Hiç kategori seçmemişsin, talep göremezsin. <a href="/pro/profil">Kategori ekle</a></div><% } %>
 
-  <% if (freeLeft > 0) { %>
+  <% if (freeLeft > 0 && p.approved) { %>
   <div class="free-banner big">
     <span class="gift"><%- util.icon('gift', 30) %></span>
     <div><b><%= freeLeft %> ücretsiz teklif hakkın var!</b><div class="small">Hoş geldin hediyesi: ilk <%= freeQuotes %> teklifin bizden. Aşağıdaki taleplerden birini seç, hiç ödeme yapmadan teklif ver ve müşterinin telefonunu hemen gör.</div></div>
@@ -24,6 +24,11 @@
     <span class="promo-ic"><%- util.icon('tag', 22) %></span>
     <div><b>Kendi ilanını aç, müşteri seni doğrudan arasın.</b><div class="small muted">Talepleri beklemeden görünür ol; öne çıkan ve vitrin paketleriyle rakiplerinin önüne geç.</div></div>
     <a class="btn secondary" href="/pro/ilanlar">İlanlarım</a>
+  </div>
+  <div class="card promo">
+    <span class="promo-ic"><%- util.icon('calendar', 22) %></span>
+    <div><b>Online randevu sayfanı aç: ilk 2 ay ücretsiz.</b><div class="small muted">Müşterilerin telefon etmeden, 7/24 senin boş saatlerinden randevu alsın. Hatırlatmalar otomatik.</div></div>
+    <a class="btn secondary" href="/pro/randevu">Randevu sistemi</a>
   </div>
 
   <h2 class="sec-h" id="talepler">Sana uygun yeni talepler <span class="cnt"><%= requests.length %></span></h2>

@@ -1,0 +1,137 @@
+<%- include('../partials/header') %>
+<%- include('../partials/jsonld', { ld: ld }) %>
+<% const I = util.icon; %>
+<section class="bk-hero">
+  <div class="wrap">
+    <h1><%= biz.title || biz.business_name %></h1>
+    <p><%= biz.intro || 'Online randevu al: hizmeti, günü ve saati seç, anında onay al.' %></p>
+    <div class="chips">
+      <span><%- I('calendar', 16) %> Online randevu</span>
+      <% if (biz.address) { %><span><%- I('pin', 16) %> <%= biz.address %></span><% } %>
+      <span><%- I('check', 16) %> <%= biz.auto_confirm ? 'Anında onay' : 'İşletme onayı ile' %></span>
+      <a class="chip-link notranslate" href="/usta/<%= biz.provider_id %>">İşletme sayfası <%- I('external', 14) %></a>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+  <% if (flash) { %><div class="flash <%= flash.type %>" style="margin-top:16px"><%= flash.msg %></div><% } %>
+  <div class="bk-layout">
+    <form class="bk-card" method="post" action="/randevu/<%= biz.slug %>" id="bk-form" data-once data-slug="<%= biz.slug %>" data-saat="<%= String(form.saat || '').slice(0, 5) %>" data-tarih="<%= String(form.tarih || '').slice(0, 10) %>">
+      <%- include('../partials/csrf') %>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="bk-hp">
+      <input type="hidden" name="tarih" id="f-tarih" value="<%= form.tarih || '' %>">
+      <input type="hidden" name="saat" id="f-saat" value="<%= form.saat || '' %>">
+
+      <p class="bk-step"><i>1</i> <span>Hizmet seç <small class="muted">(birden fazla seçebilirsin)</small></span></p>
+      <% const chosen = [].concat(form.hizmet || sel || []).map(Number); const firstOn = chosen.length ? chosen : (services.length === 1 ? [services[0].id] : []); %>
+      <div class="bk-svcs" id="svcs">
+        <% services.forEach(s => { %>
+          <label class="bk-svc"><input type="checkbox" name="hizmet" value="<%= s.id %>" data-loc="<%= s.at_customer ? 'customer' : 'business' %>" data-min="<%= s.duration_min %>" data-price="<%= s.price == null ? '' : s.price %>" <%= firstOn.includes(s.id) ? 'checked' : '' %>>
+            <span><b><%= s.name %></b><small><%= s.duration_min %> dk · <%= s.at_customer ? 'Senin adresinde' : 'İşletmede' %><%= s.description ? ' · ' + s.description : '' %></small></span>
+            <span class="pr"><%= s.price != null ? util.tl(s.price) : 'Görüşülür' %></span>
+          </label>
+        <% }) %>
+        <% if (!services.length) { %><p class="muted">Bu işletme henüz hizmet eklememiş.</p><% } %>
+      </div>
+      <p class="bk-hint" id="svc-total" role="status" aria-live="polite" hidden></p>
+
+      <% if (staff.length > 1) { %>
+      <p class="bk-step"><i>2</i> <span>Kişi seç</span></p>
+      <div class="bk-staff" id="staff">
+        <label><input type="radio" name="calisan" value="0" <%= !Number(form.calisan) ? 'checked' : '' %>> Fark etmez</label>
+        <% staff.forEach(s => { %><label><input type="radio" name="calisan" value="<%= s.id %>" <%= Number(form.calisan) === s.id ? 'checked' : '' %>> <%= s.name %></label><% }) %>
+      </div>
+      <% } else { %><input type="hidden" name="calisan" value="0"><% } %>
+
+      <p class="bk-step"><i><%= staff.length > 1 ? 3 : 2 %></i> <span>Gün ve saat seç</span></p>
+      <div class="bk-days" id="days" role="group" aria-label="Uygun günler"></div>
+      <div class="bk-slots" id="slots" role="group" aria-label="Uygun saatler"></div>
+      <p class="bk-hint" id="slot-hint" role="status" aria-live="polite">Önce hizmet seç, uygun günler burada listelenir.</p>
+
+      <p class="bk-step"><i><%= staff.length > 1 ? 4 : 3 %></i> <span>Bilgilerin</span></p>
+      <div class="row2">
+        <div class="fld"><label for="f-name">Ad Soyad</label><input type="text" id="f-name" name="name" required maxlength="80" autocomplete="name" value="<%= form.name || (user ? user.name : '') %>"></div>
+        <div class="fld"><label for="f-phone">Telefon</label><input type="tel" id="f-phone" name="phone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="05XX XXX XX XX" value="<%= form.phone || (user && user.phone) || '' %>"></div>
+      </div>
+      <div class="fld"><label for="f-email">E-posta <span class="opt">onay ve hatırlatma için, isteğe bağlı</span></label><input type="email" id="f-email" name="email" maxlength="120" autocomplete="email" value="<%= form.email || (user ? user.email : '') %>"></div>
+      <div class="fld" id="addr-box" hidden><label for="f-addr">Hizmet adresi <span class="opt">usta bu adrese gelecek</span></label><textarea id="f-addr" name="address" rows="2" maxlength="250" placeholder="Mahalle, sokak, bina/kapı no, tarif (örn. Girne, Karaoğlanoğlu, Atatürk Cd. No:12 Daire 3)"><%= form.address || '' %></textarea></div>
+      <div class="fld"><label for="f-note">Not <span class="opt">isteğe bağlı</span></label><textarea id="f-note" name="note" rows="2" maxlength="500" placeholder="İşletmeye iletmek istediğin bir şey var mı?"><%= form.note || '' %></textarea></div>
+      <label class="check bk-consent"><input type="checkbox" name="kvkk" value="1" required> <span class="small">Randevu için adımın ve iletişim bilgilerimin işletmeyle paylaşılmasını ve <a href="/kvkk" target="_blank" rel="noopener">gizlilik metnini</a> kabul ediyorum.</span></label>
+      <div class="bk-bar">
+        <div class="bk-summary" id="summary" role="status" aria-live="polite"></div>
+        <button class="btn accent lg block" id="submit" disabled><%- I('calendar', 18) %> Randevuyu onayla</button>
+        <p class="bk-secure small muted"><%- I('check', 14) %> Ücretsiz. Seçtiğin saat sana ayrılır.</p>
+      </div>
+    </form>
+
+    <aside class="bk-side">
+      <div class="bk-card">
+        <h2>Çalışma saatleri</h2>
+        <table class="hours"><% hours.forEach(([d, hs]) => { %><tr><td><%= d %></td><td><% if (!hs.length) { %>Kapalı<% } else { const seen = {}; %><%= hs.filter(h => { const k = h.start_time + h.end_time; if (seen[k]) return false; seen[k] = 1; return true; }).map(h => h.start_time + '–' + h.end_time).join(', ') %><% } %></td></tr><% }) %></table>
+        <p class="small muted" style="margin:12px 0 0">Randevuna <%= biz.cancel_hours %> saate kadar online iptal veya erteleme yapabilirsin.</p>
+      </div>
+      <div class="bk-card" style="margin-top:16px">
+        <h2>Neden online randevu?</h2>
+        <p class="small muted" style="margin:0">Telefonda beklemek yok. Seçtiğin saat sana ayrılır, e-posta ile onay ve hatırlatma alırsın.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+(function () {
+  var form = document.getElementById('bk-form'), slug = form.dataset.slug, base = '/randevu/' + encodeURIComponent(slug), wantT = form.dataset.tarih, wantS = form.dataset.saat;
+  var daysEl = document.getElementById('days'), slotsEl = document.getElementById('slots');
+  var hint = document.getElementById('slot-hint'), fT = document.getElementById('f-tarih'), fS = document.getElementById('f-saat'), btn = document.getElementById('submit'), sum = document.getElementById('summary');
+  var WD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  function val(n) { var c = form.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; }
+  function picked() { return [].slice.call(form.querySelectorAll('input[name=hizmet]:checked')); }
+  function qs() { return 'hizmet=' + picked().map(function (c) { return c.value; }).join(',') + '&calisan=' + encodeURIComponent(val('calisan') || '0'); }
+  var totalEl = document.getElementById('svc-total'), addrBox = document.getElementById('addr-box'), addrIn = document.getElementById('f-addr');
+  // İşletmede ve adreste verilen hizmetler aynı randevuda seçilemez: biri seçilince diğer tür devre dışı kalır
+  function svcState() {
+    var ps = picked(), loc = ps.length ? ps[0].dataset.loc : '';
+    form.querySelectorAll('input[name=hizmet]').forEach(function (c) { var off = !!loc && c.dataset.loc !== loc; c.disabled = off; c.closest('label').classList.toggle('is-off', off); });
+    var min = 0, price = 0, unk = false; ps.forEach(function (c) { min += Number(c.dataset.min); if (c.dataset.price === '') unk = true; else price += Number(c.dataset.price); });
+    if (ps.length) { totalEl.hidden = false; totalEl.textContent = ps.length + ' hizmet · toplam ' + min + ' dk' + (unk ? (price ? ' · ' + price.toLocaleString('tr-TR') + ' TL + görüşülecek kısım' : ' · fiyat görüşülür') : ' · ' + price.toLocaleString('tr-TR') + ' TL') + (loc === 'customer' ? ' · usta senin adresine gelir' : ''); }
+    else totalEl.hidden = true;
+    var needAddr = loc === 'customer'; addrBox.hidden = !needAddr; addrIn.required = needAddr;
+  }
+  function sync() { btn.disabled = !(fT.value && fS.value); sum.classList.toggle('show', !!(fT.value && fS.value));
+    if (fT.value && fS.value) { var p = fT.value.split('-'), dt = new Date(fT.value + 'T00:00:00'), nm = picked().map(function (c) { return c.closest('label').querySelector('b').textContent; }).join(' + ');
+      sum.innerHTML = '<span class="s1"></span><span class="s2"></span>'; sum.firstChild.textContent = nm; sum.lastChild.textContent = dt.getDate() + ' ' + MON[dt.getMonth()] + ' ' + p[0] + ', ' + WD[dt.getDay()] + ' · ' + fS.value; } }
+  function loadSlots(d) {
+    fT.value = d; fS.value = ''; sync(); slotsEl.innerHTML = ''; slotsEl.setAttribute('aria-busy', 'true'); slotsEl.classList.add('is-loading'); hint.textContent = 'Saatler yükleniyor…';
+    fetch(base + '/musait?' + qs() + '&tarih=' + d).then(function (r) { return r.json(); }).then(function (j) {
+      slotsEl.innerHTML = ''; slotsEl.removeAttribute('aria-busy'); slotsEl.classList.remove('is-loading');
+      if (!j.slots || !j.slots.length) { hint.textContent = 'Bu gün için boş saat kalmadı, başka bir gün seç.'; return; }
+      hint.textContent = 'Bir saat seç:';
+      j.slots.forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-slot'; b.textContent = t;
+        b.onclick = function () { slotsEl.querySelectorAll('.bk-slot').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); fS.value = t; sync(); };
+        if (t === wantS && d === wantT) b.click();
+        slotsEl.appendChild(b);
+      });
+    }).catch(function () { slotsEl.innerHTML = ''; slotsEl.classList.remove('is-loading'); hint.textContent = 'Saatler alınamadı, sayfayı yenile.'; });
+  }
+  function loadDays() {
+    fS.value = ''; sync(); slotsEl.innerHTML = ''; daysEl.innerHTML = '';
+    if (!picked().length) { hint.textContent = 'Önce en az bir hizmet seç.'; return; }
+    daysEl.classList.add('is-loading'); hint.textContent = 'Uygun günler yükleniyor…';
+    fetch(base + '/gunler?' + qs()).then(function (r) { return r.json(); }).then(function (j) {
+      daysEl.classList.remove('is-loading'); var ds = (j.dates || []).slice(0, 30);
+      if (!ds.length) { hint.textContent = 'Yakın tarihte boş randevu yok. Lütfen işletmeyle iletişime geç.'; fT.value = ''; return; }
+      hint.textContent = 'Bir gün seç:';
+      ds.forEach(function (d) {
+        var dt = new Date(d + 'T00:00:00'), b = document.createElement('button'); b.type = 'button'; b.className = 'bk-day';
+        b.innerHTML = '<small>' + WD[dt.getDay()] + '</small><b>' + dt.getDate() + '</b><small>' + MON[dt.getMonth()] + '</small>';
+        b.onclick = function () { daysEl.querySelectorAll('.bk-day').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); loadSlots(d); };
+        daysEl.appendChild(b);
+        if (d === wantT) b.click();
+      });
+    }).catch(function () { daysEl.classList.remove('is-loading'); hint.textContent = 'Günler alınamadı, sayfayı yenile.'; });
+  }
+  form.addEventListener('change', function (e) { if (e.target.name === 'hizmet') svcState(); if (e.target.name === 'hizmet' || e.target.name === 'calisan') loadDays(); });
+  svcState(); loadDays();
+})();
+</script>
+<%- include('../partials/footer') %>

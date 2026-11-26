@@ -9,7 +9,9 @@
     "seed": "node src/seed.js",
     "reset": "node src/reset.js && node src/seed.js",
     "backup": "node scripts/backup.js",
-    "test": "node test/smoke.js && node test/listings.js && node test/provider-page.js && node test/legal.js && node test/filter.js && node test/filter-routes.js && node test/auth.js && node test/packages.js && node test/armut.js && node test/pos.js && node test/algo.js && node test/security.js"
+    "yayin-kontrol": "node scripts/yayin-kontrol.js",
+    "eposta-test": "node scripts/eposta-test.js",
+    "test": "node test/smoke.js && node test/listings.js && node test/provider-page.js && node test/legal.js && node test/filter.js && node test/filter-routes.js && node test/auth.js && node test/packages.js && node test/armut.js && node test/pos.js && node test/algo.js && node test/security.js && node test/booking.js && node test/booking-multi.js && node test/booking-adv.js && node test/booking-reminders.js && node test/plans.js && node test/booking-admin.js && node test/extras.js && node test/notify.js && node test/stats.js && node test/launch.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -20,10 +22,17 @@
     "express-session": "^1.19.0",
     "iyzipay": "^2.0.71",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "qrcode": "^1.5.4"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "qs": "^6.16.1",
+    "postman-request": {
+      "uuid": "^11.1.1"
+    }
+  }
 }

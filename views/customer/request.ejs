@@ -29,7 +29,7 @@
           </div>
           <p class="q-msg"><%= q.message %></p>
           <% if (q.status === 'accepted') { %>
-            <div class="flash success small">Seçtiğin hizmet veren. Telefon: <b><%= q.pro_phone %></b></div>
+            <div class="flash success small">Seçtiğin hizmet veren. Telefon: <b><a href="tel:<%= String(q.pro_phone).replace(/[^0-9+]/g, '') %>"><%= q.pro_phone %></a></b></div>
           <% } %>
           <% if (r.status === 'open' && q.status === 'sent') { %>
             <form method="post" action="/talep/<%= r.id %>/kabul/<%= q.id %>" class="inline" data-confirm="<%= q.business_name %> teklifini kabul etmek istiyor musun? Diğer teklifler reddedilecek.">
@@ -97,7 +97,7 @@
           <%- include('../partials/csrf') %><button class="btn danger block">Talebi iptal et</button>
         </form>
       <% } %>
-      <p class="small mt mb0"><a href="/destek?talep=<%= r.id %>">Sorun mu var? Garanti başvurusu yap</a></p>
+      <p class="small mt mb0"><a href="/destek?talep=<%= r.id %>"><%= guaranteeLimit > 0 ? 'Sorun mu var? Garanti başvurusu yap' : 'Sorun mu var? Destek al' %></a></p>
     </div>
   </div>
 </div>

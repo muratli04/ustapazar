@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<link rel="stylesheet" href="/static/extras.css">
+<%- include('../partials/jsonld', { ld }) %>
+<main class="gd-wrap">
+  <article class="gd-article">
+    <nav class="gd-crumbs" aria-label="Sayfa yolu"><a href="/">Ana sayfa</a> / <a href="/rehber">Rehber</a> / <%= post.title %></nav>
+    <h1><%= post.title %></h1>
+    <p class="gd-meta"><%= date %> · <%= post.read_min %> dk okuma</p>
+    <% if (post.cover) { %><div class="gd-cover" style="background-image:url('<%= util.img(post.cover, 1200) %>')" role="img" aria-label="<%= post.title %>"></div><% } %>
+    <%- include('../partials/share', { shareTitle: post.title, sharePath: '/rehber/' + post.slug }) %>
+    <div class="gd-prose">
+      <%- body %>
+    </div>
+    <p class="gd-meta">Bu yazı genel bilgilendirme amaçlıdır; hukuki, teknik veya mali tavsiye değildir.</p>
+  </article>
+  <% if (related.length) { %>
+    <section class="gd-more">
+      <h2>Diğer yazılar</h2>
+      <div class="gd-grid">
+        <% related.forEach((p) => { %>
+          <a class="gd-card" href="/rehber/<%= p.slug %>"><div class="gd-body"><span class="gd-meta"><%= p.date %> · <%= p.read_min %> dk okuma</span><h3><%= p.title %></h3></div></a>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

@@ -64,10 +64,10 @@
       <div class="card">
         <h3>Seni neler bekliyor?</h3>
         <ul class="tick-list">
-          <li><%- util.icon('bolt', 18) %><div><b>En fazla 5 teklif</b><span>Çoğu talebe birkaç saat içinde dönüş</span></div></li>
+          <li><%- util.icon('bolt', 18) %><div><b>Birden fazla teklif</b><span>Teklifler hesabında toplanır</span></div></li>
           <li><%- util.icon('star', 18) %><div><b>Puan ve yorumlar</b><span>Teklif verenlerin geçmişini incele</span></div></li>
           <li><%- util.icon('chat', 18) %><div><b>Mesajlaş, netleştir</b><span>Detayları ustayla konuş</span></div></li>
-          <li><%- util.icon('shield', 18) %><div><b>Garantili iş</b><span>Teklifle anlaşılan işler <a href="/garanti">garanti</a> kapsamında</span></div></li>
+          <% if (guaranteeLimit > 0) { %><li><%- util.icon('shield', 18) %><div><b>Garantili iş</b><span>Teklifle anlaşılan işler <a href="/garanti">garanti</a> kapsamında</span></div></li><% } %>
         </ul>
         <p class="small muted mb0">Teklif almak tamamen ücretsizdir, seçme zorunluluğu yoktur.</p>
       </div>

@@ -1,0 +1,15 @@
+<%# Paylaş / kopyala / yazdır. Kullanım: include('../partials/share', { shareTitle: 'Başlık', sharePath: '/usta/5/ad' })
+    sharePath verilmezse geçerli adres kullanılır. %>
+<%
+  const _st = locals.shareTitle || title || siteName;
+  const _sp = locals.sharePath || path;
+  const _su = baseUrl + _sp;
+  const _wa = 'https://wa.me/?text=' + encodeURIComponent(String(_st).slice(0, 120) + '\n' + _su);
+%>
+<div class="share-bar" data-no-currency data-share-url="<%= _su %>" data-share-title="<%= _st %>">
+  <button type="button" class="share-btn" data-share="copy"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> <span>Bağlantıyı kopyala</span></button>
+  <a class="share-btn" href="<%= _wa %>" target="_blank" rel="noopener noreferrer"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/></svg> <span>WhatsApp'ta paylaş</span></a>
+  <button type="button" class="share-btn" data-share="print"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> <span>Yazdır</span></button>
+  <span class="share-ok" role="status" aria-live="polite" hidden>Bağlantı kopyalandı</span>
+</div>
+<script src="/static/share.js" defer></script>

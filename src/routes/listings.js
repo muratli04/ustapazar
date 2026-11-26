@@ -18,6 +18,7 @@ router.get('/ilan/:id/telefon', (req, res) => {
   if (!req.session.clicked.includes(l.id) && !(req.user && req.user.id === l.provider_id)) {
     req.session.clicked.push(l.id);
     db.prepare('UPDATE listings SET phone_clicks=phone_clicks+1 WHERE id=?').run(l.id);
+    require('../stats').track(l.provider_id, 'call');
   }
   res.json({ phone: p.phone, whatsapp: p.whatsapp });
 });
@@ -78,7 +79,7 @@ router.get('/mesajlar/:id', requireLogin, (req, res) => {
   const canReview = req.user.id === t.customer_id && !db.prepare('SELECT 1 FROM reviews WHERE provider_id=? AND customer_id=? AND request_id IS NULL').get(t.provider_id, req.user.id)
     && messages.some((m) => m.sender_id === t.provider_id);
   res.locals.unread = Math.max(0, res.locals.unread - messages.filter((m) => m.sender_id !== req.user.id && !m.read_at).length);
-  res.render('messages/thread', { title: 'Mesajlaşma', t, messages, canReview });
+  res.render('messages/thread', { title: 'Mesajlaşma', t, messages, canReview, directFilter: require('../db').getSetting('filter_direct_contact', '0') === '1' });
 });
 
 router.post('/mesajlar/:id', requireLogin, (req, res) => {

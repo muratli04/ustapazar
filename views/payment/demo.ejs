@@ -14,9 +14,9 @@
           <div><label>Son kullanma</label><input type="text" value="12/30" autocomplete="cc-exp"></div>
           <div><label>CVC</label><input type="text" value="123" autocomplete="cc-csc"></div>
         </div>
-        <button class="btn lg block mt">🔒 <%= util.tl(o.amount) %> öde</button>
+        <button class="btn lg block mt"><%- util.icon('lock', 16) %> <%= util.tl(o.amount) %> öde</button>
       </form>
-      <p class="center small mt"><a href="<%= o.package_type === 'topup' ? '/pro/bakiye' : '/pro/ilanlar' %>">Vazgeç</a></p>
+      <p class="center small mt"><a href="<%= o.package_type === 'topup' ? '/pro/bakiye' : o.package_type === 'booking_plan' ? '/pro/randevu/ayarlar' : '/pro/ilanlar' %>">Vazgeç</a></p>
     </div>
   </div>
 </div>

@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Randevu ayarları', sub: 'Sayfanın görünümü ve randevu kuralları.' }) %>
+  <%- include('panel-tabs', { cur: 'set' }) %>
+  <form class="card" method="post" action="/pro/randevu/ayarlar" data-once>
+    <%- include('../partials/csrf') %>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:6px"><input type="checkbox" name="enabled" value="1" <%= st.enabled ? 'checked' : '' %>> Randevu sayfam yayında</label>
+    <% if (!ready) { %><p class="small" style="color:#b45309;margin:0 0 12px">Yayınlamak için önce <a href="/pro/randevu/hizmetler">en az bir hizmet</a> ekle.</p><% } %>
+    <% if (st.enabled) { %><p class="small muted" style="margin:0 0 12px">Sayfan: <a href="/randevu/<%= st.slug %>" target="_blank" rel="noopener"><%= base %>/randevu/<%= st.slug %></a></p><% } %>
+
+    <div class="row2">
+      <div class="fld"><label>Sayfa başlığı</label><input type="text" name="title" maxlength="100" value="<%= st.title || '' %>"></div>
+      <div class="fld"><label>Sayfa adresi (kısa ad)</label><input type="text" name="slug" maxlength="60" value="<%= st.slug || '' %>"></div>
+    </div>
+    <div class="fld"><label>Tanıtım</label><textarea name="intro" rows="2" maxlength="600" placeholder="İşletmeni 1-2 cümleyle tanıt."><%= st.intro || '' %></textarea></div>
+    <div class="fld"><label>Adres</label><input type="text" name="address" maxlength="200" value="<%= st.address || '' %>" placeholder="Örn. Girne, Kordonboyu Cd. No: 12"></div>
+
+    <h3 style="margin:18px 0 8px">Kurallar</h3>
+    <div class="row2">
+      <div class="fld"><label>Saat aralığı</label><select name="slot_step"><% [5,10,15,20,30,60].forEach(n => { %><option value="<%= n %>" <%= st.slot_step === n ? 'selected' : '' %>><%= n %> dk</option><% }) %></select></div>
+      <div class="fld"><label>En az kaç saat önceden</label><input type="number" name="min_notice_hours" min="0" max="168" value="<%= st.min_notice_hours %>"></div>
+      <div class="fld"><label>En fazla kaç gün sonrasına</label><input type="number" name="max_days_ahead" min="1" max="365" value="<%= st.max_days_ahead %>"></div>
+      <div class="fld"><label>Müşteri iptal/erteleme süresi (saat)</label><input type="number" name="cancel_hours" min="0" max="168" value="<%= st.cancel_hours %>"></div>
+      <div class="fld"><label>Gelmeme engeli <span class="opt">0 = kapalı</span></label><input type="number" name="block_no_show" min="0" max="10" value="<%= st.block_no_show %>"></div>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0 16px"><input type="checkbox" name="auto_confirm" value="1" <%= st.auto_confirm ? 'checked' : '' %>> Randevuları otomatik onayla <span class="muted small">(kapalıysa her randevuyu sen onaylarsın)</span></label>
+    <label style="display:flex;gap:10px;align-items:center;margin:0 0 16px"><input type="checkbox" name="reminders_on" value="1" <%= st.reminders_on ? 'checked' : '' %>> Müşterilere hatırlatma e-postası gönder <span class="muted small">(randevudan 24 saat ve 2 saat önce; yalnızca e-posta bırakan müşterilere<%= remindersAvailable ? '' : '; sunucuda e-posta (SMTP) tanımlı olmadığı için şu an gönderilmez' %>)</span></label>
+    <button class="btn">Kaydet</button>
+  </form>
+
+  <section class="card" id="plan" style="margin-top:16px">
+    <h3 style="margin:0 0 4px">Planım: <%= usage.plan.name %></h3>
+    <p class="small muted" style="margin:0 0 10px"><% if (usage.trial) { %>Deneme süresince tüm özellikler ücretsiz. Deneme <%= usage.until.slice(0, 10).split('-').reverse().join('.') %> tarihinde bitiyor (<%= usage.daysLeft %> gün kaldı). Şimdi bir plan alırsan ücretli süren deneme bittiğinde başlar, ücretsiz günlerin kaybolmaz.<% } else if (usage.expired) { %><b>Ücretsiz deneme süren doldu.</b> Müşterilerin yeni online randevu alabilmesi için aşağıdan bir plan seç. Mevcut randevuların korunur.<% } else if (usage.until) { %>Geçerlilik: <%= usage.until.slice(0, 10).split('-').reverse().join('.') %> tarihine kadar (<%= usage.daysLeft %> gün).<% } %></p>
+    <ul style="margin:0 0 12px;padding-left:18px">
+      <li>Çalışan: <b><%= usage.staff %> / <%= usage.plan.max_staff == null ? 'sınırsız' : usage.plan.max_staff %></b></li>
+      <li>Bu ay randevu: <b><%= usage.appts %> / <%= usage.plan.max_appts == null ? 'sınırsız' : usage.plan.max_appts %></b> <span class="muted small">(iptal edilenler sayılmaz)</span></li>
+    </ul>
+    <% const paid = plans.filter((p) => p.code !== 'free' && (p.price_month > 0 || p.price_year > 0)); %>
+    <% if (paid.length) { %>
+      <h4 style="margin:12px 0 8px">Planlar</h4>
+      <% paid.forEach((p) => { %>
+        <form method="post" action="/pro/randevu/plan/satin-al" data-once style="border-top:1px solid var(--line, #e2e9ee);padding:10px 0">
+          <%- include('../partials/csrf') %>
+          <input type="hidden" name="plan_id" value="<%= p.id %>">
+          <b><%= p.name %></b> <span class="muted small">- <%= p.max_staff == null ? 'sınırsız' : p.max_staff %> çalışan, <%= p.max_appts == null ? 'sınırsız' : p.max_appts %> randevu/ay</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px">
+            <select name="period" aria-label="Süre">
+              <% if (p.price_month > 0) { %><option value="ay"><%= util.tl(p.price_month) %> / aylık</option><% } %>
+              <% if (p.price_half > 0) { %><option value="6ay"><%= util.tl(p.price_half) %> / 6 aylık<%= p.price_month > 0 && p.price_half < p.price_month * 6 ? ' (%' + Math.round(100 - p.price_half * 100 / (p.price_month * 6)) + ' indirimli)' : '' %></option><% } %>
+              <% if (p.price_year > 0) { %><option value="yil"><%= util.tl(p.price_year) %> / yıllık<%= p.price_month > 0 && p.price_year < p.price_month * 12 ? ' (%' + Math.round(100 - p.price_year * 100 / (p.price_month * 12)) + ' indirimli)' : '' %></option><% } %>
+            </select>
+            <label class="check consent" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="sozlesme" value="1" required> <span><a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Satış sözleşmesi</a> ve <a href="/iptal-iade" target="_blank" rel="noopener">iptal-iade</a> koşullarını kabul ediyorum.</span></label>
+            <button class="btn accent"><%= usage.plan.id === p.id ? 'Süreyi uzat' : (usage.expired || usage.trial ? 'Satın al' : 'Yükselt') %></button>
+          </div>
+        </form>
+      <% }) %>
+      <p class="small muted" style="margin:8px 0 0">Fiyatlara KDV dahildir.</p>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/footer') %>

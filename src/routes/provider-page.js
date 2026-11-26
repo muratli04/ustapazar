@@ -5,6 +5,7 @@ const { BASE_SELECT } = require('../listings');
 const { requireLogin } = require('../middleware');
 const { slugify, waUrl } = require('../util');
 const filter = require('../filter');
+const seo = require('../seo');
 const { canReviewProvider } = require('../services');
 const { makeUpload, isRealImage, removeFile } = require('../uploads');
 const reviewUpload = makeUpload(4);
@@ -21,6 +22,11 @@ router.get('/usta/:id{/:slug}', (req, res, next) => {
   if (req.params.slug === 'telefon' || req.params.slug === 'whatsapp') return next();
   const p = getProvider(Number(req.params.id));
   if (!p) return notFound(res);
+  req.session.pviewed = req.session.pviewed || [];
+  if (!req.session.pviewed.includes(p.user_id) && !(req.user && (req.user.id === p.user_id || req.user.role === 'admin')) && !/bot|crawl|spider|slurp/i.test(req.get('user-agent') || '')) {
+    req.session.pviewed = req.session.pviewed.slice(-100).concat(p.user_id);
+    require('../stats').track(p.user_id, 'profile_view');
+  }
   const cats = db.prepare('SELECT c.* FROM provider_categories pc JOIN categories c ON c.id=pc.category_id WHERE provider_id=?').all(p.user_id);
   const cities = db.prepare('SELECT c.* FROM provider_cities pc JOIN cities c ON c.id=pc.city_id WHERE provider_id=?').all(p.user_id);
   const listings = db.prepare(`${BASE_SELECT} WHERE l.provider_id=? AND ${PUBLIC_WHERE} ORDER BY is_featured DESC, l.bumped_at DESC`).all(p.user_id);
@@ -39,6 +45,8 @@ router.get('/usta/:id{/:slug}', (req, res, next) => {
     isCustomer: !!req.user && req.user.role === 'customer',
     canReview: !!req.user && req.user.role === 'customer' && (!!mine || canReviewProvider(req.user.id, p.user_id)),
     pageUrl: pageUrl(p),
+    ld: (() => { const base = res.locals.baseUrl || process.env.BASE_URL || `${req.protocol}://${req.get('host')}`; return [seo.provider(base, p, { reviews, services: db.prepare('SELECT * FROM provider_services WHERE provider_id=? ORDER BY sort, id').all(p.user_id), cats, url: pageUrl(p) }), seo.breadcrumb(base, [['Ana sayfa', '/'], ['Ustalar', '/ustalar'], [p.business_name]])]; })(),
+    bookingSlug: (db.prepare('SELECT slug FROM booking_settings WHERE provider_id=? AND enabled=1').get(p.user_id) || {}).slug || null,
   });
 });
 
@@ -50,6 +58,7 @@ router.get('/usta/:id/telefon', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'login', message: 'Telefonu görmek için giriş yapın.' });
   if (req.user.role !== 'customer' && req.user.id !== p.user_id) return res.status(403).json({ error: 'role', message: 'Telefon yalnızca hizmet alan hesaplara gösterilir.' });
   res.set('Cache-Control', 'no-store');
+  if (req.user.id !== p.user_id) require('../stats').track(p.user_id, 'call');
   res.json({ phone: db.prepare('SELECT phone FROM users WHERE id=?').get(p.user_id).phone, whatsapp: p.whatsapp });
 });
 
@@ -68,6 +77,7 @@ router.get('/usta/:id/whatsapp', (req, res) => {
       db.prepare('UPDATE listings SET phone_clicks=phone_clicks+1 WHERE id=?').run(l.id);
     }
   }
+  if (!(req.user && req.user.id === p.user_id)) require('../stats').track(p.user_id, 'whatsapp');
   const site = res.locals.siteName;
   const text = l ? `Merhaba, ${site} ilanınız (${l.title}) hakkında yazıyorum.` : `Merhaba, ${site} üzerindeki sayfanızdan ulaşıyorum.`;
   res.set('X-Robots-Tag', 'noindex').redirect(waUrl(p.whatsapp, text));

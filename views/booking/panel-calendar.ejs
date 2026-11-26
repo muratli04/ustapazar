@@ -1,0 +1,88 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; const fd = (s) => s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4); %>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Randevular', sub: st.enabled ? 'Randevu sayfan yayında. Gelen randevuları buradan yönetirsin.' : 'Randevu sayfan henüz yayında değil. Hizmet ve saatlerini ekleyip Ayarlar\'dan yayınla.', actions: st.enabled ? [['Sayfamı gör', '/randevu/' + st.slug, 'secondary', 'external']] : [['Ayarlar', '/pro/randevu/ayarlar', 'accent', 'settings']] }) %>
+  <%- include('panel-tabs', { cur: 'cal' }) %>
+
+  <% if (pending.length) { %>
+  <section class="card" style="margin-bottom:16px;border-left:4px solid #f59e0b">
+    <h3 style="margin:0 0 10px">Onay bekleyen (<%= pending.length %>)</h3>
+    <% pending.forEach(a => { %>
+      <div class="appt pending">
+        <div class="t"><%= a.start_at.slice(11, 16) %><small><%= fd(a.start_at) %></small></div>
+        <div><b><%= a.customer_name %></b> · <%= a.service_name %><div class="small muted"><%= a.staff_name %> · <a href="tel:<%= a.customer_phone %>"><%= a.customer_phone %></a></div></div>
+        <div class="acts">
+          <form method="post" action="/pro/randevu/<%= a.id %>/durum"><%- include('../partials/csrf') %><input type="hidden" name="durum" value="onayla"><button class="btn sm ok">Onayla</button></form>
+          <form method="post" action="/pro/randevu/<%= a.id %>/durum" data-confirm="Randevu reddedilsin mi?"><%- include('../partials/csrf') %><input type="hidden" name="durum" value="iptal"><button class="btn sm danger">Reddet</button></form>
+        </div>
+      </div>
+    <% }) %>
+  </section>
+  <% } %>
+
+  <div class="cal-nav">
+    <a class="btn secondary sm" href="?gun=<%= prev %>" aria-label="Önceki gün">‹</a>
+    <h2><%= fd(day) %> · <%= wdName %></h2>
+    <a class="btn secondary sm" href="?gun=<%= next %>" aria-label="Sonraki gün">›</a>
+    <% if (day !== today) { %><a class="btn ghost sm" href="?gun=<%= today %>">Bugün</a><% } %>
+    <span class="muted small" style="margin-left:auto"><%= upcomingCount %> yaklaşan randevu</span>
+  </div>
+  <div class="cal-week"><% week.forEach(w => { %><a href="?gun=<%= w.d %>" class="<%= w.d === day ? 'on' : '' %>"><small><%= w.wd.slice(0, 3) %></small><b><%= w.d.slice(8) %></b><% if (w.n) { %><em><%= w.n %></em><% } %></a><% }) %></div>
+
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'calendar', ttl: 'Bu gün randevu yok', txt: 'Müşterilerin randevu aldıkça burada görünür. Telefonla gelen randevuyu aşağıdan elle ekleyebilirsin.' }) %></div>
+  <% } else { rows.forEach(a => { const live = ['pending', 'confirmed'].includes(a.status); %>
+    <div class="appt <%= a.status %>">
+      <div class="t"><%= a.start_at.slice(11, 16) %><small><%= a.end_at.slice(11, 16) %>'e kadar</small></div>
+      <div>
+        <b><%= a.customer_name %></b> <span class="badge <%= a.status %>"><%= statusLabel[a.status] %></span>
+        <% if (a.location_type === 'customer') { %><div class="small"><span class="loc-pill"><%- I('pin', 12) %> Adreste</span> <%= a.customer_address %></div><% } %>
+        <div class="small"><%= a.service_name %><% if (a.price != null) { %> · <%= util.tl(a.price) %><% } %> · <span class="muted"><%= a.staff_name %></span></div>
+        <div class="small muted"><a href="tel:<%= a.customer_phone %>"><%= a.customer_phone %></a><%= a.customer_email ? ' · ' + a.customer_email : '' %></div>
+        <% if (a.note) { %><div class="small" style="margin-top:4px">“<%= a.note %>”</div><% } %>
+      </div>
+      <div class="acts">
+        <% if (a.status === 'pending') { %><form method="post" action="/pro/randevu/<%= a.id %>/durum"><%- include('../partials/csrf') %><input type="hidden" name="durum" value="onayla"><button class="btn sm ok">Onayla</button></form><% } %>
+        <% if (a.status === 'confirmed') { %><form method="post" action="/pro/randevu/<%= a.id %>/durum"><%- include('../partials/csrf') %><input type="hidden" name="durum" value="tamamla"><button class="btn sm secondary">Tamamlandı</button></form>
+          <% if (a.start_at <= now) { %><form method="post" action="/pro/randevu/<%= a.id %>/durum" data-confirm="Müşteri gelmedi olarak işaretlensin mi?"><%- include('../partials/csrf') %><input type="hidden" name="durum" value="gelmedi"><button class="btn sm danger">Gelmedi</button></form><% } %><% } %>
+        <% if (live) { %><form method="post" action="/pro/randevu/<%= a.id %>/durum" data-confirm="Randevu iptal edilsin mi?"><%- include('../partials/csrf') %><input type="hidden" name="durum" value="iptal"><button class="btn sm danger">İptal</button></form><% } %>
+      </div>
+    </div>
+  <% }) } %>
+
+  <section class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 6px"><%- I('clock', 16) %> Bu günü / saatleri kapat</h3>
+    <p class="small muted" style="margin:0 0 12px">Belirli saatleri randevuya kapat (öğle yemeği, resmi işler, özel gün). Saatleri boş bırakırsan tüm gün kapanır.</p>
+    <% blocks.forEach(t => { %>
+      <form method="post" action="/pro/randevu/izinler/<%= t.id %>/sil" class="blk"><%- include('../partials/csrf') %><input type="hidden" name="donus" value="takvim"><input type="hidden" name="gun" value="<%= day %>">
+        <span><b><%= t.start_time ? t.start_time + '–' + t.end_time : 'Tüm gün' %></b> · <%= t.staff_name || 'Tüm işletme' %><%= t.note ? ' · ' + t.note : '' %></span><button class="btn sm danger">Aç</button></form>
+    <% }) %>
+    <form method="post" action="/pro/randevu/izinler" class="block-form" data-once>
+      <%- include('../partials/csrf') %><input type="hidden" name="donus" value="takvim"><input type="hidden" name="date_from" value="<%= day %>"><input type="hidden" name="date_to" value="<%= day %>">
+      <div class="fld"><label>Başlangıç</label><input type="time" name="start_time"></div>
+      <div class="fld"><label>Bitiş</label><input type="time" name="end_time"></div>
+      <div class="fld"><label>Kim için</label><select name="staff_id"><option value="">Tüm işletme</option><% staff.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></div>
+      <div class="fld"><label>Not</label><input type="text" name="note" maxlength="100" placeholder="Örn. Öğle arası"></div>
+      <div class="fld"><button class="btn secondary">Kapat</button></div>
+    </form>
+  </section>
+
+  <details class="card" style="margin-top:18px">
+    <summary style="cursor:pointer;font-weight:700"><%- I('plus', 16) %> Elle randevu ekle (telefon / yüz yüze)</summary>
+    <form method="post" action="/pro/randevu/manuel" style="margin-top:14px" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="row2">
+        <div class="fld"><label>Müşteri adı</label><input type="text" name="name" required maxlength="80"></div>
+        <div class="fld"><label>Telefon <span class="opt">isteğe bağlı</span></label><input name="phone" type="tel" maxlength="20"></div>
+        <div class="fld" style="grid-column:1/-1"><label>Hizmet <span class="opt">birden fazla seçebilirsin</span></label><div class="svc-checks"><% services.forEach(s => { %><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="hizmet" value="<%= s.id %>"> <%= s.name %> (<%= s.duration_min %> dk<%= s.at_customer ? ', adreste' : '' %>)</label><% }) %></div></div>
+        <div class="fld"><label>Çalışan</label><select name="calisan" required><% staff.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></div>
+        <div class="fld"><label>Tarih</label><input type="date" name="tarih" value="<%= day %>" required></div>
+        <div class="fld"><label>Saat</label><input type="time" name="saat" required></div>
+      </div>
+      <div class="fld"><label>Adres <span class="opt">adreste verilen hizmetlerde</span></label><input type="text" name="address" maxlength="250"></div>
+      <div class="fld"><label>Not</label><input type="text" name="note" maxlength="300"></div>
+      <button class="btn">Randevuyu ekle</button>
+    </form>
+  </details>
+</div>
+<%- include('../partials/footer') %>

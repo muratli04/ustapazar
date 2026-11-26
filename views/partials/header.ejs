@@ -5,18 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title ? title + ' | ' + siteName : siteName + " - Kıbrıs'ın güvenilir usta ve hizmet rehberi" %></title>
   <meta name="description" content="<%= metaDesc || 'KKTC genelinde klima, solar, tadilat, temizlik, havuz ve daha fazlası: ustaların iş fotoğraflarını ve yorumlarını incele, ücretsiz teklif al.' %>">
+  <%# Tema: boyamadan önce uygulanır (kayıtlı tercih, yoksa sistem tercihi). fa/ar çevirisinde Vazirmatn yüklenir. %>
+  <script>(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',t);d.classList.add('js');var g=(document.cookie.match(/(?:^|; )googtrans=\/tr\/([a-z]{2})/)||[])[1];if(g==='fa'||g==='ar'){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap';document.head.appendChild(l);}}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/modern.css">
   <link rel="stylesheet" href="/static/pro.css">
   <link rel="stylesheet" href="/static/pages.css">
   <link rel="stylesheet" href="/static/panel.css">
+  <link rel="stylesheet" href="/static/booking.css">
+  <link rel="stylesheet" href="/static/legal.css">
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/extras.css">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/static/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
   <link rel="manifest" href="/static/site.webmanifest">
-  <meta name="theme-color" content="#0a7f94">
+  <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#071419" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="<%= baseUrl %><%= path %>">
   <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="<%= siteName %>">
   <meta property="og:title" content="<%= title ? title + ' | ' + siteName : siteName + " - Kıbrıs'ın güvenilir usta ve hizmet rehberi" %>">
@@ -28,15 +34,19 @@
 <body<% if (path.startsWith('/admin')) { %> class="is-admin" style="--acy:url('<%= util.img(util.cy('marina'), 2000) %>')"<% } %>>
 <%# Üst çubuk: logo, genel bağlantılar, mesaj ikonu, hesap menüsü, ana CTA %>
 <% const _I = util.icon; const _role = user ? user.role : null; const _on = (p) => (path === p || path.startsWith(p + '/')) ? ' aria-current="page"' : ''; %>
+<% if (path.startsWith('/admin')) { %><script>try{if(localStorage.getItem('admNav')==='0')document.documentElement.classList.add('adm-closed')}catch(e){}</script><% } %>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
 <% if (typeof verifyBanner !== 'undefined' && verifyBanner) { %><div class="verify-bar" role="status"><div class="wrap"><%- _I('alert', 18) %><span><b>E-posta adresini doğrula:</b> ustalara talebin ancak doğrulayınca ulaşır.</span><a href="/dogrula/baslat">Kodu gönder</a></div></div><% } %>
 <header class="top">
   <div class="wrap hd">
+    <% if (path.startsWith('/admin')) { %><button type="button" class="adm-toggle" aria-controls="adm-nav" aria-expanded="true" aria-label="Yönetim menüsünü aç / kapat"><%- _I('menu', 22) %></button><% } %>
     <%- include('logo', { kktc: true }) %>
     <nav class="nav hd-nav" id="ana-menu" aria-label="Ana menü">
       <a href="/ustalar"<%- _on('/ustalar') %>>Ustalar</a>
       <a href="/ara"<%- _on('/ara') %>>İlanlar</a>
       <a href="/hizmetler"<%- _on('/hizmetler') %>>Hizmetler</a>
+      <a href="/randevu"<%- _on('/randevu') %>>Randevu</a>
+      <a href="/rehber"<%- _on('/rehber') %>>Rehber</a>
       <% if (!user) { %>
         <a href="/hizmet-ver" class="hd-pro">Usta mısın? <span class="badge ok"><%= freeQuotes %> teklif bedava</span></a>
         <a class="only-m" href="/giris">Giriş yap</a>
@@ -50,6 +60,8 @@
 
     <div class="hd-right">
       <%- include('lang-switch') %>
+      <%- include('currency-switch') %>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Koyu / açık tema" title="Koyu / açık tema"><span class="tt-sun"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="tt-moon"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span></button>
       <% if (!user) { %>
         <a class="hd-login" href="/giris">Giriş yap</a>
         <a class="btn accent sm hd-cta" href="/talep/yeni">Ücretsiz teklif al</a>
@@ -75,12 +87,14 @@
               <% if (fqLeft > 0) { %><a class="acct-free" role="menuitem" href="/pro"><%- _I('gift', 16) %> <%= fqLeft %> ücretsiz teklif hakkın var</a><% } %>
               <a role="menuitem" href="/pro"><%- _I('home', 18) %> Panelim</a>
               <a role="menuitem" href="/pro/ilanlar"><%- _I('file', 18) %> İlanlarım</a>
+              <a role="menuitem" href="/randevularim"><%- _I('calendar', 18) %> Aldığım randevular</a>
               <a role="menuitem" href="/usta/<%= user.id %>"><%- _I('external', 18) %> Herkese açık sayfam</a>
               <a role="menuitem" href="/pro/profil"><%- _I('edit', 18) %> Profilim</a>
               <a role="menuitem" href="/hesabim"><%- _I('settings', 18) %> Hesap ayarları</a>
             <% } else if (_role === 'customer') { %>
               <a role="menuitem" href="/taleplerim"><%- _I('inbox', 18) %> Taleplerim<% if (newQuoteCount) { %><span class="pill"><%= newQuoteCount %> yeni</span><% } %></a>
               <a role="menuitem" href="/mesajlar"><%- _I('chat', 18) %> Mesajlar<% if (unread) { %><span class="pill"><%= unread %></span><% } %></a>
+              <a role="menuitem" href="/randevularim"><%- _I('calendar', 18) %> Randevularım</a>
               <a role="menuitem" href="/favorilerim"><%- _I('heart', 18) %> Favorilerim</a>
               <a role="menuitem" href="/destek"><%- _I('help', 18) %> Destek</a>
               <a role="menuitem" href="/hesabim"><%- _I('settings', 18) %> Hesabım</a>
@@ -103,3 +117,4 @@
 <div class="wrap">
 <% if (flash) { %><div class="flash <%= flash.type %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>"><%= flash.msg %></div><% } %>
 </div>
+</main>

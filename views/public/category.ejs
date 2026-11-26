@@ -73,7 +73,7 @@
       <p class="small muted">Talebini oluştur, en fazla 5 hizmet verenden fiyat teklifi gelsin.</p>
       <a class="btn lg block" href="/talep/yeni?kategori=<%= cat.slug %><%= city ? '&sehir=' + city.slug : '' %>">Teklif al</a>
       <ul class="small" style="padding-left:18px;margin-bottom:0">
-        <li>Teklif almak ücretsiz</li><li>Gerçek müşteri yorumları</li><li>Garantili hizmet</li>
+        <li>Teklif almak ücretsiz</li><li>Gerçek müşteri yorumları</li><% if (guaranteeLimit > 0) { %><li>Garantili hizmet</li><% } %>
       </ul>
     </div>
   </div>

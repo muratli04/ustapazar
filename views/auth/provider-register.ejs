@@ -48,8 +48,9 @@
         <li>Beğendiğin işe fiyatını yaz, teklif gönder. <% if (freeQuotes > 0) { %><b>İlk <%= freeQuotes %> teklifin ücretsiz</b>, sonrasında kategoriye göre küçük bir ücret.<% } else { %>Her teklifin kategoriye göre küçük bir ücreti var.<% } %></li>
         <li>Müşterinin telefonu teklif verince açılır, hemen iletişime geç.</li>
         <li>Ayrıca kendi ilanını aç: müşteriler seni doğrudan arasın. İlk ilan ücretsiz.</li>
+        <li>Kuaför, klinik, servis, usta: <a href="/randevu-sistemi">online randevu sistemi</a> ile takvimini doldur. <b>İlk 2 ay ücretsiz</b>, kart gerekmez.</li>
       </ol>
-      <% if (freeQuotes > 0) { %><div class="free-banner"><span class="gift">🎁</span><div><b>İlk <%= freeQuotes %> teklifin bizden!</b><div class="small">Kart bilgisi yok, bakiye yüklemek yok. Kayıt ol, hemen iş almaya başla.</div></div></div><% } %>
+      <% if (freeQuotes > 0) { %><div class="free-banner"><span class="gift"><%- util.icon('gift', 20) %></span><div><b>İlk <%= freeQuotes %> teklifin bizden!</b><div class="small">Kart bilgisi yok, bakiye yüklemek yok. Kayıt ol, hemen iş almaya başla.</div></div></div><% } %>
       <% if (bonus > 0) { %><div class="flash success small">Yeni üyelere <b><%= util.tl(bonus) %></b> hoş geldin bakiyesi!</div><% } %>
       <p class="small muted">Müşteri teklifini görmezse teklif ücretin otomatik olarak iade edilir.</p>
     </div>

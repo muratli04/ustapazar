@@ -11,7 +11,7 @@
         <p><b><%= o.package_name %></b> paketi <% if (l) { %>"<%= l.title %>" ilanına<% } %> tanımlandı.</p>
       <% } %>
       <% if (l && l.status === 'pending') { %><p class="small muted">İlanın kısa bir moderasyon kontrolünden sonra yayında olacak.</p><% } %>
-      <div class="res-a"><a class="btn accent" href="<%= isTop ? '/pro' : '/pro/ilanlar' %>"><%= isTop ? 'Taleplere dön' : 'İlanlarıma dön' %></a> <a class="btn secondary" href="/pro/siparis/<%= o.code %>">Makbuz</a></div>
+      <div class="res-a"><a class="btn accent" href="<%= isTop ? '/pro' : o.package_type === 'booking_plan' ? '/pro/randevu/ayarlar' : '/pro/ilanlar' %>"><%= isTop ? 'Taleplere dön' : o.package_type === 'booking_plan' ? 'Randevu ayarlarına dön' : 'İlanlarıma dön' %></a> <a class="btn secondary" href="/pro/siparis/<%= o.code %>">Makbuz</a></div>
     <% } else if (o.status === 'pending') { %>
       <span class="res-ic wait"><%- util.icon('clock', 34) %></span>
       <h1>Ödeme kontrol ediliyor</h1>
@@ -21,7 +21,7 @@
       <span class="res-ic bad"><%- util.icon('x', 34) %></span>
       <h1>Ödeme alınamadı</h1>
       <p class="muted"><%= o.error || 'İşlem tamamlanamadı.' %> Kartından ücret çekilmedi.</p>
-      <div class="res-a"><% if (l) { %><a class="btn accent" href="/pro/ilan/<%= l.id %>/reklam">Tekrar dene</a><% } else { %><a class="btn accent" href="/pro/bakiye">Tekrar dene</a><% } %></div>
+      <div class="res-a"><% if (o.package_type === 'booking_plan') { %><a class="btn accent" href="/pro/randevu/ayarlar">Tekrar dene</a><% } else if (l) { %><a class="btn accent" href="/pro/ilan/<%= l.id %>/reklam">Tekrar dene</a><% } else { %><a class="btn accent" href="/pro/bakiye">Tekrar dene</a><% } %></div>
     <% } %>
     <p class="small muted mt mb0">Sipariş no: <%= o.code %></p>
   </div>

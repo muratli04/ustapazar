@@ -7,6 +7,7 @@
       <a href="/admin/siparisler" class="<%= !status ? 'on' : '' %>">Tümü</a>
       <% ['paid', 'pending', 'failed', 'refunded'].forEach(s => { %><a href="/admin/siparisler?durum=<%= s %>" class="<%= status === s ? 'on' : '' %>"><%= util.STATUS_TR[s] %></a><% }) %>
     </div>
+    <p style="margin:0 0 10px"><a class="btn sm secondary" href="/admin/siparisler.csv<%= status ? '?durum=' + status : '' %>">CSV indir</a></p>
     <div class="table-wrap">
       <table>
         <tr><th>Kod</th><th>Firma</th><th>İlan</th><th>Paket</th><th>Tutar</th><th>Sağlayıcı / ref</th><th>Durum</th><th>Tarih</th><th></th></tr>

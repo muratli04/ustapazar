@@ -2,7 +2,7 @@
 
 Müşteri iş talebi açar, bölgedeki **onaylı ustalar teklif verir**; ya da müşteri **usta sayfalarına ve ilanlarına** bakıp doğrudan ulaşır. Her ustanın kendi sayfası, iş fotoğrafları (portföy), yıldız/puan sistemi ve yorumları vardır. Gelir: teklif ücreti, ilan/reklam paketleri, kombo paketler.
 
-**Teknoloji:** Node.js 18+ (24 önerilir) · Express 5 · EJS · SQLite · multer · nodemailer
+**Teknoloji:** Node.js 22.13+ (24 önerilir) · Express 5 · EJS · SQLite · multer · nodemailer
 
 ## Geliştirme ortamı
 
@@ -19,7 +19,9 @@ Demo hesaplar yalnızca geliştirmede yüklenir: `admin@ustapazar.local / admin1
 
 ## Canlıya alma kontrol listesi
 
-1. **Sunucu:** Linux VPS (Ubuntu), Node.js 20+, alan adı ve HTTPS (Nginx + Let's Encrypt ya da Cloudflare). Uygulama `127.0.0.1:3001`'de çalışır, Nginx `proxy_pass` eder.
+Adım adım rehber: [YAYIN.md](YAYIN.md). Eksikleri görmek için `npm run yayin-kontrol` ya da Yönetim > Yayın hazırlığı. Canlıda demo hesaplı veritabanıyla uygulama açılmaz; garanti programı varsayılan olarak kapalıdır (Ayarlar > garanti limiti).
+
+1. **Sunucu:** Linux VPS (Ubuntu), Node.js 22.13+, alan adı ve HTTPS (Nginx + Let's Encrypt ya da Cloudflare). Uygulama `127.0.0.1:3001`'de çalışır, Nginx `proxy_pass` eder.
 2. **`.env`:** `.env.example`'ı kopyalayın. Zorunlu: `NODE_ENV=production`, `SESSION_SECRET` (32+ karakter rastgele), `BASE_URL` (https), `TRUST_PROXY=1` (Nginx/Cloudflare arkasında), `ADMIN_EMAIL`. Güvensiz yapılandırmada uygulama **açılmayı reddeder**.
 3. **İlk yönetici:** `ADMIN_EMAIL` (+ isteğe bağlı `ADMIN_PASSWORD`, en az 12 karakter) verip başlatın. Şifre verilmezse rastgele geçici şifre açılış günlüğünde **bir kez** yazılır; girişte değiştirin.
 4. **Doğrulama kodu kanalı (zorunlu önerilir):** `SMTP_*` (e-posta) ve/veya `SMS_PROVIDER`. Bu olmadan e-posta doğrulama, kodla giriş, şifre sıfırlama ve **yönetici iki adımlı girişi kapalı** kalır (uygulama bunu açılışta uyarır). Admin › Güvenlik günlüğü sayfası aktif kanalı gösterir.
@@ -27,6 +29,7 @@ Demo hesaplar yalnızca geliştirmede yüklenir: `admin@ustapazar.local / admin1
 6. **Yasal metinler:** Admin › Ayarlar'da firma ünvanı, adres, vergi/sicil no, e-posta ve telefonu doldurun. Sitedeki sözleşme ve politika metinleri (`views/public/legal/`) genel şablondur: **yayından önce bir avukata kontrol ettirin.** Metin değişince `legal_updated` tarihini güncelleyin.
 7. **Süreç yönetimi:** `pm2 start src/app.js --name ustada` ya da systemd. İzleme: `GET /healthz`.
 8. **Yedek:** Veritabanı canlıda **her gün otomatik** yedeklenir (`data/backups`, son 14). Ayrıca `data/uploads` klasörünü (fotoğraflar) ve yedekleri sunucu dışına kopyalayın (`rsync`, `rclone`).
+10. **Randevu sistemi:** Hatırlatma e-postaları (randevudan 24 saat ve 2 saat önce, yeni randevuda işletmeye bildirim) için `SMTP_*` ve `BASE_URL` zorunludur; biri yoksa e-posta gönderilmez (BASE_URL yoksa uyarı yazılır). Zamanlayıcı yalnızca `npm start` ile çalışan sunucuda 5 dakikada bir işler (testte kapalı); işletmeler Randevu › Ayarlar'dan hatırlatmayı kapatabilir. Aynı e-posta adresine saatte en fazla 5 randevu bildirimi gider. İşletme planları (Ücretsiz / Başlangıç / Profesyonel / Sınırsız) Admin › Randevu planları'ndan düzenlenir; satın alma mevcut sipariş/ödeme akışıyla (`orders`, `package_type='booking_plan'`) yapılır. Admin › Randevular: tüm randevular, işletme özeti, askıya alma ve CSV (Excel için UTF-8 BOM, `;` ayraçlı).
 9. **Ayarlar:** Admin › Ayarlar: ücretsiz teklif sayısı, ilan onayı, garanti limiti, KDV. Admin › Reklam paketleri: fiyatlar ve kombo paketler.
 
 ### Nginx örneği

@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+<%
+  const I = util.icon, c = s.cur, p0 = s.prev;
+  const views = c.profile_view + c.listing_view + c.booking_view + c.booking_qr, pviews = p0.profile_view + p0.listing_view + p0.booking_view + p0.booking_qr;
+  const contacts = c.call + c.whatsapp + msgs, pcontacts = p0.call + p0.whatsapp;
+  const delta = (a, b) => (b === 0 ? (a > 0 ? ['st-up', 'yeni'] : null) : (a >= b ? ['st-up', '▲ %' + Math.round((a - b) * 100 / b)] : ['st-dn', '▼ %' + Math.round((b - a) * 100 / b)]));
+  const dh = (d) => d;
+  const max = Math.max(1, ...s.series.map((d) => d.n));
+  const rate = views > 0 ? Math.round(contacts * 100 / views) : 0;
+%>
+<div class="wrap">
+  <%- include('../partials/panel-head', { ttl: 'İstatistiklerim', sub: 'Profilin ve ilanların müşterilere ne kadar ulaşıyor?', actions: [[days === 30 ? 'Son 7 gün' : 'Son 30 gün', '/pro/istatistik?gun=' + (days === 30 ? 7 : 30), 'secondary', 'clock']] }) %>
+  <p class="muted small" style="margin:-6px 0 14px">Son <b><%= days %></b> gün · bir önceki <%= days %> günle karşılaştırma</p>
+
+  <div class="kpis">
+    <div><b><%= views %></b><span>Görüntülenme <% const d1 = delta(views, pviews); if (d1) { %><em class="<%= d1[0] %>"><%= d1[1] %></em><% } %></span></div>
+    <div><b><%= c.call + c.whatsapp %></b><span>Arama / WhatsApp <% const d2 = delta(c.call + c.whatsapp, p0.call + p0.whatsapp); if (d2) { %><em class="<%= d2[0] %>"><%= d2[1] %></em><% } %></span></div>
+    <div><b><%= msgs %></b><span>Mesaj başlatan müşteri</span></div>
+    <div><b>%<%= rate %></b><span>Görüntüleyen → iletişim</span></div>
+  </div>
+
+  <div class="card st-card">
+    <h2>Günlük görüntülenme</h2>
+    <% if (!views) { %>
+      <p class="muted">Bu dönemde henüz görüntülenme yok. Profilini ve ilanını tamamla, WhatsApp numaranı ekle; müşteriler seni bulunca burada görünür.</p>
+    <% } else { %>
+      <div class="st-bars" role="img" aria-label="Günlük görüntülenme grafiği">
+        <% s.series.forEach((d) => { %><i title="<%= d.day %>: <%= d.n %>" style="height:<%= Math.max(3, Math.round(d.n * 100 / max)) %>%"></i><% }) %>
+      </div>
+      <div class="st-ax"><span><%= s.series[0].day.slice(5) %></span><span><%= s.series[s.series.length - 1].day.slice(5) %></span></div>
+    <% } %>
+  </div>
+
+  <div class="st-two">
+    <div class="card st-card">
+      <h2>Teklif performansın</h2>
+      <ul class="st-ul">
+        <li><span>Gönderilen teklif</span><b><%= quotes.sent %></b></li>
+        <li><span>Müşterinin gördüğü</span><b><%= quotes.viewed %></b></li>
+        <li><span>Kabul edilen</span><b><%= quotes.won %></b></li>
+        <li><span>Reklam harcaması</span><b><%= util.tl(spent) %></b></li>
+      </ul>
+      <% if (quotes.sent === 0) { %><p class="small muted">Henüz teklif vermedin. <a href="/pro">Açık taleplere bak</a> — ilk teklif veren seçilme şansını artırır.</p><% } %>
+    </div>
+    <div class="card st-card">
+      <h2>En çok görüntülenen ilanların</h2>
+      <% if (!hasListing) { %>
+        <p class="muted">İlanın yok. İlan açarak taleplere bağlı kalmadan görünür ol.</p><a class="btn sm accent" href="/pro/ilan/yeni">İlan oluştur</a>
+      <% } else { %>
+        <ul class="st-ul">
+          <% top.forEach((l) => { %><li><a href="/ilan/<%= l.id %>"><%= l.title %></a><b><%= l.views %> <small class="muted">· <%= l.phone_clicks %> arama</small></b></li><% }) %>
+        </ul>
+        <p class="small muted">Toplam sayılar ilan açıldığından beri.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (views > 0 && c.call + c.whatsapp === 0) { %>
+    <div class="flash info">Görüntüleniyorsun ama kimse aramıyor. <a href="/pro/profil">Fotoğraf, fiyat listesi ve WhatsApp numarası</a> eklemek iletişimi belirgin artırır; ilanını <a href="/pro/ilanlar">öne çıkarmak</a> da görünürlüğü yükseltir.</div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Rehber yazıları</h1>
+    <p><a class="btn accent" href="/admin/rehber/yeni">Yeni yazı</a> <a class="btn secondary" href="/rehber" target="_blank" rel="noopener">Rehberi görüntüle</a></p>
+    <div class="table-wrap"><table>
+      <tr><th>Başlık</th><th>Durum</th><th>Tarih</th><th></th></tr>
+      <% rows.forEach((r) => { %>
+        <tr>
+          <td><a href="/admin/rehber/<%= r.id %>"><%= r.title %></a><div class="small muted">/rehber/<%= r.slug %></div></td>
+          <td><span class="badge <%= r.is_published ? 'active' : 'pending' %>"><%= r.is_published ? 'Yayında' : 'Taslak' %></span></td>
+          <td><%= String(r.published_at).slice(0, 10) %></td>
+          <td>
+            <a class="btn secondary sm" href="/admin/rehber/<%= r.id %>">Düzenle</a>
+            <form class="inline" method="post" action="/admin/rehber/<%= r.id %>/sil" onsubmit="return confirm('Bu yazı silinsin mi?')"><%- include('../partials/csrf') %><button class="btn sm danger">Sil</button></form>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!rows.length) { %><tr><td colspan="4" class="center muted">Henüz yazı yok.</td></tr><% } %>
+    </table></div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

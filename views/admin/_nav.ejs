@@ -1,5 +1,5 @@
 <% const I = util.icon; %>
-<nav class="admin-nav">
+<nav class="admin-nav" id="adm-nav" aria-label="Yönetim menüsü">
   <div class="an-head" style="--cy:url('<%= util.img(util.cy('girne'), 600) %>')">
     <span class="an-av"><%= util.initials(user.name) %></span>
     <div><b><%= user.name %></b><small>Yönetici</small></div>
@@ -7,6 +7,7 @@
   <% [
     ['Genel', [
       ['/admin', 'Genel bakış', 'home'],
+      ['/admin/yayin', 'Yayın hazırlığı', 'check'],
       ['/admin/talepler', 'Talepler', 'inbox'],
     ]],
     ['İlanlar', [
@@ -20,6 +21,8 @@
       ['/admin/kategoriler', 'Kategoriler & ücretler', 'tag'],
     ]],
     ['Kullanıcılar', [
+      ['/admin/randevular', 'Randevular', 'calendar'],
+      ['/admin/randevu-planlari', 'Randevu planları', 'card'],
       ['/admin/kullanicilar', 'Kullanıcılar', 'users'],
       ['/admin/kullanicilar?rol=provider&bekleyen=1', 'Onay bekleyen ustalar', 'userCheck', adminCounts.pendingPros],
       ['/admin/yorumlar', 'Yorumlar', 'star'],
@@ -28,6 +31,7 @@
       ['/admin/iletisim-mesajlari', 'İletişim mesajları', 'chat'],
     ]],
     ['Sistem', [
+      ['/admin/rehber', 'Rehber yazıları', 'file'],
       ['/admin/sehirler', 'Şehirler', 'map'],
       ['/admin/guvenlik', 'Güvenlik günlüğü', 'shield'],
       ['/admin/filtre', 'Mesaj filtresi', 'chat'],
@@ -41,3 +45,4 @@
   <% }) %>
   <a class="an-site" href="/" target="_blank"><%- I('external', 16) %> Siteyi görüntüle</a>
 </nav>
+<div class="adm-shade" data-adm-close></div>

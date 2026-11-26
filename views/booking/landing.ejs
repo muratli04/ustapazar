@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; const pct = (a, b) => (a > 0 && b > 0 && a < b ? Math.round(100 - a * 100 / b) : 0); %>
+<section class="bk-hero"><div class="wrap">
+  <p class="eyebrow">İşletmeler için</p>
+  <h1>Telefon trafiğine son: randevular kendiliğinden gelsin</h1>
+  <p>Kendi randevu sayfanı aç, hizmetlerini ve çalışma saatlerini gir, müşterilerin 7/24 randevu alsın. <b>İlk <%= trialMonths %> ay tamamen ücretsiz</b>, kart bilgisi istemiyoruz.</p>
+  <p style="margin-top:18px"><a class="btn accent" href="/randevu-sistemi/basla"><%- I('calendar', 18) %> Ücretsiz dene</a> <a class="btn secondary" href="/randevu">Örnek işletmeleri gör</a></p>
+</div></section>
+
+<div class="wrap lp-wrap">
+  <div class="lp-feat">
+    <div><%- I('calendar', 24) %><h3>Çok çalışanlı takvim</h3><p>Her çalışanın kendi saatleri, izinleri ve hizmetleri. Aynı saate iki randevu verilmez.</p></div>
+    <div><%- I('pin', 24) %><h3>İşletmede ya da adreste</h3><p>Boyacı, tesisatçı, temizlikçi müşterinin adresine gider; kuaför, klinik işletmede kalır.</p></div>
+    <div><%- I('clock', 24) %><h3>Saat bazlı kapatma</h3><p>Öğle arası, resmi iş, tatil: istediğin saatleri tek tıkla randevuya kapat.</p></div>
+    <div><%- I('mail', 24) %><h3>Otomatik hatırlatma</h3><p>Müşteriye e-posta ile onay ve hatırlatma; gelmeyenler için engel kuralı.</p></div>
+    <div><%- I('shield', 24) %><h3>Sana kalan: işini yapmak</h3><p>Online onay, erteleme ve iptal müşteri tarafında; sen sadece takvimine bak.</p></div>
+    <div><%- I('users', 24) %><h3>Yabancı müşteriye açık</h3><p>Sayfa, dil menüsünden Google Çeviri ile başka dillerde görüntülenebilir.</p></div>
+  </div>
+
+  <h2 style="margin-top:44px">Basit fiyatlar</h2>
+  <p class="muted">Tüm planlarda ilk <%= trialMonths %> ay ücretsiz. Sonra aylık, 6 aylık ya da yıllık öde; uzun planda indirim kazan. Fiyatlara KDV dahildir.</p>
+  <div class="lp-plans">
+    <% plans.forEach((p, i) => { %>
+      <article class="lp-plan <%= p.code === 'pro' ? 'hot' : '' %>">
+        <% if (p.code === 'pro') { %><span class="lp-badge">Önerilen</span><% } %>
+        <h3><%= p.name %></h3>
+        <p class="small muted"><%= p.max_staff == null ? 'Sınırsız' : p.max_staff %> çalışan · <%= p.max_appts == null ? 'sınırsız' : p.max_appts %> randevu/ay</p>
+        <div class="lp-price"><b><%= util.tl(p.price_month) %></b><span>/ ay</span></div>
+        <ul>
+          <% if (p.price_half > 0) { %><li><b><%= util.tl(p.price_half) %></b> 6 aylık<% if (pct(p.price_half, p.price_month * 6)) { %> <em>%<%= pct(p.price_half, p.price_month * 6) %> indirim</em><% } %></li><% } %>
+          <% if (p.price_year > 0) { %><li><b><%= util.tl(p.price_year) %></b> yıllık<% if (pct(p.price_year, p.price_month * 12)) { %> <em>%<%= pct(p.price_year, p.price_month * 12) %> indirim</em><% } %></li><% } %>
+        </ul>
+        <a class="btn <%= p.code === 'pro' ? 'accent' : 'secondary' %>" href="/randevu-sistemi/basla"><%= trialMonths %> ay ücretsiz başla</a>
+      </article>
+    <% }) %>
+  </div>
+  <p class="small muted" style="margin-top:14px">Deneme bitince planın yoksa yeni online randevu alımı durur; mevcut randevuların ve verilerin korunur. İstediğin zaman plan alıp devam edebilirsin.</p>
+</div>
+<%- include('../partials/footer') %>

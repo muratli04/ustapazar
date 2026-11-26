@@ -19,6 +19,7 @@
       ['/admin/destek', 'Açık destek talebi', adminCounts.openTickets, 'help'],
       ['/admin/talepler', '24 saattir teklifsiz talep', stats.noQuote, 'clock'],
     ]; %>
+    <% if (launchMissing) { %><div class="flash error">Yayından önce tamamlanması gereken <b><%= launchMissing %></b> zorunlu madde var. <a href="/admin/yayin">Yayın hazırlığı listesini aç</a></div><% } %>
     <h2 class="a-h">Yapılacaklar</h2>
     <div class="todo-grid">
       <% todo.forEach(([href, label, n, ic]) => { %>

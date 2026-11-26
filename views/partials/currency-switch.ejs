@@ -1,0 +1,14 @@
+<%# Para birimi seçici. Header'a (örn. dil seçicinin yanına) ekleyin. Kur yoksa JS kutuyu gizli bırakır.
+    Ödeme / sipariş / admin sayfalarında hiç basılmaz. Fiyatların bulunduğu alanı data-no-currency ile dönüşümden çıkarabilirsiniz. %>
+<% const _curBlocked = /^\/(odeme|admin|makbuz|pro\/(siparis|bakiye|satin-al))/.test(path || ''); %>
+<% if (!_curBlocked) { %>
+<div class="cur-switch" id="curSwitch" data-no-currency hidden>
+  <label class="cur-lbl"><span class="cur-sr">Para birimi</span>
+    <select id="curSelect" class="cur-sel" aria-label="Para birimi">
+      <option value="TRY">₺ TL</option><option value="GBP">£ GBP</option><option value="EUR">€ EUR</option><option value="USD">$ USD</option>
+    </select>
+  </label>
+</div>
+<div class="cur-note" id="curNote" data-no-currency hidden role="note">Fiyatlar TL'dir; görünen tutarlar <b>yaklaşık</b>, kur güncellemesine göre değişir. Ödemeler TL ile alınır.</div>
+<script src="/static/currency.js" defer></script>
+<% } %>

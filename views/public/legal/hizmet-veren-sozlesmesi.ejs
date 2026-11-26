@@ -28,7 +28,7 @@
   <li><b>Ücretsiz teklif iadesi:</b> Ücretsiz hakla verilen bir teklif, aşağıdaki iade koşullarına girerse (Müşteri tarafından süresi içinde görülmemesi veya talebin iptal edilmesi) kullanılan ücretsiz hak hesabınıza geri verilir.</li><% } %>
   <li><b>Otomatik iade:</b> Müşteri teklifinizi <b><%= refundHours %> saat</b> içinde görmezse veya talebini iptal ederse, ödenen teklif ücreti teklif bakiyenize otomatik olarak iade edilir. İade süresi ve kapsamı Platform ayarlarına göre değişebilir; güncel süre <a href="/iptal-iade">İptal ve İade</a> sayfasındadır.</li>
   <li>Müşteri teklifinizi gördükten sonra reddetse, başka bir teklifi seçse veya iş gerçekleşmese de, teklif ücreti iade edilmez; ücret, talebe erişim ve teklif verme hizmetinin bedelidir.</li>
-  <li>Teklif bakiyesi kredi/banka kartıyla yüklenir. Bakiye, sadece Platform hizmetlerinin satın alınmasında kullanılır.<% if (bonus > 0) { %> Yeni Hizmet Verenlere tanımlanan <%= util.tl(bonus) %> hoş geldin bakiyesi nakde çevrilemez ve iade edilmez.<% } %></li>
+  <li>Teklif bakiyesi <%= cardPay ? 'kredi/banka kartıyla' : 'banka havalesi/EFT ile' %> yüklenir. Bakiye, sadece Platform hizmetlerinin satın alınmasında kullanılır.<% if (bonus > 0) { %> Yeni Hizmet Verenlere tanımlanan <%= util.tl(bonus) %> hoş geldin bakiyesi nakde çevrilemez ve iade edilmez.<% } %></li>
 </ol>
 
 <h2 id="ilan-paketleri">İlan ve öne çıkarma paketleri</h2>
@@ -44,7 +44,7 @@
   <li>Hizmet Veren; Platformdan edindiği Müşteri ile iletişimi, ücret ve komisyon düzenini ya da güvenlik önlemlerini <b>dolanmak amacıyla</b> Platform dışına çekemez; mesajlarda ve ilan metinlerinde telefon, e-posta, harici bağlantı veya başka bir platformun hesabını izinsiz paylaşamaz.</li>
   <li>Platformun filtreleri bu tür paylaşımları engelleyebilir. Filtreyi aşmaya yönelik girişimler (örneğin rakamları harfle yazmak, boşluk veya sembol eklemek) ihlal sayılır.</li>
   <li>Hizmet Verenin ilan ve profilinde açıkça yer verilen iletişim alanları (ilgili alanlar için tanınan telefon, WhatsApp gibi seçenekler) bu yasağın dışındadır.</li>
-  <li>İhlal; uyarı, teklif/ilan kısıtlaması, hesap askıya alma veya kapatma ile sonuçlanabilir. Platform dışı anlaşmalar <a href="/garanti">garanti kapsamı</a> dışındadır.</li>
+  <li>İhlal; uyarı, teklif/ilan kısıtlaması, hesap askıya alma veya kapatma ile sonuçlanabilir.<% if (guaranteeLimit > 0) { %> Platform dışı anlaşmalar <a href="/garanti">garanti kapsamı</a> dışındadır.<% } %></li>
 </ol>
 
 <h2 id="portfoy">Portföy ve fotoğraf telif beyanı</h2>
@@ -70,6 +70,7 @@
   <li>Hizmet Veren, yürüttüğü işlerde iş sağlığı ve güvenliği ile tüketici mevzuatına uymakla ve gerektiğinde mesleki sorumluluk sigortası yaptırmakla yükümlüdür.</li>
 </ol>
 
+<% if (guaranteeLimit > 0) { %>
 <h2 id="garanti">Garanti kapsamının şartları</h2>
 <ol class="cl">
   <li>Platform üzerinden kabul edilen tekliflerle yapılan işlerde, <a href="/garanti">Garanti</a> sayfasında tanımlanan zararlar, <b><%= util.tl(guaranteeLimit) %></b> üst limitine kadar garanti kapsamında değerlendirilir.</li>
@@ -77,6 +78,8 @@
   <li>Garanti kapsamında bir zarar öderse, Müşteriye ödenen tutarı, kusurun Hizmet Verene ait olduğunun tespit edildiği ölçüde Hizmet Verenden talep etme (rücu) hakkımız saklıdır; bu tutarı teklif bakiyenizden mahsup edebiliriz.</li>
   <li>Platform dışında yapılan anlaşmalar ve garanti sayfasındaki kapsam dışı durumlar için Platform sorumluluk kabul etmez.</li>
 </ol>
+
+<% } %>
 
 <h2 id="fesih">Sözleşmenin süresi ve feshi</h2>
 <ol class="cl">
@@ -90,5 +93,5 @@
 <ol class="cl">
   <li>Bu sözleşmeye KKTC hukuku uygulanır.</li>
   <li>Uyuşmazlıklarda <b>KKTC mahkemeleri ve icra daireleri, Lefkoşa Mahkemeleri</b> yetkilidir.</li>
-  <li>Sorularınız için <a href="mailto:<%= company.email %>"><%= company.email %></a> adresine yazabilir veya <a href="/iletisim">İletişim</a> sayfasını kullanabilirsiniz.</li>
+  <li>Sorularınız için <% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %> adresine yazabilir veya <a href="/iletisim">İletişim</a> sayfasını kullanabilirsiniz.</li>
 </ol>

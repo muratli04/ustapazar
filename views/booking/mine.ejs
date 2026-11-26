@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Randevularım', sub: 'Aldığın tüm randevular. Bir randevuya tıklayarak ertele ya da iptal edebilirsin.', actions: [['Randevu al', '/randevu', 'accent', 'calendar']] }) %>
+  <% if (!rows.length) { %>
+    <div class="card"><%- include('../partials/empty', { ic: 'calendar', ttl: 'Henüz randevun yok', txt: 'İşletmelerin randevu sayfalarından saat seçebilirsin.', cta: ['İşletmelere göz at', '/randevu'] }) %></div>
+  <% } else { rows.forEach(r => { const up = r.start_at >= now && ['pending','confirmed'].includes(r.status); %>
+    <a class="appt <%= r.status %>" href="/randevu/r/<%= r.code %>" style="color:inherit">
+      <div class="t"><%= r.start_at.slice(11, 16) %><small><%= r.start_at.slice(8, 10) %>.<%= r.start_at.slice(5, 7) %>.<%= r.start_at.slice(0, 4) %></small></div>
+      <div><b><%= r.biz_title || r.business_name %></b><div class="small muted"><%= r.service_name %></div></div>
+      <div><span class="badge <%= r.status %>"><%= statusLabel[r.status] %></span></div>
+    </a>
+  <% }) } %>
+</div>
+<%- include('../partials/footer') %>

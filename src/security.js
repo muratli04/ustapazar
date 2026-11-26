@@ -66,6 +66,9 @@ function limiter({ name, windowMs, max, key = (req) => req.ip, message = 'Çok f
     if (r.ok) return next();
     res.set('Retry-After', String(r.retryAfter));
     if (req.accepts(['html', 'json']) === 'json') return res.status(429).json({ error: message });
+    const msg = `${message} (${Math.ceil(r.retryAfter / 60)} dk sonra tekrar dene)`;
+    // Genel sınırlayıcılar şablon değişkenlerinden önce çalışır; o durumda sade bir sayfa döndür (500 olmasın)
+    if (res.locals && !res.locals.util) return res.status(429).type('html').send(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Çok fazla istek</title></head><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem;line-height:1.6"><h1>Çok fazla istek</h1><p>${msg.replace(/[<>&]/g, '')}</p><p><a href="/">Ana sayfaya dön</a></p></body></html>`);
     return res.status(429).render('error', { title: 'Çok fazla istek', message: `${message} (${Math.ceil(r.retryAfter / 60)} dk sonra tekrar dene)` });
   };
 }

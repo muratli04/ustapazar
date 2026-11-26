@@ -34,4 +34,4 @@
 <p>Zorunlu çerez, istediğiniz hizmetin (oturum açma ve işlem yapma) sunulması için kaçınılmaz olduğundan, sözleşmenin ifası ve meşru menfaatimiz kapsamında kullanılır; bunun için ayrıca onayınız aranmaz. Kişisel verilerin işlenmesine ilişkin ayrıntılar <a href="/kvkk">Gizlilik ve Kişisel Verilerin Korunması</a> metnindedir.</p>
 
 <h2 id="degisiklik">Değişiklik ve iletişim</h2>
-<p>İleride analitik veya benzeri çerezler kullanmaya karar verirsek, bu politikayı güncelleyip uygun şekilde onayınızı alırız. Sorularınız için <a href="mailto:<%= company.email %>"><%= company.email %></a> veya <a href="/iletisim">İletişim</a> sayfası.</p>
+<p>İleride analitik veya benzeri çerezler kullanmaya karar verirsek, bu politikayı güncelleyip uygun şekilde onayınızı alırız. Sorularınız için <% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %> veya <a href="/iletisim">İletişim</a> sayfası.</p>

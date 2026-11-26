@@ -32,6 +32,21 @@ const CATEGORIES = [
   ['Teknik', 'Bilgisayar Tamiri', 50], ['Teknik', 'Güvenlik Kamerası', 80], ['Teknik', 'Uydu / TV Kanal Ayarı', 40],
   ['Oto', 'Oto Elektrik', 70], ['Oto', 'Oto Yıkama (Yerinde)', 40],
   ['Sağlık & Güzellik', 'Diyetisyen', 60],
+  // Randevu sistemini kullanan işletme türleri
+  ['Sağlık & Güzellik', 'Kuaför', 40],
+  ['Sağlık & Güzellik', 'Berber', 40],
+  ['Sağlık & Güzellik', 'Güzellik Salonu', 50],
+  ['Sağlık & Güzellik', 'Tırnak ve Kirpik', 40],
+  ['Sağlık & Güzellik', 'Masaj ve Spa', 50],
+  ['Sağlık & Güzellik', 'Diş Hekimi', 100],
+  ['Sağlık & Güzellik', 'Psikolog ve Terapist', 80],
+  ['Sağlık & Güzellik', 'Fizyoterapist', 70],
+  ['Evcil Hayvan', 'Veteriner', 70],
+  ['Evcil Hayvan', 'Pet Kuaför', 40],
+  ['Oto', 'Oto Servis', 70],
+  ['Oto', 'Lastik ve Balans', 50],
+  ['Danışmanlık', 'Avukat', 120],
+  ['Danışmanlık', 'Mali Müşavir / Muhasebe', 90],
 ];
 
 const PACKAGES = [

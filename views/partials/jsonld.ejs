@@ -1,0 +1,3 @@
+<%# JSON-LD basar. include('../partials/jsonld', { ld: nesne_ya_da_dizi }) şeklinde kullanılır. Küçüktür işareti unicode kaçışına çevrilir; script etiketinden çıkılamaz. %>
+<% (Array.isArray(locals.ld) ? locals.ld : [locals.ld]).filter(Boolean).forEach(function (ld) { %><script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+<% }) %>

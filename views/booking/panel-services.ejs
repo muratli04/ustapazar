@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Randevu hizmetleri', sub: 'Müşterilerin randevu alabileceği hizmetler. Süre, takvimde ayrılacak zamanı belirler.' }) %>
+  <%- include('panel-tabs', { cur: 'svc' }) %>
+
+  <% services.forEach(s => { %>
+    <form class="stf" method="post" action="/pro/randevu/hizmetler" data-once>
+      <%- include('../partials/csrf') %><input type="hidden" name="id" value="<%= s.id %>">
+      <div class="row2">
+        <div class="fld"><label>Hizmet adı</label><input type="text" name="name" required maxlength="80" value="<%= s.name %>"></div>
+        <div class="fld"><label>Süre (dk)</label><input name="duration_min" type="number" min="5" max="600" step="5" required value="<%= s.duration_min %>"></div>
+        <div class="fld"><label>Tampon (dk) <span class="opt">sonrası boşluk</span></label><input name="buffer_min" type="number" min="0" max="120" step="5" value="<%= s.buffer_min %>"></div>
+        <div class="fld"><label>Fiyat (TL) <span class="opt">boş = görüşülür</span></label><input name="price" type="number" min="0" value="<%= s.price == null ? '' : s.price %>"></div>
+      </div>
+      <div class="fld"><label>Açıklama</label><input type="text" name="description" maxlength="300" value="<%= s.description || '' %>"></div>
+      <div class="fld"><label>Hizmet nerede verilir?</label><select name="at_customer"><option value="0" <%= !s.at_customer ? 'selected' : '' %>>İşletmemde (müşteri bana gelir)</option><option value="1" <%= s.at_customer ? 'selected' : '' %>>Müşterinin adresinde (ben gidiyorum)</option></select></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" name="is_active" value="1" <%= s.is_active ? 'checked' : '' %>> Randevuya açık</label>
+      <button class="btn sm">Kaydet</button>
+      <button class="btn sm danger" formaction="/pro/randevu/hizmetler/<%= s.id %>/sil" onclick="return confirm('Hizmet silinsin mi?')">Sil</button>
+    </form>
+  <% }) %>
+
+  <form class="stf" method="post" action="/pro/randevu/hizmetler" data-once style="border-style:dashed">
+    <%- include('../partials/csrf') %>
+    <h3 style="margin:0 0 10px">Yeni hizmet ekle</h3>
+    <div class="row2">
+      <div class="fld"><label>Hizmet adı</label><input type="text" name="name" required maxlength="80" placeholder="Örn. Saç kesimi, Keşif, İç cephe boyama"></div>
+      <div class="fld"><label>Süre (dk)</label><input name="duration_min" type="number" min="5" max="600" step="5" required value="30"></div>
+      <div class="fld"><label>Tampon (dk)</label><input name="buffer_min" type="number" min="0" max="120" step="5" value="0"></div>
+      <div class="fld"><label>Fiyat (TL)</label><input name="price" type="number" min="0" placeholder="boş = görüşülür"></div>
+    </div>
+    <div class="fld"><label>Açıklama <span class="opt">isteğe bağlı</span></label><input type="text" name="description" maxlength="300"></div>
+    <div class="fld"><label>Hizmet nerede verilir?</label><select name="at_customer"><option value="0">İşletmemde (müşteri bana gelir): kuaför, klinik, servis…</option><option value="1">Müşterinin adresinde (ben gidiyorum): boyacı, tesisatçı, temizlik…</option></select></div>
+    <button class="btn">Hizmeti ekle</button>
+  </form>
+</div>
+<%- include('../partials/footer') %>

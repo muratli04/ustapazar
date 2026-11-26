@@ -34,7 +34,7 @@
       <textarea id="msg-body" name="body" rows="1" placeholder="Mesaj yaz…" required maxlength="2000"><%= (typeof draft !== 'undefined' && draft) ? draft : '' %></textarea>
       <button class="btn accent" aria-label="Gönder"><%- util.icon('send', 18) %><span class="hide-s">Gönder</span></button>
     </form>
-    <p class="chat-note"><%- util.icon('shield', 15) %> Mesajlar otomatik olarak kontrol edilir: telefon, e-posta, link paylaşımı ve hakaret engellenir.</p>
+    <p class="chat-note"><%- util.icon('shield', 15) %> <%= directFilter ? 'Mesajlar otomatik olarak kontrol edilir: telefon, e-posta, link paylaşımı ve hakaret engellenir.' : 'Mesajlar otomatik olarak kontrol edilir: hakaret ve taciz engellenir.' %></p>
   </section>
   <% if (canReview) { %>
     <section class="card rv-form">

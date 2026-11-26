@@ -276,6 +276,7 @@ async function afterRegister(req, res, userId, successMsg, dest) {
 }
 
 router.get('/kayit', (req, res) => {
+  if (req.user) return res.redirect(req.user.role === 'provider' ? '/pro' : req.user.role === 'admin' ? '/admin' : '/taleplerim');
   res.render('auth/register', { title: 'Üye ol', v: {} });
 });
 
@@ -314,6 +315,7 @@ function proFormData() {
 }
 
 router.get('/hizmet-ver', (req, res) => {
+  if (req.user && req.user.role === 'provider') return res.redirect('/pro');
   res.render('auth/provider-register', { title: 'Hizmet ver, müşteri kazan', v: { cats: [], cities: [] }, ...proFormData(), bonus: Number(getSetting('signup_bonus', 0)) });
 });
 
@@ -363,7 +365,8 @@ router.post('/hizmet-ver', async (req, res, next) => {
       recordConsents(req, uid, ['hizmet-veren-sozlesmesi', 'kullanim-kosullari', 'kvkk']);
     })();
     sec.audit(req, 'kayit', 'usta', uid);
-    await afterRegister(req, res, uid, autoApprove ? 'Kaydın tamamlandı, teklif vermeye başlayabilirsin.' : 'Kaydın alındı. Profilin onaylanınca teklif verebileceksin.', '/pro');
+    const ret = safePath(req.session.returnTo), after = ret && ret.startsWith('/pro/randevu') ? ret : '/pro'; // randevu sisteminden gelen oraya döner
+    await afterRegister(req, res, uid, autoApprove ? 'Kaydın tamamlandı, teklif vermeye başlayabilirsin.' : 'Kaydın alındı. Profilin onaylanınca teklif verebileceksin.', after);
   } catch (e) { next(e); }
 });
 

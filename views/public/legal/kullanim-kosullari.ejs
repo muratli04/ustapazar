@@ -4,7 +4,7 @@
 <ol class="cl">
   <li>Platformu işleten: <b><%= company.name %></b>, <%= company.fullAddress %><% if (company.tax) { %>, <%= company.tax %><% } %><% if (company.mersis) { %>, Mersis/Sicil No: <%= company.mersis %><% } %> ("<%= siteName %>", "biz").</li>
   <li><%= siteName %>, hizmet arayanlar ("Müşteri") ile usta ve firmalar ("Hizmet Veren") arasında <b>aracı bir bilişim platformudur</b>. Müşteri ile Hizmet Veren arasındaki hizmet anlaşmasının tarafı değiliz; işi biz yapmayız, işin kalitesini, süresini ve fiyatını biz belirlemeyiz.</li>
-  <li>Hizmeti sunan Hizmet Veren, kendi adına ve hesabına çalışır; bizim çalışanımız, acentemiz veya temsilcimiz değildir. Garanti kapsamı ayrıca <a href="/garanti">Garanti</a> sayfasında düzenlenmiştir.</li>
+  <li>Hizmeti sunan Hizmet Veren, kendi adına ve hesabına çalışır; bizim çalışanımız, acentemiz veya temsilcimiz değildir. <% if (guaranteeLimit > 0) { %>Garanti kapsamı ayrıca <a href="/garanti">Garanti</a> sayfasında düzenlenmiştir.<% } %></li>
   <li>Hizmet Verenlere özgü şartlar <a href="/hizmet-veren-sozlesmesi">Hizmet Veren Sözleşmesi</a>nde, ilan ve reklam paketi satışına ilişkin şartlar <a href="/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a>nde yer alır. Bu belgeler arasında çelişki olursa, ilgili konuda özel belge geçerlidir.</li>
 </ol>
 
@@ -77,7 +77,7 @@
 <ol class="cl">
   <li>Platformu "olduğu gibi" sunarız; kesintisiz ve hatasız çalışacağını garanti etmeyiz. Bakım, güncelleme ve mücbir sebeplerle hizmette kesinti olabilir.</li>
   <li>Hizmet Verenlerin sunduğu hizmetlerin niteliğinden, ilan içeriklerinden, fiyatlardan, iş sonuçlarından ve taraflar arasındaki anlaşmazlıklardan doğrudan sorumlu değiliz. Hizmet Verenleri onay sürecinden geçiririz; ancak bu, her işin sorunsuz yürüyeceği anlamına gelmez.</li>
-  <li>Garanti sayfasında belirtilen şartlara uyan zararlar, orada belirtilen limite kadar garanti kapsamında değerlendirilir. Garanti kapsamı dışında kalan zararlardan, kasıt ve ağır kusurumuz ile kanunen sınırlandırılamayan haller saklı kalmak üzere, sorumluluğumuz yoktur.</li>
+<% if (guaranteeLimit > 0) { %><li>Garanti sayfasında belirtilen şartlara uyan zararlar, orada belirtilen limite kadar garanti kapsamında değerlendirilir. Garanti kapsamı dışında kalan zararlardan, kasıt ve ağır kusurumuz ile kanunen sınırlandırılamayan haller saklı kalmak üzere, sorumluluğumuz yoktur.</li><% } else { %>  <li>Hizmet Veren ile Müşteri arasındaki işten doğan zararlardan, kasıt ve ağır kusurumuz ile kanunen sınırlandırılamayan haller saklı kalmak üzere, sorumluluğumuz yoktur.</li><% } %>
   <li>Dolaylı zararlar, kâr kaybı, fırsat kaybı ve veri kaybından, kanunen izin verilen ölçüde sorumlu tutulamayız.</li>
   <li>Bu madde, tüketici mevzuatından doğan ve sözleşmeyle ortadan kaldırılamayacak haklarınızı sınırlamaz.</li>
 </ol>
@@ -104,4 +104,4 @@
 </ol>
 
 <h2 id="iletisim">İletişim</h2>
-<p>Bu koşullara ilişkin soru ve bildirimleriniz için: <a href="mailto:<%= company.email %>"><%= company.email %></a><% if (company.phone) { %> · <%= company.phone %><% } %> · <%= company.fullAddress %>. İletişim formu için <a href="/iletisim">İletişim</a> sayfasını kullanabilirsiniz.</p>
+<p>Bu koşullara ilişkin soru ve bildirimleriniz için: <% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %><% if (company.phone) { %> · <%= company.phone %><% } %> · <%= company.fullAddress %>. İletişim formu için <a href="/iletisim">İletişim</a> sayfasını kullanabilirsiniz.</p>

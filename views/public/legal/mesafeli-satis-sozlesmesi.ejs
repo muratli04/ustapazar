@@ -6,7 +6,7 @@
   <tr><th>Adres</th><td><%= company.fullAddress %></td></tr>
   <% if (company.tax) { %><tr><th>Vergi bilgisi</th><td><%= company.tax %></td></tr><% } %>
   <% if (company.mersis) { %><tr><th>Mersis / Sicil No</th><td><%= company.mersis %></td></tr><% } %>
-  <tr><th>E-posta</th><td><a href="mailto:<%= company.email %>"><%= company.email %></a></td></tr>
+  <tr><th>E-posta</th><td><% if (company.email) { %><a href="mailto:<%= company.email %>"><%= company.email %></a><% } else { %><a href="/iletisim">iletişim formu</a><% } %></td></tr>
   <% if (company.phone) { %><tr><th>Telefon</th><td><%= company.phone %></td></tr><% } %>
   <tr><th>Web sitesi</th><td><%= siteName %></td></tr>
 </table>
@@ -22,7 +22,7 @@
 <h2 id="fiyat-odeme">Fiyat ve ödeme</h2>
 <ol class="cl">
   <li>Tüm fiyatlar Türk Lirası (TL) cinsindendir ve <b>KDV dahildir</b> (güncel oran: %<%= vat %>). Sipariş ekranında gösterilen toplam tutar, Alıcının ödeyeceği nihai bedeldir; gizli ek ücret yoktur.</li>
-  <li>Ödeme, kredi veya banka kartıyla, lisanslı bir ödeme kuruluşunun güvenli ödeme sayfası üzerinden yapılır. <b>Kart bilgileriniz <%= siteName %> sistemlerinde saklanmaz</b>, doğrudan ödeme kuruluşu tarafından işlenir. Kart sahibine ödemenin yapıldığına ilişkin bilgilendirme yapılır.</li>
+<% if (cardPay) { %><li>Ödeme, kredi veya banka kartıyla, lisanslı bir ödeme kuruluşunun güvenli ödeme sayfası üzerinden yapılır. <b>Kart bilgileriniz <%= siteName %> sistemlerinde saklanmaz</b>, doğrudan ödeme kuruluşu tarafından işlenir. Kart sahibine ödemenin yapıldığına ilişkin bilgilendirme yapılır.</li><% } else { %>  <li>Ödeme, Satıcının bildirdiği banka hesabına havale / EFT ile yapılır. Ödeme onaylandığında hizmet hesabınıza tanımlanır.</li><% } %>
   <li>Ödeme tamamlanmadıkça sipariş onaylanmış sayılmaz. Ödeme sırasında yaşanan teknik sorunlarda lütfen <a href="/iletisim">bize ulaşın</a>.</li>
   <li>Fiyatları ve paketleri değiştirme hakkımız saklıdır; değişiklikler, yalnızca değişiklikten sonra verilen siparişler için geçerlidir.</li>
 </ol>

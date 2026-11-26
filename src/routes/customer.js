@@ -92,6 +92,7 @@ router.post('/talep/yeni', inlineRegister, onlyCustomer, (req, res) => {
     return res.redirect('/dogrula/baslat?donus=' + encodeURIComponent('/talep/' + id));
   }
   req.flash('success', 'Talebiniz alındı! Uygun hizmet verenler en kısa sürede teklif gönderecek.');
+  if (process.env.NODE_ENV !== 'test') setImmediate(() => require('../notify').runNotify().catch(() => {})); // ustalara anında haber
   res.redirect('/talep/' + id);
 });
 
@@ -133,7 +134,7 @@ router.post('/talep/:id/kabul/:qid', requireLogin, onlyCustomer, (req, res) => {
     db.prepare("UPDATE quotes SET status='rejected' WHERE request_id=? AND id!=? AND status='sent'").run(r.id, q.id);
     db.prepare("UPDATE requests SET status='hired' WHERE id=?").run(r.id);
   })();
-  req.flash('success', 'Teklifi kabul ettiniz. Hizmet veren ile mesajlaşarak detayları netleştirebilirsiniz. İşiniz garanti kapsamında.');
+  req.flash('success', 'Teklifi kabul ettiniz. Hizmet veren ile mesajlaşarak detayları netleştirebilirsiniz.' + (Number(getSetting('guarantee_limit', 0)) > 0 ? ' İşiniz garanti kapsamında.' : ''));
   res.redirect('/talep/' + r.id);
 });
 
@@ -188,7 +189,7 @@ router.get('/destek', requireLogin, (req, res) => {
     ? db.prepare('SELECT r.id, c.name cat_name, r.created_at FROM requests r JOIN categories c ON c.id=r.category_id WHERE customer_id=? ORDER BY r.id DESC').all(req.user.id)
     : [];
   const mine = db.prepare('SELECT * FROM complaints WHERE user_id=? ORDER BY id DESC').all(req.user.id);
-  res.render('customer/support', { title: 'Destek ve garanti başvurusu', requests, mine, preselect: Number(req.query.talep) || null });
+  res.render('customer/support', { title: res.locals.guaranteeLimit > 0 ? 'Destek ve garanti başvurusu' : 'Destek', requests, mine, preselect: Number(req.query.talep) || null });
 });
 
 router.post('/destek', requireLogin, (req, res) => {

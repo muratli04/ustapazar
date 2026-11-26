@@ -103,6 +103,9 @@ app.use((req, res, next) => {
   res.locals.freeQuotes = Number(getSetting('free_quotes', 2));
   res.locals.path = req.path;
   res.locals.query = req.query || {};
+  res.locals.panelShell = { open: false };
+  res.locals.guaranteeLimit = Math.max(0, Number(getSetting('guarantee_limit', 0)) || 0); // 0 = garanti programı kapalı
+  res.locals.cardPay = require('./payments').activeGatewayName() !== 'havale';
   res.locals.baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
   res.locals.title = null;
   res.locals.metaDesc = null;
@@ -137,6 +140,8 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(['/ilan/:id/telefon', '/usta/:id/telefon'], sec.limiter({ name: 'phone', windowMs: 60 * 60 * 1000, max: 40, key: (req) => req.ip, message: 'Çok fazla telefon görüntüleme isteği.' }));
   app.use(['/pro/portfoy', '/pro/profil-resmi', '/pro/ilan/yeni', '/pro/ilan/:id/duzenle'], sec.limiter({ name: 'upload', windowMs: 60 * 60 * 1000, max: 60, key: who, methods: POST, message: 'Çok fazla yükleme yaptın.' }));
   app.use(['/ilan/:id/sikayet'], sec.limiter({ name: 'report', windowMs: 60 * 60 * 1000, max: 15, key: (req) => (req.user ? 'u' + req.user.id : req.ip), methods: POST, message: 'Çok fazla şikayet gönderdin.' }));
+  app.use(['/randevu/:slug'], sec.limiter({ name: 'booking', windowMs: 60 * 60 * 1000, max: 20, key: (req) => req.ip, methods: POST, message: 'Çok fazla randevu işlemi yaptın, biraz sonra tekrar dene.' }));
+  app.use(['/randevu/:slug/musait', '/randevu/:slug/gunler'], sec.limiter({ name: 'slots', windowMs: 60 * 1000, max: 120, key: (req) => req.ip, message: 'Çok hızlı istek gönderiyorsun.' }));
   app.use(['/talep/yeni', '/destek'], sec.limiter({ name: 'create', windowMs: 60 * 60 * 1000, max: 20, key: who, methods: POST, message: 'Bu saat içinde çok fazla talep oluşturdun.' }));
 }
 
@@ -146,10 +151,14 @@ app.use('/', require('./routes/customer'));      // talep / teklif modeli (müş
 app.use('/pro', require('./routes/provider'));   // talep / teklif modeli (usta)
 app.use('/pro', require('./routes/provider-listings')); // ilan / reklam modeli (usta)
 app.use('/pro', require('./routes/provider-portfolio')); // portföy ve profil resmi
+app.use('/pro/randevu', require('./routes/booking-panel')); // randevu yönetimi (işletme)
+app.use('/', require('./routes/booking'));      // randevu: herkese açık sayfa ve müşteri akışı
 app.use('/admin', require('./routes/admin'));
+app.use('/admin', require('./routes/admin-launch')); // yayın hazırlığı ve rehber yazıları
 app.use('/', require('./routes/messages'));      // teklif mesajları
 app.use('/', require('./routes/listings'));      // ilan etkileşimleri: telefon, mesaj, favori, şikayet
 app.use('/', require('./routes/provider-page')); // usta sayfası, yorum, mesaj
+app.use('/', require('./routes/extras')); // /api/kurlar, /rehber
 app.use('/', require('./routes/public')); // SEO catch-all rotaları en sonda
 
 app.use((req, res) => res.status(404).render('error', { title: 'Sayfa bulunamadı', message: 'Aradığınız sayfa mevcut değil.' }));
@@ -171,6 +180,8 @@ app.use((err, req, res, next) => {
 
 const port = Number(process.env.PORT) || 3001;
 if (require.main === module) {
-  app.listen(port, () => console.log(`${getSetting('site_name', 'ustada')} çalışıyor: http://localhost:${port} (doğrulama kanalı: ${delivery.mode()})`));
+  require('./booking-reminders').startReminders(); // randevu hatırlatmaları (yalnızca gerçek sunucuda; testte başlamaz)
+  require('./notify').startNotify(); // yeni talep bildirimleri (ustalara e-posta/SMS)
+  app.listen(port, process.env.HOST || undefined, () => console.log(`${getSetting('site_name', 'ustada')} çalışıyor: http://localhost:${port} (doğrulama kanalı: ${delivery.mode()})`));
 }
 module.exports = app;

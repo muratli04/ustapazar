@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Yayın hazırlığı</h1>
+    <% const need = rows.filter((r) => r.level === 'zorunlu' && !r.ok).length; %>
+    <div class="flash <%= need ? 'error' : 'success' %>"><% if (need) { %>Yayından önce tamamlanması gereken <b><%= need %></b> zorunlu madde var.<% } else { %>Zorunlu maddelerin hepsi tamam.<% } %></div>
+    <% [['zorunlu', 'Zorunlu'], ['onerilen', 'Önerilen'], ['bilgi', 'Karar ve kontrol']].forEach(([level, label]) => { %>
+      <div class="card">
+        <h2><%= label %></h2>
+        <ul class="ready">
+          <% rows.filter((r) => r.level === level).forEach((c) => { %>
+            <li class="<%= level === 'bilgi' ? 'info' : c.ok ? 'ok' : 'no' %>">
+              <span class="mk" aria-hidden="true"><%= level === 'bilgi' ? 'i' : c.ok ? '✓' : '!' %></span>
+              <div><b><%= c.title %></b><% if (!c.ok || level === 'bilgi') { %><p><%= c.hint %></p><% } %></div>
+              <% if (c.link && (!c.ok || level === 'bilgi')) { %><a class="btn secondary sm" href="<%= c.link %>">Aç</a><% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    <% }) %>
+    <div class="card">
+      <h2>E-posta denemesi</h2>
+      <p class="small muted">Deneme e-postası kendi adresine (<%= user.email %>) gönderilir.</p>
+      <form method="post" action="/admin/yayin/eposta-test" data-once><%- include('../partials/csrf') %><button class="btn" <%= smtp ? '' : 'disabled' %>>Test e-postası gönder</button></form>
+      <% if (!smtp) { %><p class="small muted">Önce .env dosyasına SMTP bilgilerini girip uygulamayı yeniden başlat.</p><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

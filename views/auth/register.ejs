@@ -6,14 +6,14 @@
     <% if (typeof error !== 'undefined' && error) { %><div class="flash error"><%= error %></div><% } %>
     <form method="post" action="/kayit">
       <%- include('../partials/csrf') %>
-      <label>Ad soyad</label>
-      <input type="text" name="name" value="<%= v.name || '' %>" required>
-      <label>E-posta</label>
-      <input type="email" name="email" value="<%= v.email || '' %>" required>
-      <label>Cep telefonu</label>
-      <input type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required>
-      <label>Şifre</label>
-      <input type="password" name="password" minlength="8" required autocomplete="new-password">
+      <label for="r-name">Ad soyad</label>
+      <input id="r-name" autocomplete="name" type="text" name="name" value="<%= v.name || '' %>" required>
+      <label for="r-email">E-posta</label>
+      <input id="r-email" autocomplete="email" type="email" name="email" value="<%= v.email || '' %>" required>
+      <label for="r-phone">Cep telefonu</label>
+      <input id="r-phone" autocomplete="tel" type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required>
+      <label for="r-pw">Şifre</label>
+      <input id="r-pw" type="password" name="password" minlength="8" required autocomplete="new-password">
       <div class="hint">En az 8 karakter; harf ve rakam içermeli.</div>
       <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="check"><input type="checkbox" name="kvkk" value="1"> <span><a href="/kullanim-kosullari" target="_blank">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank">Gizlilik metnini</a> okudum, kabul ediyorum.</span></label>

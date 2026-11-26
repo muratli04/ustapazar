@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<% const I = util.icon; %>
+<section class="bk-hero"><div class="wrap"><h1>Online randevu</h1><p>Kuaförden kliniğe, araç servisinden danışmanlığa: KKTC'deki işletmelerden dakikalar içinde randevu al.</p></div></section>
+<div class="wrap bk-dir">
+  <% if (!rows.length) { %>
+    <div class="bk-card"><%- include('../partials/empty', { ic: 'calendar', ttl: 'İlk işletmeler yolda', txt: 'İşletmeler randevu sayfalarını açtıkça burada listelenecek.', cta: ['İşletmeni ekle', '/randevu-sistemi'] }) %></div>
+  <% } else { %>
+  <div class="bk-grid">
+    <% rows.forEach(r => { %>
+      <a class="bk-biz" href="/randevu/<%= r.slug %>">
+        <h3><%= r.title || r.business_name %></h3>
+        <span class="small muted"><%= r.city_name || '' %> · <%= r.svc_count %> hizmet</span>
+        <p class="small bk-intro"><%= (r.intro || r.tagline || '').slice(0, 110) %></p>
+        <span class="btn sm bk-go"><%- I('calendar', 15) %> Randevu al</span>
+      </a>
+    <% }) %>
+  </div>
+  <% } %>
+  <div class="bk-card bk-cta">
+    <div><b>İşletmen mi var?</b><div class="muted small">Müşterilerinin online randevu almasını sağla: hizmet, çalışan, saat ve izin yönetimi dahil.</div></div>
+    <a class="btn accent" href="/randevu-sistemi/basla">Ücretsiz başla</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

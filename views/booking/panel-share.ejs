@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+<div class="wrap medium">
+  <%- include('../partials/panel-head', { ttl: 'Paylaş ve QR', sub: 'Randevu sayfanın kısa bağlantısı ve QR kodu: müşterilerin seni tek dokunuşla bulsun.' }) %>
+  <%- include('panel-tabs', { cur: 'shr' }) %>
+  <% if (!live) { %>
+    <div class="card"><p>Bağlantı ve QR kodun, randevu sayfan yayına girince hazır olur.</p><a class="btn accent" href="/pro/randevu/ayarlar">Randevu sayfamı yayına al</a></div>
+  <% } else { %>
+  <div class="card share">
+    <div class="share-qr"><img src="/pro/randevu/qr.svg" alt="Randevu sayfana giden QR kod" width="200" height="200"></div>
+    <div class="share-b">
+      <h2>Randevu bağlantın</h2>
+      <div class="share-copy"><input type="text" readonly value="<%= link %>" aria-label="Randevu bağlantısı"><button type="button" class="btn sm accent" data-copy>Kopyala</button></div>
+      <div class="share-act">
+        <a class="btn sm secondary" href="<%= wa %>" target="_blank" rel="noopener">WhatsApp'ta paylaş</a>
+        <a class="btn sm secondary" href="/pro/randevu/qr.svg?indir=1">QR'ı indir (SVG)</a>
+        <a class="btn sm secondary" href="/pro/randevu/kart" target="_blank" rel="noopener">Yazdırılabilir kart</a>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Nereye koymalı?</h3>
+    <ul class="share-tips">
+      <li><b>Instagram biyografisi:</b> bağlantıyı "Web sitesi" alanına yapıştır, bio'ya "Randevu için tıkla" yaz.</li>
+      <li><b>Vitrin / kasa:</b> kartı yazdır, kapıya ya da tezgaha as. Müşteri telefonla okutur, arama yapmadan randevu alır.</li>
+      <li><b>WhatsApp:</b> durumuna ve müşteri mesajlarına bağlantıyı ekle; "müsait saatler burada" demen yeter.</li>
+      <li><b>Google işletme profili ve kartvizit:</b> bağlantıyı ya da QR'ı ekle.</li>
+    </ul>
+    <p class="small muted" style="margin-bottom:0">QR ile gelenler ve bağlantıdan gelenler <a href="/pro/istatistik">İstatistikler</a> sayfasındaki görüntülenmeye eklenir.</p>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

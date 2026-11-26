@@ -7,7 +7,7 @@
 %>
 <div class="wrap pf">
   <header class="pf-head">
-    <div class="pf-av"><%= util.initials(p.business_name) %></div>
+    <div class="pf-av"><% if (p.avatar) { %><img src="<%= util.img(p.avatar) %>" alt="Profil resmi"><% } else { %><%= util.initials(p.business_name) %><% } %></div>
     <div class="pf-title">
       <h1>Profilim</h1>
       <p>Müşteriler seni bu bilgilerle görür. Eksiksiz profil daha çok iş getirir.</p>
@@ -19,6 +19,15 @@
       <% if (p.approved) { %><a class="btn secondary sm" href="/usta/<%= p.user_id %>" target="_blank"><%- I('external', 16) %> Sayfamı gör</a><% } %>
     </div>
   </header>
+
+  <section class="pf-card pf-photo" id="foto" style="margin-bottom:18px">
+    <div class="pf-ch"><span class="pf-ic"><%- I('image', 20) %></span><div><h2>Profil fotoğrafı</h2><p>Logon ya da yüzün: müşteriler ilanlarında ve sayfanda bunu görür. JPG, PNG veya WEBP, en fazla 6 MB.</p></div></div>
+    <form method="post" action="/pro/profil-resmi?donus=profil&_csrf=<%= csrf %>" enctype="multipart/form-data" data-once style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required aria-label="Profil fotoğrafı seç">
+      <button class="btn">Fotoğrafı yükle</button>
+      <a class="btn secondary" href="/pro/portfoy"><%- I('grid', 16) %> İş fotoğraflarım (portföy)</a>
+    </form>
+  </section>
 
   <div class="pf-layout">
     <nav class="pf-nav" aria-label="Profil bölümleri">
@@ -54,6 +63,14 @@
               <input id="f-wa" type="tel" name="whatsapp" value="<%= p.whatsapp || '' %>" placeholder="05XX XXX XX XX"></div></div>
           <div class="pf-f"><label for="f-ig">Instagram</label>
             <div class="prefix ig-p"><span>@</span><input id="f-ig" type="text" name="instagram" value="<%= p.instagram || '' %>" placeholder="firmaadi" maxlength="80"></div></div>
+        </div>
+      </section>
+
+      <section class="pf-card" id="bildirim">
+        <div class="pf-ch"><span class="pf-ic"><%- I('bolt', 20) %></span><div><h2>Yeni talep bildirimleri</h2><p>Hizmet verdiğin kategori ve şehirlerde talep açılınca anında haber alırsın. İlk teklif veren seçilme şansını artırır.</p></div></div>
+        <div class="pf-grid">
+          <label class="chk"><input type="checkbox" name="notify_email" value="1" <%= notif.notify_email ? 'checked' : '' %>> E-posta ile haber ver<% if (!mailOn) { %> <small>(e-posta kanalı henüz aktif değil)</small><% } %></label>
+          <label class="chk"><input type="checkbox" name="notify_sms" value="1" <%= notif.notify_sms ? 'checked' : '' %> <%= smsOn ? '' : 'disabled' %>> SMS ile haber ver<% if (!smsOn) { %> <small>(yakında)</small><% } %></label>
         </div>
       </section>
 

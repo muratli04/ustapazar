@@ -1,0 +1,12 @@
+<%# Randevu paneli alt sekmeleri. Parametre: cur %>
+<nav class="ptabs" style="margin:0 0 18px;border-bottom:1px solid var(--line)" aria-label="Randevu menüsü">
+  <% [['', 'Takvim', 'calendar', 'cal'], ['/hizmetler', 'Hizmetler', 'tag', 'svc'], ['/calisanlar', 'Çalışanlar ve saatler', 'users', 'stf'], ['/paylas', 'Paylaş ve QR', 'send', 'shr'], ['/ayarlar', 'Ayarlar', 'settings', 'set']].forEach(([h, l, ic, k]) => { %>
+    <a href="/pro/randevu<%= h %>" class="<%= cur === k ? 'on' : '' %>"<% if (cur === k) { %> aria-current="page"<% } %>><%- util.icon(ic, 18) %><span><%= l %></span></a>
+  <% }) %>
+</nav>
+<% if (typeof planInfo !== 'undefined' && planInfo && (planInfo.expired || (planInfo.trial && planInfo.daysLeft <= 14) || (!planInfo.trial && planInfo.until && planInfo.daysLeft <= 7))) { %>
+  <div class="plan-strip <%= planInfo.expired ? 'bad' : '' %>" role="status">
+    <span><% if (planInfo.expired) { %><b>Deneme süren doldu.</b> Yeni online randevu almak için plan seç.<% } else if (planInfo.trial) { %><b>Ücretsiz deneme: <%= planInfo.daysLeft %> gün kaldı.</b> Kesintisiz devam etmek için plan seç.<% } else { %><b>Planın <%= planInfo.daysLeft %> gün sonra bitiyor.</b> Süreyi uzatabilirsin.<% } %></span>
+    <a class="btn sm accent" href="/pro/randevu/ayarlar#plan">Planları gör</a>
+  </div>
+<% } %>

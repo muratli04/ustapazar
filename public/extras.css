@@ -1,0 +1,70 @@
+/* Ek özellikler: para birimi, çerez bandı, paylaş, rehber (blog). Tema tokenlarına var(--x, yedek) ile bağlıdır. */
+.cur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cur-switch { display: inline-flex; align-items: center; }
+.cur-switch[hidden], .cur-note[hidden], .cookie-bar[hidden], .share-ok[hidden] { display: none !important; }
+.cur-sel { font: inherit; font-size: .875rem; font-weight: 600; color: var(--ink, #1c1917); background: var(--card, #fff); border: 1px solid var(--line, #e7e2dd); border-radius: var(--r-sm, 8px); padding: .35rem .5rem; cursor: pointer; }
+.cur-sel:focus-visible { outline: 2px solid var(--brand, #e8590c); outline-offset: 2px; }
+.cur-note { position: fixed; left: 12px; bottom: 12px; z-index: 900; max-width: min(340px, calc(100vw - 24px)); font-size: .78rem; line-height: 1.4; color: var(--muted, #6b6560); background: var(--card, #fff); border: 1px solid var(--line, #e7e2dd); border-radius: var(--r, 12px); padding: .5rem .75rem; box-shadow: var(--shadow, 0 4px 16px rgba(0,0,0,.08)); }
+.has-cookie-banner .cur-note { bottom: 96px; }
+.cx { white-space: nowrap; }
+html:not([data-currency="TRY"]) .cx { border-bottom: 1px dotted var(--muted, #6b6560); cursor: help; }
+
+.cookie-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: .85rem max(16px, calc((100vw - 1120px) / 2)); color: var(--ink, #1c1917); background: var(--card, #fff); border-top: 1px solid var(--line, #e7e2dd); box-shadow: 0 -4px 20px rgba(0,0,0,.08); }
+.cookie-txt { margin: 0; flex: 1 1 420px; font-size: .85rem; line-height: 1.5; }
+.cookie-txt a { color: var(--brand-d, var(--brand, #c2410c)); text-decoration: underline; }
+.cookie-txt code { font-size: .8em; }
+.cookie-ok { flex: 0 0 auto; cursor: pointer; background: var(--brand, #e8590c); color: #fff; border: 0; border-radius: var(--r-sm, 8px); padding: .55rem 1.25rem; font: inherit; font-weight: 700; }
+.cookie-ok:hover { background: var(--brand-d, #c2410c); }
+
+.share-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
+.share-btn { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--ink, #1c1917); background: var(--card, #fff); border: 1px solid var(--line, #e7e2dd); border-radius: 999px; padding: .4rem .85rem; text-decoration: none; }
+.share-btn:hover { border-color: var(--brand, #e8590c); color: var(--brand-d, #c2410c); text-decoration: none; }
+.share-ok { font-size: .8rem; color: var(--ok, #15803d); font-weight: 600; }
+
+/* Rehber */
+.gd-wrap { max-width: 1120px; margin: 0 auto; padding: 1.5rem 16px 3rem; }
+.gd-head { margin-bottom: 1.5rem; }
+.gd-head h1 { margin: 0 0 .4rem; }
+.gd-head p { margin: 0; color: var(--muted, #6b6560); max-width: 60ch; }
+.gd-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.gd-card { display: flex; flex-direction: column; background: var(--card, #fff); border: 1px solid var(--line, #e7e2dd); border-radius: var(--r, 12px); overflow: hidden; color: var(--ink, #1c1917); text-decoration: none; box-shadow: var(--shadow, none); transition: transform .15s; }
+.gd-card:hover { transform: translateY(-2px); text-decoration: none; }
+.gd-cover { aspect-ratio: 16 / 9; background: var(--brand-l, #fff4ec) center / cover no-repeat; }
+.gd-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .4rem; }
+.gd-body h2, .gd-body h3 { margin: 0; font-size: 1.1rem; }
+.gd-body p { margin: 0; color: var(--muted, #6b6560); font-size: .9rem; }
+.gd-meta { font-size: .78rem; color: var(--muted, #6b6560); }
+.gd-article { max-width: 720px; margin: 0 auto; }
+.gd-article .gd-cover { border-radius: var(--r, 12px); margin: 1rem 0; }
+.gd-prose { font-size: 1.05rem; line-height: 1.7; }
+.gd-prose h2 { font-size: 1.35rem; margin: 1.8rem 0 .6rem; }
+.gd-prose h3 { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
+.gd-prose p { margin: 0 0 1rem; }
+.gd-prose ul, .gd-prose ol { margin: 0 0 1rem 1.25rem; padding: 0; }
+.gd-prose li { margin: .25rem 0; }
+.gd-prose a { color: var(--brand-d, #c2410c); text-decoration: underline; }
+.gd-prose blockquote { margin: 1rem 0; padding: .6rem 1rem; border-left: 3px solid var(--brand, #e8590c); background: var(--brand-l, #fff4ec); border-radius: 0 8px 8px 0; }
+.gd-crumbs { font-size: .85rem; color: var(--muted, #6b6560); margin-bottom: .5rem; }
+.gd-crumbs a { color: inherit; }
+.gd-empty { padding: 2rem; text-align: center; color: var(--muted, #6b6560); border: 1px dashed var(--line, #e7e2dd); border-radius: var(--r, 12px); }
+.gd-more { margin-top: 2.5rem; }
+
+@media print {
+  .cur-switch, .cur-note, .cookie-bar, .share-bar, header, footer { display: none !important; }
+}
+
+/* İşletmeler için randevu tanıtım sayfası */
+.lp-wrap { padding-bottom: 56px; }
+.lp-feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
+.lp-feat > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; color: var(--ink); }
+.lp-feat .ic, .lp-feat svg { color: var(--gold-text); }
+.lp-feat h3 { margin: 10px 0 6px; font-size: 1.25rem; } .lp-feat p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+.lp-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 18px; }
+.lp-plan { position: relative; display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px 22px; color: var(--ink); }
+.lp-plan.hot { border-color: var(--gold); box-shadow: var(--shadow); }
+.lp-badge { position: absolute; top: -12px; left: 20px; background: var(--gold); color: var(--accent-ink); font-size: .74rem; font-weight: 800; padding: 3px 12px; border-radius: 99px; }
+.lp-plan h3 { margin: 0; font-size: 1.5rem; } .lp-plan p { margin: 0; }
+.lp-price { margin: 8px 0 4px; } .lp-price b { font-family: var(--ff-head); font-size: 2.3rem; font-weight: 600; } .lp-price span { color: var(--muted); margin-left: 4px; }
+.lp-plan ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 6px; font-size: .94rem; color: var(--ink-2); }
+.lp-plan em { font-style: normal; background: var(--ok-l); color: var(--ok); border-radius: 99px; padding: 1px 8px; font-size: .75rem; font-weight: 700; }
+.lp-plan .btn { margin-top: auto; justify-content: center; }

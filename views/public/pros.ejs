@@ -1,5 +1,5 @@
 <%- include('../partials/header') %>
-<%- include('../partials/phero', { cyKey: 'lefkosa', kicker: 'Ustalar', ttl: "Kıbrıs'ın ustaları", sub: total + ' onaylı hizmet veren. Yorumlarını ve iş fotoğraflarını incele, içine sinen ustayı seç.', crumbs: [['Ustalar']] }) %>
+<%- include('../partials/phero', { cyKey: 'lefkosa', kicker: 'Ustalar', ttl: "Kıbrıs'ın ustaları", sub: total ? total + ' onaylı hizmet veren. Yorumlarını ve iş fotoğraflarını incele, içine sinen ustayı seç.' : (q || cityId || catId ? 'Aramana uygun usta bulunamadı.' : 'Ustalar platforma yeni katılıyor.'), crumbs: [['Ustalar']] }) %>
 <div class="wrap">
   <form class="filters pros-filter" method="get" action="/ustalar">
     <div><label>Ara</label><input type="text" name="q" value="<%= q %>" placeholder="Usta, firma ya da hizmet (örn. boyacı)"></div>
@@ -11,7 +11,8 @@
   <div class="grid g4 mt">
     <% rows.forEach(p => { %><%- include('../partials/pcard', { p }) %><% }) %>
   </div>
-  <% if (!rows.length) { %><div class="card center"><p class="muted">Bu filtrelerle eşleşen usta bulunamadı.</p><a class="btn" href="/talep/yeni">Ücretsiz teklif iste</a></div><% } %>
+  <% if (!rows.length && (q || cityId || catId)) { %><div class="card center"><p class="muted">Bu filtrelerle eşleşen usta bulunamadı. Filtreleri genişlet ya da talebini yaz, uygun ustalar sana ulaşsın.</p><a class="btn" href="/talep/yeni">Ücretsiz teklif iste</a> <a class="btn secondary" href="/ustalar">Filtreleri temizle</a></div><% } else if (!rows.length) { %>
+    <div class="card center empty-launch"><h2>İlk ustalar yolda</h2><p class="muted">Platform yeni açıldı. İşini şimdiden yazabilirsin; bölgende usta katıldığında talebin ona görünür. Usta mısın? İlk sıralarda yer almak için hemen kaydol.</p><a class="btn" href="/talep/yeni">Ücretsiz talep oluştur</a> <a class="btn accent" href="/hizmet-ver">Usta olarak kaydol</a></div><% } %>
   <% if (pages > 1) { %><div class="pagination"><% for (let i = 1; i <= pages; i++) { %><% if (i === page) { %><span><%= i %></span><% } else { %><a href="/ustalar?<%= qs %>&sayfa=<%= i %>"><%= i %></a><% } %><% } %></div><% } %>
 </div>
 <%- include('../partials/footer') %>

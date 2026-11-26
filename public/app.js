@@ -42,7 +42,7 @@ document.querySelectorAll('[data-phone]').forEach(function (btn) {
       if (d.error === 'login') { window.location.href = '/giris?donus=' + encodeURIComponent(location.pathname); return; }
       if (!d.phone) { if (d.message) alert(d.message); return; }
       var a = document.createElement('a');
-      a.href = 'tel:' + d.phone; a.className = 'btn block'; a.textContent = '📞 ' + d.phone.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+      a.href = 'tel:' + d.phone; a.className = 'btn block'; a.textContent = d.phone.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
       btn.replaceWith(a);
       var wa = document.getElementById('wa');
       if (wa && d.whatsapp) { wa.href = 'https://wa.me/9' + d.whatsapp.replace(/^9?/, ''); wa.style.display = ''; }
@@ -98,7 +98,7 @@ document.querySelectorAll('[data-phone-url]').forEach(function (btn) {
       if (d.error === 'login') { window.location.href = '/giris?donus=' + encodeURIComponent(location.pathname); return; }
       if (!d.phone) { if (d.message) alert(d.message); return; }
       var a = document.createElement('a');
-      a.href = 'tel:' + d.phone; a.className = 'btn secondary'; a.textContent = '📞 ' + d.phone.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+      a.href = 'tel:' + d.phone; a.className = 'btn secondary'; a.textContent = d.phone.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
       btn.replaceWith(a);
       var wa = document.getElementById('wa');
       if (wa && d.whatsapp) { wa.href = 'https://wa.me/9' + d.whatsapp.replace(/^9?/, ''); wa.style.display = ''; }
@@ -197,9 +197,26 @@ document.querySelectorAll('.table-wrap table').forEach(function (t) {
   });
 });
 
-// Yönetim menüsü: telefonda aktif sekmeyi görünür alana kaydır
-var activeNav = document.querySelector('.admin-nav a.on');
-if (activeNav && window.innerWidth <= 900) activeNav.scrollIntoView({ inline: 'center', block: 'nearest' });
+// Yönetim menüsü: sabit yan menü. Masaüstünde hamburger menüyü kenara kaydırır (tercih saklanır), telefonda üstten açılan çekmece
+(function () {
+  var btn = document.querySelector('.adm-toggle'), nav = document.getElementById('adm-nav');
+  if (!btn || !nav) return;
+  var root = document.documentElement, narrow = window.matchMedia('(max-width: 900px)');
+  function isOpen() { return narrow.matches ? root.classList.contains('adm-open') : !root.classList.contains('adm-closed'); }
+  function sync() { btn.setAttribute('aria-expanded', String(isOpen())); }
+  function set(open) {
+    if (narrow.matches) root.classList.toggle('adm-open', open);
+    else { root.classList.toggle('adm-closed', !open); try { localStorage.setItem('admNav', open ? '1' : '0'); } catch (e) { /* tercih saklanamazsa sorun değil */ } }
+    sync();
+  }
+  btn.addEventListener('click', function () { set(!isOpen()); });
+  document.querySelectorAll('[data-adm-close]').forEach(function (el) { el.addEventListener('click', function () { set(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && narrow.matches && isOpen()) { set(false); btn.focus(); } });
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { root.classList.remove('adm-open'); sync(); });
+  var on = nav.querySelector('a.on');
+  if (on) nav.scrollTop = Math.max(0, on.offsetTop - nav.clientHeight / 2); // uzun menüde aktif satır görünsün (sayfa kaymaz)
+  sync();
+})();
 
 // ===== Panel arayüzü: hesap menüsü, mobil menü, çift gönderim, sohbet =====
 (function () {
@@ -248,7 +265,7 @@ if (activeNav && window.innerWidth <= 900) activeNav.scrollIntoView({ inline: 'c
 
   // Panel sekmeleri: aktif sekmeyi görünür alana kaydır
   var ptab = document.querySelector('.ptabs a.on');
-  if (ptab && ptab.scrollIntoView) { var pt = ptab.closest('.ptabs'); if (pt && pt.scrollWidth > pt.clientWidth) pt.scrollLeft = Math.max(0, ptab.offsetLeft - 24); }
+  if (ptab && ptab.scrollIntoView) { var pt = ptab.closest('.ptabs'); if (pt && pt.scrollWidth > pt.clientWidth) { var pr = ptab.getBoundingClientRect(), br = pt.getBoundingClientRect(); if (pr.right > br.right || pr.left < br.left) pt.scrollLeft += pr.left - br.left - 24; } }
 
   // Çift gönderimi engelle: tüm POST formları, gönderirken buton "yükleniyor" olur
   function lock(form, submitter) {
@@ -295,4 +312,64 @@ if (activeNav && window.innerWidth <= 900) activeNav.scrollIntoView({ inline: 'c
     if (!coarse && ta.closest('.chat')) ta.focus({ preventScroll: true });
   });
   document.querySelectorAll('.chat-body').forEach(function (m) { m.scrollTop = m.scrollHeight; });
+})();
+
+
+// ===== Tema (açık/koyu) ve hafif kaydırma animasyonu =====
+(function () {
+  var root = document.documentElement;
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    var lbl = t === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç';
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-label', lbl); b.setAttribute('title', lbl); b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
+  });
+  apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  try {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+      var saved = null; try { saved = localStorage.getItem('theme'); } catch (x) {}
+      if (saved !== 'dark' && saved !== 'light') root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+    });
+  } catch (e) {}
+
+  // [data-reveal] öğeleri görününce yumuşakça belirir; hareket azaltma tercihine saygılı.
+  var els = document.querySelectorAll('[data-reveal]');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!els.length) return;
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  els.forEach(function (el) { io.observe(el); });
+  setTimeout(function () { els.forEach(function (el) { el.classList.add('in'); }); }, 4000);
+})();
+
+// Sayaçlar: görününce 0'dan değere sayar (hareket azaltma tercihinde statik kalır)
+(function () {
+  var els = document.querySelectorAll('dt[data-count], span[data-count], b[data-count]'); // form alanlarındaki karakter sayacı (data-count) ile karışmasın
+  if (!els.length || !('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      var el = en.target, to = parseInt(el.getAttribute('data-count'), 10) || 0, t0 = null;
+      (function step(t) {
+        if (t0 === null) t0 = t;
+        var p = Math.min(1, (t - t0) / 1100);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      })(performance.now());
+    });
+  }, { threshold: 0.4 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+
+// Panel sekmeleri: aktif sekme görünür olsun (sayfa değişiminde menü başa dönüp kaymasın)
+(function () {
+  var on = document.querySelector('.ptabs a.on'), box = document.querySelector('.ptabs');
+  if (!on || !box || box.scrollWidth <= box.clientWidth) return;
+  box.scrollLeft = Math.max(0, on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2);
 })();

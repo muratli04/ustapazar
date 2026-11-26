@@ -10,6 +10,7 @@ process.env.UPLOAD_DIR = path.join(os.tmpdir(), `ustapazar-up-${Date.now()}`);
 process.env.NODE_ENV = 'test';
 process.env.OTP_DEV = '0'; // bu testlerde doğrulama kodu akışı kapalı (test/auth.js ayrıca sınar)
 const app = require('../src/app');
+require('../src/db').setSetting('guarantee_limit', '10000'); // garanti sayfası açıkken sınanır (varsayılan kapalı)
 
 class Client {
   constructor(base) { this.base = base; this.cookies = {}; }

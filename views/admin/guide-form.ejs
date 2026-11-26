@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1><%= v.id ? 'Yazıyı düzenle' : 'Yeni yazı' %></h1>
+    <% if (error) { %><div class="flash error" role="alert"><%= error %></div><% } %>
+    <form class="card" method="post" action="/admin/rehber/<%= v.id || 'yeni' %>" data-once>
+      <%- include('../partials/csrf') %>
+      <label for="g-title">Başlık</label>
+      <input id="g-title" type="text" name="title" maxlength="150" required value="<%= v.title %>">
+      <label for="g-slug">Adres (boş bırakırsan başlıktan üretilir)</label>
+      <input id="g-slug" type="text" name="slug" maxlength="80" value="<%= v.slug %>">
+      <label for="g-ex">Kısa özet</label>
+      <input id="g-ex" type="text" name="excerpt" maxlength="300" value="<%= v.excerpt || '' %>">
+      <label for="g-cover">Kapak görseli adresi (isteğe bağlı, https://)</label>
+      <input id="g-cover" type="text" inputmode="url" name="cover" maxlength="500" value="<%= v.cover || '' %>">
+      <label for="g-body">Yazı</label>
+      <textarea id="g-body" name="body" rows="18" required><%= v.body %></textarea>
+      <p class="small muted">Biçimlendirme: <code>## Başlık</code>, <code>- madde</code>, <code>1. sıralı madde</code>, <code>**kalın**</code>, <code>[bağlantı](https://...)</code>. HTML kabul edilmez.</p>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="is_published" value="1" <%= v.is_published ? 'checked' : '' %>> Yayında</label>
+      <button class="btn accent mt">Kaydet</button> <a class="btn secondary mt" href="/admin/rehber">Vazgeç</a>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

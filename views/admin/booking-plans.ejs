@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<div class="wrap admin">
+  <%- include('_nav') %>
+  <div>
+    <h1>Randevu planları</h1>
+    <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+    <p class="small muted">İşletmelerin randevu sistemi planları. Limit alanını boş bırakırsan sınırsız olur. Fiyatlar KDV dahil TL; yıllık fiyatı aylığın 12 katından düşük girersen yıllık seçenek indirimli görünür. Fiyat 0 ise o süre seçeneği satışa sunulmaz. Ücretsiz plan her zaman aktif ve 0 TL'dir.</p>
+    <% rows.forEach(p => { %><form method="post" action="/admin/randevu-planlari/<%= p.id %>" id="bp<%= p.id %>"><%- include('../partials/csrf') %></form><% }) %>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Plan</th><th>Çalışan</th><th>Randevu / ay</th><th>Aylık (TL)</th><th>6 aylık (TL)</th><th>Yıllık (TL)</th><th>Aktif işletme</th><th>Aktif</th><th></th></tr>
+        <% rows.forEach(p => { const free = p.code === 'free'; %>
+          <tr>
+            <td><input form="bp<%= p.id %>" type="text" name="name" value="<%= p.name %>" maxlength="40" required aria-label="Plan adı"></td>
+            <td><input form="bp<%= p.id %>" type="number" name="max_staff" value="<%= p.max_staff == null ? '' : p.max_staff %>" min="1" placeholder="sınırsız" aria-label="Çalışan limiti"></td>
+            <td><input form="bp<%= p.id %>" type="number" name="max_appts" value="<%= p.max_appts == null ? '' : p.max_appts %>" min="1" placeholder="sınırsız" aria-label="Aylık randevu limiti"></td>
+            <td><input form="bp<%= p.id %>" type="number" name="price_month" value="<%= p.price_month %>" min="0" <%= free ? 'disabled' : '' %> aria-label="Aylık fiyat"></td>
+            <td><input form="bp<%= p.id %>" type="number" name="price_half" value="<%= p.price_half %>" min="0" <%= free ? 'disabled' : '' %> aria-label="6 aylık fiyat"></td>
+            <td><input form="bp<%= p.id %>" type="number" name="price_year" value="<%= p.price_year %>" min="0" <%= free ? 'disabled' : '' %> aria-label="Yıllık fiyat"><% if (p.price_month > 0 && p.price_year > 0) { %><div class="small muted"><%= p.price_year < p.price_month * 12 ? '%' + Math.round(100 - p.price_year * 100 / (p.price_month * 12)) + ' indirim' : 'indirim yok' %></div><% } %></td>
+            <td><%= free ? 'varsayılan' : p.active_n %></td>
+            <td><input form="bp<%= p.id %>" type="checkbox" name="is_active" value="1" <%= p.is_active ? 'checked' : '' %> <%= free ? 'disabled' : '' %> aria-label="Aktif"></td>
+            <td><button form="bp<%= p.id %>" class="btn sm">Kaydet</button></td>
+          </tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
