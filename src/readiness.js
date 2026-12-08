@@ -28,7 +28,9 @@ function check() {
   add('zorunlu', val('company_name'), 'Firma ünvanı', 'Sözleşmelerde ve makbuzlarda görünür.', '/admin/ayarlar');
   add('zorunlu', val('company_address'), 'Firma adresi', 'Yasal metinlerde görünür.', '/admin/ayarlar');
   add('zorunlu', val('site_email'), 'Destek e-postası', 'İletişim sayfası ve yasal metinlerde görünür.', '/admin/ayarlar');
-  add('zorunlu', (card.length && card.includes(active)) || bank, 'Ödeme alınabiliyor', card.length ? 'Ayarlar’dan kart sağlayıcısını seçin.' : 'Ayarlar’a banka adı, hesap sahibi ve IBAN girin (havale) ya da .env’e kart POS / iyzico / PayTR anahtarlarını ekleyin.', '/admin/ayarlar');
+  const payOn = require('./payments').paymentsEnabled();
+  if (!payOn) add('bilgi', true, 'Ödemeler KAPALI (tanıtım dönemi)', 'Teklif ve iletişim ücretsiz, paket satışı yok. Ödeme altyapısı hazır olunca Ayarlar’da payments_enabled = 1 yapın.', '/admin/ayarlar');
+  else add('zorunlu', (card.length && card.includes(active)) || bank, 'Ödeme alınabiliyor', card.length ? 'Ayarlar’dan kart sağlayıcısını seçin.' : 'Ayarlar’a banka adı, hesap sahibi ve IBAN girin (havale) ya da .env’e kart POS / iyzico / PayTR anahtarlarını ekleyin.', '/admin/ayarlar');
 
   add('onerilen', val('site_phone'), 'Destek telefonu', 'Güven için iletişim sayfasında telefon gösterin.', '/admin/ayarlar');
   add('onerilen', val('company_tax') || val('company_mersis'), 'Vergi / sicil bilgisi', 'Makbuz ve satış sözleşmesi için.', '/admin/ayarlar');

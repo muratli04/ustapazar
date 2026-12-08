@@ -1,7 +1,7 @@
 {
   "name": "ustapazar",
   "version": "1.0.0",
-  "description": "ustada: Kıbrıs (KKTC) hizmet pazaryeri. Müşteri talep açar, ustalar teklif verir; usta sayfaları, portföy, yorum ve puanlar",
+  "description": "yapacayik: Kıbrıs (KKTC) hizmet pazaryeri. Müşteri talep açar, ustalar teklif verir; usta sayfaları, portföy, yorum ve puanlar",
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
@@ -11,7 +11,7 @@
     "backup": "node scripts/backup.js",
     "yayin-kontrol": "node scripts/yayin-kontrol.js",
     "eposta-test": "node scripts/eposta-test.js",
-    "test": "node test/smoke.js && node test/listings.js && node test/provider-page.js && node test/legal.js && node test/filter.js && node test/filter-routes.js && node test/auth.js && node test/packages.js && node test/armut.js && node test/pos.js && node test/algo.js && node test/security.js && node test/booking.js && node test/booking-multi.js && node test/booking-adv.js && node test/booking-reminders.js && node test/plans.js && node test/booking-admin.js && node test/extras.js && node test/notify.js && node test/stats.js && node test/launch.js"
+    "test": "node test/smoke.js && node test/listings.js && node test/provider-page.js && node test/legal.js && node test/filter.js && node test/filter-routes.js && node test/auth.js && node test/packages.js && node test/armut.js && node test/pos.js && node test/algo.js && node test/security.js && node test/booking.js && node test/booking-multi.js && node test/booking-adv.js && node test/booking-reminders.js && node test/plans.js && node test/booking-admin.js && node test/extras.js && node test/notify.js && node test/stats.js && node test/launch.js && node test/payments-off.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

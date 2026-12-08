@@ -1,4 +1,4 @@
-# ustada: Kıbrıs (KKTC) hizmet pazaryeri
+# yapacayik: Kıbrıs (KKTC) hizmet pazaryeri
 
 Müşteri iş talebi açar, bölgedeki **onaylı ustalar teklif verir**; ya da müşteri **usta sayfalarına ve ilanlarına** bakıp doğrudan ulaşır. Her ustanın kendi sayfası, iş fotoğrafları (portföy), yıldız/puan sistemi ve yorumları vardır. Gelir: teklif ücreti, ilan/reklam paketleri, kombo paketler.
 
@@ -27,7 +27,7 @@ Adım adım rehber: [YAYIN.md](YAYIN.md). Eksikleri görmek için `npm run yayin
 4. **Doğrulama kodu kanalı (zorunlu önerilir):** `SMTP_*` (e-posta) ve/veya `SMS_PROVIDER`. Bu olmadan e-posta doğrulama, kodla giriş, şifre sıfırlama ve **yönetici iki adımlı girişi kapalı** kalır (uygulama bunu açılışta uyarır). Admin › Güvenlik günlüğü sayfası aktif kanalı gösterir.
 5. **Ödeme:** Canlıda sahte "demo" ödeme kapalıdır. Admin › Ayarlar'da banka adı/IBAN girin: **Havale/EFT** yöntemi açılır, ustalar havale yapıp bildirir, siz Admin › Siparişler'den onaylarsınız. Kart ödemesi için iyzico veya PayTR anahtarlarını girin (bu sağlayıcılar Türkiye'de kayıtlı firma ister; KKTC'de sanal POS için bankanızla görüşün. `src/payments/` içinde yeni sağlayıcı eklemek kolaydır).
 6. **Yasal metinler:** Admin › Ayarlar'da firma ünvanı, adres, vergi/sicil no, e-posta ve telefonu doldurun. Sitedeki sözleşme ve politika metinleri (`views/public/legal/`) genel şablondur: **yayından önce bir avukata kontrol ettirin.** Metin değişince `legal_updated` tarihini güncelleyin.
-7. **Süreç yönetimi:** `pm2 start src/app.js --name ustada` ya da systemd. İzleme: `GET /healthz`.
+7. **Süreç yönetimi:** `pm2 start src/app.js --name yapacayik` ya da systemd. İzleme: `GET /healthz`.
 8. **Yedek:** Veritabanı canlıda **her gün otomatik** yedeklenir (`data/backups`, son 14). Ayrıca `data/uploads` klasörünü (fotoğraflar) ve yedekleri sunucu dışına kopyalayın (`rsync`, `rclone`).
 10. **Randevu sistemi:** Hatırlatma e-postaları (randevudan 24 saat ve 2 saat önce, yeni randevuda işletmeye bildirim) için `SMTP_*` ve `BASE_URL` zorunludur; biri yoksa e-posta gönderilmez (BASE_URL yoksa uyarı yazılır). Zamanlayıcı yalnızca `npm start` ile çalışan sunucuda 5 dakikada bir işler (testte kapalı); işletmeler Randevu › Ayarlar'dan hatırlatmayı kapatabilir. Aynı e-posta adresine saatte en fazla 5 randevu bildirimi gider. İşletme planları (Ücretsiz / Başlangıç / Profesyonel / Sınırsız) Admin › Randevu planları'ndan düzenlenir; satın alma mevcut sipariş/ödeme akışıyla (`orders`, `package_type='booking_plan'`) yapılır. Admin › Randevular: tüm randevular, işletme özeti, askıya alma ve CSV (Excel için UTF-8 BOM, `;` ayraçlı).
 9. **Ayarlar:** Admin › Ayarlar: ücretsiz teklif sayısı, ilan onayı, garanti limiti, KDV. Admin › Reklam paketleri: fiyatlar ve kombo paketler.

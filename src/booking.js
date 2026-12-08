@@ -333,8 +333,8 @@ function ics(a) {
   const esc = (s) => String(s || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\r\n|\r|\n/g, '\\n');
   const f = (s) => { const d = s.replace(/[-: ]/g, ''); return d.slice(0, 8) + 'T' + d.slice(8, 12) + '00'; };
   const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ustada//randevu//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
-    `UID:${a.code}@ustada`, `DTSTAMP:${stamp}`, `DTSTART:${f(a.start_at)}`, `DTEND:${f(a.end_at)}`,
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//yapacayik//randevu//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${a.code}@yapacayik.com`, `DTSTAMP:${stamp}`, `DTSTART:${f(a.start_at)}`, `DTEND:${f(a.end_at)}`,
     `SUMMARY:${esc(a.service_name + ' - ' + (a.biz_title || a.business_name || ''))}`, `LOCATION:${esc(a.location_type === 'customer' ? a.customer_address : a.address)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 

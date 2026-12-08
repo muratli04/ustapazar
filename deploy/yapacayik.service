@@ -1,0 +1,18 @@
+# /etc/systemd/system/yapacayik.service
+# Kurulum: sudo systemctl daemon-reload && sudo systemctl enable --now yapacayik
+# Günlük: sudo journalctl -u yapacayik -f
+[Unit]
+Description=yapacayik web uygulaması
+After=network.target
+
+[Service]
+Type=simple
+User=yapacayik
+WorkingDirectory=/var/www/yapacayik
+ExecStart=/usr/bin/node src/app.js
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

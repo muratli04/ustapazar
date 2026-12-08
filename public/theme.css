@@ -196,7 +196,7 @@ html[data-theme="dark"] .theme-toggle .tt-moon { display: grid; } html[data-them
 .lmark { width: 42px; height: 42px; flex: none; }
 .lmark .lm-bg { fill: var(--petrol); stroke: var(--gold); stroke-width: 1.2; }
 .lmark .lm-in { fill: none; stroke: var(--gold); stroke-width: .6; opacity: .55; }
-.lmark .lm-u { fill: none; stroke: #f4efe6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lmark .lm-u, .lmark .lm-y { fill: none; stroke: #f4efe6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .lmark .lm-sun { fill: var(--gold); }
 .lmark .lm-wave { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; }
 .logo .lword { font-family: var(--ff-head); font-weight: 600; font-size: 1.55rem; letter-spacing: .16em; text-transform: uppercase; line-height: 1; color: var(--ink); }
@@ -810,3 +810,36 @@ body.is-admin .adm-shade { display: none; }
 .ready li > div { flex: 1; min-width: 0; } .ready li p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 .ready .mk { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; }
 .ready .ok .mk { background: var(--ok-l); color: var(--ok); } .ready .no .mk { background: #fde4e1; color: #a11d12; } .ready .info .mk { background: var(--sand-2); color: var(--ink); }
+
+/* ============ Telefonda üst çubuk: giriş / hesap / menü her zaman ekranda ============ */
+@media (max-width: 860px) {
+  body:not(.is-admin) .hd-right > .lang, body:not(.is-admin) .hd-right > .cur-switch, body:not(.is-admin) .hd-right > .theme-toggle { display: none; }
+  .hd-right { margin-inline-start: auto; min-width: 0; }
+  .top .menu-toggle { flex: none; display: inline-grid; }
+  .acct, .hd-icon, .hd-login { flex: none; }
+  .hd-login { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .75rem; border: 1px solid var(--line-2); border-radius: 999px; font-size: .86rem; color: var(--ink); }
+  .hd-nav.open { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+  .acct-menu { top: 70px; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); }
+  .hd-nav .m-sep { border-top: 1px solid var(--line); border-radius: 0; margin-top: 4px; }
+  .hd-nav a.only-m:not(.btn) { gap: 10px; align-items: center; }
+  .hd-nav .m-out { display: block !important; margin: 0; }
+  .hd-nav .m-out button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 12px 14px; border: 0; background: transparent; font: inherit; font-weight: 700; color: var(--err); cursor: pointer; text-align: start; }
+  .hd-nav .m-tools { display: flex !important; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .7rem .4rem .2rem; border-top: 1px solid var(--line); }
+  .hd-nav .m-tools:empty { display: none !important; }
+  .hd-nav .m-tools .lang-menu { position: static; margin-top: 6px; box-shadow: none; }
+  .hd-nav .m-tools .lang { flex: 0 1 auto; }
+  .top:has(.hd-nav.open), .top:has(.acct.open) { z-index: 1100; } /* açık menü, çerez bandı ve alt çubukların üstünde */
+  body.is-admin .top .menu-toggle { display: none; } /* yönetimde tek menü düğmesi: soldaki; hesap ve çıkış avatar menüsünde */
+}
+@media (max-width: 420px) { body.is-admin .top .logo .lword { display: none; } }
+@media (max-width: 360px) { .top .logo .lword { font-size: 1.05rem; letter-spacing: .08em; } .top .wrap { padding-inline: 10px; gap: .35rem; } .hd-right { gap: .25rem; } }
+
+/* Yönetim panelinde ziyaretçi alt bilgisi gösterilmez (sabit yan menünün altında kalıyordu) */
+body.is-admin footer.site-foot { display: none; }
+
+/* yapacayik logosu: kalın küçük harf yazı + tik işaretli Y */
+.logo .lword { font-family: var(--ff-body, "Manrope", sans-serif); font-weight: 800; font-size: 1.6rem; letter-spacing: -.04em; text-transform: none; }
+.logo .lmark { border-radius: 25%; box-shadow: none; }
+.site-foot .logo .lmark { outline: 1px solid rgb(255 255 255 / .18); }
+@media (max-width: 700px) { .logo .lword { font-size: 1.35rem; } }
+@media (max-width: 360px) { .top .logo .lword { font-size: 1.1rem; letter-spacing: -.03em; } }

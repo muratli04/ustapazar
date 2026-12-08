@@ -2,6 +2,7 @@
 <% const opts = (typeof topups !== 'undefined' && topups && topups.length) ? topups : packages.map(a => [a, 0]); %>
 <div class="wrap">
   <%- include('../partials/panel-head', { ttl: 'Teklif bakiyem', sub: 'Bakiye yalnızca taleplere teklif verirken kullanılır. İlan ve reklam paketleri ilan sayfasından ayrıca satın alınır.', actions: [['Makbuzlarım', '/pro/siparisler', 'secondary', 'file']] }) %>
+  <% if (!paymentsOn) { %><div class="free-banner"><span class="gift"><%- util.icon('gift', 26) %></span><div><b>Tanıtım dönemi: teklif vermek ücretsiz.</b><div class="small">Paket ve bakiye satışları yakında açılacak. Şimdilik bakiye yüklemene gerek yok.</div></div></div><% } %>
   <div class="bal-top">
     <div class="bal-card">
       <span class="bal-l"><%- util.icon('wallet', 18) %> Mevcut bakiye</span>

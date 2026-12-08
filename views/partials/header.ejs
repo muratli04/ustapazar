@@ -16,18 +16,18 @@
   <link rel="stylesheet" href="/static/panel.css">
   <link rel="stylesheet" href="/static/booking.css">
   <link rel="stylesheet" href="/static/legal.css">
-  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/theme.css?v=4">
   <link rel="stylesheet" href="/static/extras.css">
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/static/img/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+  <link rel="icon" href="/static/favicon.svg?v=4" type="image/svg+xml">
+  <link rel="icon" href="/static/img/favicon-32.png?v=4" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=4">
   <link rel="manifest" href="/static/site.webmanifest">
   <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#071419" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="<%= baseUrl %><%= path %>">
   <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="<%= siteName %>">
   <meta property="og:title" content="<%= title ? title + ' | ' + siteName : siteName + " - Kıbrıs'ın güvenilir usta ve hizmet rehberi" %>">
   <meta property="og:description" content="<%= metaDesc || 'KKTC genelinde klima, solar, tadilat, temizlik, havuz ve daha fazlası: ustaların iş fotoğraflarını ve yorumlarını incele, ücretsiz teklif al.' %>">
-  <meta property="og:url" content="<%= baseUrl %><%= path %>"><meta property="og:image" content="<%= baseUrl %>/static/img/og-image.png">
+  <meta property="og:url" content="<%= baseUrl %><%= path %>"><meta property="og:image" content="<%= baseUrl %>/static/img/og-image.png?v=4">
   <meta name="twitter:card" content="summary_large_image">
 <% if (/^\/(admin|pro|giris|kayit|hesabim|dogrula|sifre|mesajlar|talep|odeme|favorilerim|destek)/.test(path)) { %>  <meta name="robots" content="noindex,nofollow">
 <% } %></head>
@@ -56,6 +56,13 @@
       <% } else if (_role === 'provider') { %>
         <a class="btn accent only-m" href="/pro/ilan/yeni">İlan ver</a>
       <% } %>
+      <%# Telefon menüsü: hesap bağlantıları, çıkış ve dil / para birimi / tema araçları %>
+      <% if (user) { %>
+        <a class="only-m m-sep" href="<%= _role === 'provider' ? '/pro' : _role === 'admin' ? '/admin' : '/taleplerim' %>"><%- _I('home', 18) %> <%= _role === 'customer' ? 'Taleplerim' : 'Panelim' %></a>
+        <a class="only-m" href="/hesabim"><%- _I('settings', 18) %> Hesap ayarları</a>
+        <form method="post" action="/cikis" class="only-m m-out"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit"><%- _I('logout', 18) %> Çıkış yap</button></form>
+      <% } %>
+      <div class="only-m m-tools" data-mtools></div>
     </nav>
 
     <div class="hd-right">

@@ -253,6 +253,7 @@ router.post('/ayarlar', (req, res) => {
 router.post('/plan/satin-al', async (req, res, next) => {
   try {
     const to = '/ayarlar';
+    if (!pay.paymentsEnabled()) { req.flash('error', pay.PAYMENTS_OFF_MSG); return back(res, to); }
     if (req.body.sozlesme !== '1') { req.flash('error', 'Devam etmek için Mesafeli Satış Sözleşmesi ve İptal-İade koşullarını onaylamalısın.'); return back(res, to); }
     const plan = db.prepare('SELECT * FROM booking_plans WHERE id=? AND is_active=1').get(Number(req.body.plan_id));
     const months = B.periodMonths(req.body.period);

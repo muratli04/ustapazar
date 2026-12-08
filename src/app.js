@@ -99,12 +99,13 @@ app.use(flash);
 app.use(loadUser);
 app.use((req, res, next) => {
   res.locals.util = util;
-  res.locals.siteName = getSetting('site_name', 'ustada');
+  res.locals.siteName = getSetting('site_name', 'yapacayik');
   res.locals.freeQuotes = Number(getSetting('free_quotes', 2));
   res.locals.path = req.path;
   res.locals.query = req.query || {};
   res.locals.panelShell = { open: false };
   res.locals.guaranteeLimit = Math.max(0, Number(getSetting('guarantee_limit', 0)) || 0); // 0 = garanti programı kapalı
+  res.locals.paymentsOn = require('./payments').paymentsEnabled();
   res.locals.cardPay = require('./payments').activeGatewayName() !== 'havale';
   res.locals.baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
   res.locals.title = null;
@@ -182,6 +183,6 @@ const port = Number(process.env.PORT) || 3001;
 if (require.main === module) {
   require('./booking-reminders').startReminders(); // randevu hatırlatmaları (yalnızca gerçek sunucuda; testte başlamaz)
   require('./notify').startNotify(); // yeni talep bildirimleri (ustalara e-posta/SMS)
-  app.listen(port, process.env.HOST || undefined, () => console.log(`${getSetting('site_name', 'ustada')} çalışıyor: http://localhost:${port} (doğrulama kanalı: ${delivery.mode()})`));
+  app.listen(port, process.env.HOST || undefined, () => console.log(`${getSetting('site_name', 'yapacayik')} çalışıyor: http://localhost:${port} (doğrulama kanalı: ${delivery.mode()})`));
 }
 module.exports = app;

@@ -72,7 +72,7 @@ async function sendSms(phone, text) {
   } else throw new Error('SMS sağlayıcısı yapılandırılmamış');
 }
 
-const SITE = () => env.SITE_NAME || 'ustada';
+const SITE = () => env.SITE_NAME || 'yapacayik';
 const PURPOSE_TEXT = {
   verify: 'hesabını doğrulamak',
   login: 'giriş yapmak',

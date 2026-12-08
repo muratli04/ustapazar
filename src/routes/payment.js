@@ -24,6 +24,7 @@ function recordSaleConsent(req, order) {
 // Paket satın al
 router.post('/pro/satin-al', onlyPro, async (req, res, next) => {
   try {
+    if (!pay.paymentsEnabled()) { req.flash('error', pay.PAYMENTS_OFF_MSG); return res.redirect('/pro/ilanlar'); }
     const listing = db.prepare('SELECT * FROM listings WHERE id=? AND provider_id=?').get(Number(req.body.listing_id), req.user.id);
     if (req.body.sozlesme !== '1') { req.flash('error', 'Devam etmek için Mesafeli Satış Sözleşmesi ve İptal-İade koşullarını onaylamalısın.'); return res.redirect(listing ? '/pro/ilan/' + listing.id + '/reklam' : '/pro/ilanlar'); }
     const pkg = db.prepare('SELECT * FROM packages WHERE id=? AND is_active=1').get(Number(req.body.package_id));
@@ -51,6 +52,7 @@ const TOPUP_PACKAGES = TOPUP_OPTIONS.map((o) => o[0]);
 const topupBonus = (amount) => (TOPUP_OPTIONS.find((o) => o[0] === amount) || [0, 0])[1];
 router.post('/pro/bakiye/yukle', onlyPro, async (req, res, next) => {
   try {
+    if (!pay.paymentsEnabled()) { req.flash('error', pay.PAYMENTS_OFF_MSG); return res.redirect('/pro/bakiye'); }
     const amount = Number(req.body.amount);
     if (req.body.sozlesme !== '1') { req.flash('error', 'Devam etmek için Mesafeli Satış Sözleşmesi ve İptal-İade koşullarını onaylamalısın.'); return res.redirect('/pro/bakiye'); }
     if (!TOPUP_PACKAGES.includes(amount)) { req.flash('error', 'Geçersiz tutar.'); return res.redirect('/pro/bakiye'); }
@@ -184,7 +186,7 @@ router.get('/pro/siparis/:code', onlyPro, (req, res) => {
   const vat = Number(getSetting('vat_rate', 20));
   res.render('payment/receipt', {
     title: 'Makbuz ' + o.code, o, l, p, vat,
-    company: { name: getSetting('company_name', '') || getSetting('site_name', 'ustada'), address: getSetting('company_address', ''), tax: getSetting('company_tax', '') },
+    company: { name: getSetting('company_name', '') || getSetting('site_name', 'yapacayik'), address: getSetting('company_address', ''), tax: getSetting('company_tax', '') },
   });
 });
 

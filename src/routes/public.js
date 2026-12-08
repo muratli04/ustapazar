@@ -32,7 +32,7 @@ router.get('/', (req, res) => {
   };
   const topPros = listPros({ sort: 'rating', limit: 4 }).rows;
   const cityCounts = db.prepare('SELECT c.*, (SELECT COUNT(*) FROM provider_cities pc JOIN providers p ON p.user_id=pc.provider_id WHERE pc.city_id=c.id AND p.approved=1) n FROM cities c ORDER BY n DESC, c.name').all();
-  res.render('public/home', { seoLd: require('../seo').siteGraph(res.locals.baseUrl, res.locals.siteName || 'ustada'), avgRating: rv.a || 0, reviewCount: rv.n, topPros, cityCounts, popular, reviews, counts, showcase: showcase(8), latest: latest(8), cats: allCats(), cities: allCities(), groups: groupCats(allCats()) });
+  res.render('public/home', { seoLd: require('../seo').siteGraph(res.locals.baseUrl, res.locals.siteName || 'yapacayik'), avgRating: rv.a || 0, reviewCount: rv.n, topPros, cityCounts, popular, reviews, counts, showcase: showcase(8), latest: latest(8), cats: allCats(), cities: allCities(), groups: groupCats(allCats()) });
 });
 
 router.get('/ustalar', (req, res) => {
@@ -143,7 +143,7 @@ function companyInfo() {
   const address = clean(getSetting('company_address', ''));
   const full = address ? (/kktc|kuzey kıbrıs/i.test(address) ? address : `${address}, ${city}, KKTC`) : `${city}, KKTC`;
   return {
-    name: clean(getSetting('company_name', '')) || clean(getSetting('site_name', '')) || 'ustada',
+    name: clean(getSetting('company_name', '')) || clean(getSetting('site_name', '')) || 'yapacayik',
     address, city, fullAddress: full,
     tax: clean(getSetting('company_tax', '')), mersis: clean(getSetting('company_mersis', '')),
     phone: clean(getSetting('site_phone', '')), email: clean(getSetting('site_email', '')),
@@ -208,10 +208,10 @@ Object.keys(DOCS).forEach((slug) => {
 router.get('/gizlilik', (req, res) => res.redirect(301, '/kvkk'));
 
 router.get('/nasil-calisir', (req, res) => res.render('public/how', {
-  ...legalCtx(), title: 'Nasıl çalışır?', metaDesc: 'ustada nasıl çalışır: talep aç, ustalardan teklif al, karşılaştır ve seç. Ustalar için teklif verme ve ilan açma adımları.',
+  ...legalCtx(), title: 'Nasıl çalışır?', metaDesc: 'yapacayik nasıl çalışır: talep aç, ustalardan teklif al, karşılaştır ve seç. Ustalar için teklif verme ve ilan açma adımları.',
 }));
 router.get('/hakkimizda', (req, res) => res.render('public/about', {
-  ...legalCtx(), title: 'Hakkımızda', metaDesc: "ustada, Kıbrıs'ta hizmet arayanları güvenilir usta ve firmalarla buluşturan yerel bir pazaryeridir. Misyonumuz, değerlerimiz ve nasıl çalıştığımız.",
+  ...legalCtx(), title: 'Hakkımızda', metaDesc: "yapacayik, Kıbrıs'ta hizmet arayanları güvenilir usta ve firmalarla buluşturan yerel bir pazaryeridir. Misyonumuz, değerlerimiz ve nasıl çalıştığımız.",
 }));
 router.get('/reklam-paketleri', (req, res) => res.render('public/packages', {
   ...legalCtx(), title: 'Ustalar için fiyatlar ve paketler', metaDesc: 'Teklif ücretleri, ilan yayını, öne çıkarma ve vitrin paketlerinin güncel fiyatları. İş başına komisyon yok; yeni ustalara ücretsiz teklif hakkı.',
@@ -221,7 +221,7 @@ router.get('/reklam-paketleri', (req, res) => res.render('public/packages', {
 
 // SSS
 router.get('/sss', (req, res) => res.render('public/faq', {
-  ...legalCtx(), title: 'Sık sorulan sorular', metaDesc: 'ustada hakkında sık sorulan sorular: talep ve teklif süreci, ücretler, mesajlaşma, yorumlar ve hesap işlemleri.',
+  ...legalCtx(), title: 'Sık sorulan sorular', metaDesc: 'yapacayik hakkında sık sorulan sorular: talep ve teklif süreci, ücretler, mesajlaşma, yorumlar ve hesap işlemleri.',
 }));
 
 // İletişim
@@ -237,7 +237,7 @@ function contactLimited(ip) {
 }
 function renderContact(res, req, values, error, status) {
   res.status(status || 200).render('public/contact', {
-    ...legalCtx(), title: 'İletişim', metaDesc: 'ustada ile iletişime geç: e-posta, telefon, adres ve iletişim formu. Giriş yapan kullanıcılar için destek başvurusu.',
+    ...legalCtx(), title: 'İletişim', metaDesc: 'yapacayik ile iletişime geç: e-posta, telefon, adres ve iletişim formu. Giriş yapan kullanıcılar için destek başvurusu.',
     subjects: CONTACT_SUBJECTS.filter((x) => x !== 'Garanti' || Number(getSetting('guarantee_limit', 0)) > 0), error: error || '',
     v: Object.assign({ name: req.user ? req.user.name : '', email: req.user ? req.user.email : '', subject: '', message: '' }, values || {}),
   });

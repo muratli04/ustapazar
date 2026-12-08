@@ -21,7 +21,7 @@ router.post('/yayin/eposta-test', admin, async (req, res, next) => {
     else if (!sec.hit('smtp-test:' + req.user.id, { windowMs: 60 * 60 * 1000, max: 5 }).ok) req.flash('error', 'Saatte en fazla 5 deneme yapılabilir.');
     else {
       try {
-        await delivery.sendEmail(req.user.email, 'ustada: deneme e-postası', 'Bu bir deneme e-postasıdır. Bunu aldıysanız e-posta gönderimi çalışıyor.');
+        await delivery.sendEmail(req.user.email, 'yapacayik: deneme e-postası', 'Bu bir deneme e-postasıdır. Bunu aldıysanız e-posta gönderimi çalışıyor.');
         req.flash('success', `Deneme e-postası ${req.user.email} adresine gönderildi. Spam klasörünü de kontrol edin.`);
       } catch (e) { req.flash('error', 'Gönderilemedi: ' + String(e.message).slice(0, 200)); }
     }

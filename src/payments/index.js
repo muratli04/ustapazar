@@ -17,6 +17,14 @@ function activeGatewayName() {
   return gateways[g] ? g : def;
 }
 
+// Ödemeler açık mı? Kapalıyken teklif ve iletişim ücretsizdir, paket/bakiye/plan satışı yapılmaz.
+// Admin › Ayarlar › payments_enabled (1/0). Canlıda varsayılan KAPALI: ödeme altyapısı hazır olunca açılır.
+function paymentsEnabled() {
+  const def = process.env.NODE_ENV === 'production' ? '0' : '1';
+  return String(getSetting('payments_enabled', def)).trim() === '1';
+}
+const PAYMENTS_OFF_MSG = 'Ödemeler şu an kapalı: tanıtım döneminde teklif vermek ücretsiz. Paket satışları yakında açılacak.';
+
 function gatewayStatus() {
   return Object.fromEntries(Object.entries(gateways).map(([k, g]) => [k, { label: g.label, configured: g.isConfigured() }]));
 }
@@ -36,6 +44,7 @@ function createOrder(providerId, listingId, pkg) {
 
 // Ödemeyi başlat: { redirect } ya da { error } döner
 async function startPayment(order, ctx) {
+  if (!paymentsEnabled()) return { error: PAYMENTS_OFF_MSG };
   const g = gateways[order.gateway];
   if (!g.isConfigured()) return { error: `${g.label} ayarları yapılmamış. Yönetici .env dosyasına API anahtarlarını girmeli.` };
   try {
@@ -135,4 +144,4 @@ function markFailed(orderId, error) {
   db.prepare("UPDATE orders SET status='failed', error=? WHERE id=? AND status='pending'").run(String(error || '').slice(0, 500), orderId);
 }
 
-module.exports = { gateways, activeGatewayName, gatewayStatus, createOrder, createTopupOrder, createBookingPlanOrder, startPayment, fulfillOrder, refundOrder, applyPackage, markFailed };
+module.exports = { paymentsEnabled, PAYMENTS_OFF_MSG, gateways, activeGatewayName, gatewayStatus, createOrder, createTopupOrder, createBookingPlanOrder, startPayment, fulfillOrder, refundOrder, applyPackage, markFailed };

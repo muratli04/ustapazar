@@ -538,10 +538,11 @@ router.post('/iletisim-mesajlari/:id/sil', (req, res) => {
 });
 
 const SETTINGS = [
-  ['site_name', 'Site adı', 'ustada', 'text'],
+  ['site_name', 'Site adı', 'yapacayik', 'text'],
   ['site_phone', 'Destek telefonu (boşsa gösterilmez)', '', 'text'],
   ['site_email', 'Destek e-postası (yayından önce zorunlu)', '', 'text'],
   ['payment_gateway', 'Ödeme sağlayıcı (pos / havale / iyzico / paytr / demo)', process.env.NODE_ENV === 'production' ? 'havale' : 'demo', 'text'],
+  ['payments_enabled', 'Ödemeler açık (1/0). 0 = tanıtım dönemi: teklif ve iletişim ücretsiz, paket satışı kapalı', process.env.NODE_ENV === 'production' ? '0' : '1', 'number'],
   ['bank_name', 'Havale: banka adı', '', 'text'],
   ['bank_holder', 'Havale: hesap sahibi', '', 'text'],
   ['contact_unlock_fee', 'Doğrudan mesajda müşteri telefonunu açma ücreti (TL)', '30', 'number'],

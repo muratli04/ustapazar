@@ -263,6 +263,17 @@ document.querySelectorAll('.table-wrap table').forEach(function (t) {
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('open')) { mnav.classList.remove('open'); sync(); toggle.focus(); } });
   }
 
+  // Telefonda üst çubuk sığsın: dil, para birimi ve tema düğmesi açılır menüye taşınır (yönetim sayfaları hariç)
+  var tools = document.querySelector('[data-mtools]'), right = document.querySelector('.hd-right');
+  if (tools && right && window.matchMedia && !document.body.classList.contains('is-admin')) {
+    var small = window.matchMedia('(max-width: 860px)');
+    var items = ['.lang', '.cur-switch', '.theme-toggle'].map(function (s) { return right.querySelector(s); }).filter(Boolean);
+    var anchor = items.length ? items[items.length - 1].nextElementSibling : null;
+    var place = function () { items.forEach(function (el) { if (small.matches) tools.appendChild(el); else right.insertBefore(el, anchor); }); };
+    place();
+    if (small.addEventListener) small.addEventListener('change', place);
+  }
+
   // Panel sekmeleri: aktif sekmeyi görünür alana kaydır
   var ptab = document.querySelector('.ptabs a.on');
   if (ptab && ptab.scrollIntoView) { var pt = ptab.closest('.ptabs'); if (pt && pt.scrollWidth > pt.clientWidth) { var pr = ptab.getBoundingClientRect(), br = pt.getBoundingClientRect(); if (pr.right > br.right || pr.left < br.left) pt.scrollLeft += pr.left - br.left - 24; } }

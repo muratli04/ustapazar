@@ -3,7 +3,7 @@
 const { db } = require('./db');
 const delivery = require('./delivery');
 
-const SITE = () => process.env.SITE_NAME || 'ustada';
+const SITE = () => process.env.SITE_NAME || 'yapacayik';
 const base = () => (process.env.BASE_URL ? process.env.BASE_URL.replace(/\/+$/, '') : null);
 const clean = (s) => String(s || '').replace(/[\r\n]+/g, ' ').trim();
 const PER_HOUR = 12; // bir ustaya saatte en fazla bu kadar talep bildirimi

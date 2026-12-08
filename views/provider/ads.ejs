@@ -13,6 +13,7 @@
 %>
 <div class="wrap">
   <%- include('../partials/panel-head', { ttl: l.title, sub: 'Yayın süresi, öne çıkarma ve vitrin paketleri', back: ['İlanlarım', '/pro/ilanlar'], actions: [['İlanı düzenle', '/pro/ilan/' + l.id + '/duzenle', 'secondary', 'edit'], ['Önizle', '/ilan/' + l.id, 'secondary', 'eye']] }) %>
+  <% if (!paymentsOn) { %><div class="free-banner"><span class="gift"><%- util.icon('gift', 26) %></span><div><b>Tanıtım dönemi: teklif vermek ücretsiz.</b><div class="small">Paket ve bakiye satışları yakında açılacak. Şimdilik bakiye yüklemene gerek yok.</div></div></div><% } %>
   <div class="kpis k3">
     <div><b><span class="badge <%= l.status %>"><%= l.status === 'active' && !st.live ? 'Süresi doldu' : util.STATUS_TR[l.status] %></span></b>
       <span><%= st.live ? 'Yayın bitişi: ' + l.expires_at.slice(0, 16) : 'Yayında değil' %></span></div>

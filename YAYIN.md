@@ -1,4 +1,4 @@
-# ustada: yayına alma rehberi
+# yapacayik: yayına alma rehberi
 
 Sırayla git. Her an eksikleri görmek için: `npm run yayin-kontrol` (ya da Yönetim > Yayın hazırlığı).
 
@@ -25,17 +25,17 @@ Alan adının DNS ayarında `A` kaydını sunucunun IP adresine yönlendir (`@` 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt-get install -y nodejs nginx certbot python3-certbot-nginx
-sudo useradd -r -m -d /var/www/ustada ustada
+sudo useradd -r -m -d /var/www/yapacayik yapacayik
 ```
 
-Proje dosyalarını `/var/www/ustada` içine kopyala (git ile ya da zip ile).
+Proje dosyalarını `/var/www/yapacayik` içine kopyala (git ile ya da zip ile).
 **Kopyalama:** `node_modules`, `data` ve `.env`. Bilgisayarındaki `data` klasöründe şifresi herkesçe bilinen demo hesaplar var; uygulama bunlarla canlıda açılmaz.
 
 ```bash
-cd /var/www/ustada
-sudo -u ustada npm install --omit=dev --ignore-scripts
-sudo -u ustada cp .env.example .env
-sudo -u ustada nano .env
+cd /var/www/yapacayik
+sudo -u yapacayik npm install --omit=dev --ignore-scripts
+sudo -u yapacayik cp .env.example .env
+sudo -u yapacayik nano .env
 sudo chmod 600 .env
 ```
 
@@ -45,33 +45,33 @@ sudo chmod 600 .env
 NODE_ENV=production
 PORT=3001
 HOST=127.0.0.1
-BASE_URL=https://alanadiniz.com
+BASE_URL=https://yapacayik.com
 TRUST_PROXY=1
 SESSION_SECRET=   # üret: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-ADMIN_EMAIL=sen@alanadiniz.com
+ADMIN_EMAIL=sen@yapacayik.com
 ADMIN_PASSWORD=   # en az 12 karakter; boş bırakırsan açılış günlüğünde bir kez yazılır
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
 SMTP_PASS=
-SMTP_FROM="ustada <no-reply@alanadiniz.com>"
+SMTP_FROM="yapacayik <no-reply@yapacayik.com>"
 ```
 
-E-postayı dene: `sudo -u ustada npm run eposta-test -- sen@alanadiniz.com`
+E-postayı dene: `sudo -u yapacayik npm run eposta-test -- sen@yapacayik.com`
 Spam'e düşmemesi için e-posta sağlayıcının verdiği **SPF** ve **DKIM** DNS kayıtlarını ekle.
 
 ## 5. Başlat ve HTTPS
 
 ```bash
-sudo cp deploy/ustada.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now ustada
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/ustada     # içindeki alan adını değiştir
-sudo ln -s /etc/nginx/sites-available/ustada /etc/nginx/sites-enabled/
+sudo cp deploy/yapacayik.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now yapacayik
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/yapacayik     # içindeki alan adını değiştir
+sudo ln -s /etc/nginx/sites-available/yapacayik /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d alanadiniz.com -d www.alanadiniz.com
+sudo certbot --nginx -d yapacayik.com -d www.yapacayik.com
 ```
 
-Kontrol: `https://alanadiniz.com/healthz` yanıt vermeli. Sorun olursa: `sudo journalctl -u ustada -n 50`.
+Kontrol: `https://yapacayik.com/healthz` yanıt vermeli. Sorun olursa: `sudo journalctl -u yapacayik -n 50`.
 
 ## 6. Yönetim panelinde
 
@@ -92,5 +92,5 @@ Kontrol: `https://alanadiniz.com/healthz` yanıt vermeli. Sorun olursa: `sudo jo
 ## 8. İşletim
 
 - Yedek: veritabanı her gün `data/backups` içine alınır (son 14). `data/uploads` (fotoğraflar) ve yedekleri **sunucu dışına** da kopyala.
-- Güncelleme: yeni dosyaları kopyala → `npm install --omit=dev --ignore-scripts` → `sudo systemctl restart ustada`. Güncellemeden önce `npm run backup`.
+- Güncelleme: yeni dosyaları kopyala → `npm install --omit=dev --ignore-scripts` → `sudo systemctl restart yapacayik`. Güncellemeden önce `npm run backup`.
 - Açılıştan önce 20-30 gerçek usta ekle; boş pazaryeri güven vermez.

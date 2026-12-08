@@ -93,7 +93,7 @@ function whatsappShareUrl(title, url) { return 'https://wa.me/?text=' + encodeUR
 // Belirli bir numaraya hazır mesaj (numara waUrl ile normalleştirilir)
 function whatsappInquiryUrl(number, title, url, site) {
   const { waUrl } = require('./util');
-  return waUrl(number, `Merhaba, ${site || 'ustada'} üzerindeki "${clip(title, 100)}" hakkında bilgi almak istiyorum.\n${url}`);
+  return waUrl(number, `Merhaba, ${site || 'yapacayik'} üzerindeki "${clip(title, 100)}" hakkında bilgi almak istiyorum.\n${url}`);
 }
 
 module.exports = { safeJson, organization, website, siteGraph, breadcrumb, faq, provider, booking, article, extraSitemapPaths, shareText, whatsappShareUrl, whatsappInquiryUrl, slugify };

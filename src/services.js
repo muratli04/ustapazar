@@ -80,13 +80,17 @@ function sendQuote(providerId, requestId, price, message) {
     const cnt = db.prepare("SELECT COUNT(*) c FROM quotes WHERE request_id=? AND status!='refunded'").get(requestId).c;
     if (cnt >= r.max_quotes) throw new Error('Bu talep için teklif kontenjanı doldu.');
     if (db.prepare('SELECT 1 FROM quotes WHERE request_id=? AND provider_id=?').get(requestId, providerId)) throw new Error('Bu talebe zaten teklif verdiniz.');
-    const isFree = freeQuotesLeft(p) > 0;
-    const fee = isFree ? 0 : r.quote_fee;
-    if (!isFree && p.balance < fee) throw new Error(`Yetersiz bakiye. Teklif ücreti ${fee} TL, bakiyeniz ${p.balance} TL.`);
+    const promo = !require('./payments').paymentsEnabled(); // ödemeler kapalı: tanıtım dönemi, teklif ücretsiz
+    const isFree = !promo && freeQuotesLeft(p) > 0;
+    const fee = (isFree || promo) ? 0 : r.quote_fee;
+    if (!isFree && !promo && p.balance < fee) throw new Error(`Yetersiz bakiye. Teklif ücreti ${fee} TL, bakiyeniz ${p.balance} TL.`);
 
     const qid = db.prepare('INSERT INTO quotes(request_id,provider_id,price,message,fee_paid,is_free) VALUES(?,?,?,?,?,?)')
       .run(requestId, providerId, price, message, fee, isFree ? 1 : 0).lastInsertRowid;
-    if (isFree) {
+    if (promo) {
+      db.prepare("INSERT INTO transactions(provider_id,amount,type,quote_id,note) VALUES(?,0,'quote_fee',?,?)")
+        .run(providerId, qid, `Talep #${requestId} - tanıtım döneminde ücretsiz teklif`);
+    } else if (isFree) {
       db.prepare('UPDATE providers SET free_quotes_used=free_quotes_used+1 WHERE user_id=?').run(providerId);
       db.prepare("INSERT INTO transactions(provider_id,amount,type,quote_id,note) VALUES(?,0,'quote_fee',?,?)")
         .run(providerId, qid, `Talep #${requestId} - ücretsiz teklif hakkı kullanıldı`);
@@ -124,7 +128,7 @@ function unlockCustomerContact(providerId, customerId) {
     if (customerContactUnlocked(providerId, customerId)) return 0;
     const p = db.prepare('SELECT balance, approved FROM providers WHERE user_id=?').get(providerId);
     if (!p || !p.approved) throw new Error('Profiliniz henüz onaylanmadı.');
-    const fee = contactUnlockFee();
+    const fee = require('./payments').paymentsEnabled() ? contactUnlockFee() : 0;
     if (p.balance < fee) throw new Error(`Yetersiz bakiye. İletişim açma ücreti ${fee} TL, bakiyeniz ${p.balance} TL.`);
     db.prepare('UPDATE providers SET balance=balance-? WHERE user_id=?').run(fee, providerId);
     db.prepare('INSERT INTO contact_unlocks(provider_id,customer_id,fee) VALUES(?,?,?)').run(providerId, customerId, fee);
