@@ -51,10 +51,10 @@
       <p class="bk-step"><i><%= staff.length > 1 ? 4 : 3 %></i> <span>Bilgilerin</span></p>
       <div class="row2">
         <div class="fld"><label for="f-name">Ad Soyad</label><input type="text" id="f-name" name="name" required maxlength="80" autocomplete="name" value="<%= form.name || (user ? user.name : '') %>"></div>
-        <div class="fld"><label for="f-phone">Telefon</label><input type="tel" id="f-phone" name="phone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="05XX XXX XX XX" value="<%= form.phone || (user && user.phone) || '' %>"></div>
+        <div class="fld"><label for="f-phone">Telefon</label><input type="tel" id="f-phone" name="phone" required maxlength="20" autocomplete="tel" inputmode="tel" value="<%= form.phone || (user && user.phone) || '' %>"></div>
       </div>
       <div class="fld"><label for="f-email">E-posta <span class="opt">onay ve hatırlatma için, isteğe bağlı</span></label><input type="email" id="f-email" name="email" maxlength="120" autocomplete="email" value="<%= form.email || (user ? user.email : '') %>"></div>
-      <div class="fld" id="addr-box" hidden><label for="f-addr">Hizmet adresi <span class="opt">usta bu adrese gelecek</span></label><textarea id="f-addr" name="address" rows="2" maxlength="250" placeholder="Mahalle, sokak, bina/kapı no, tarif (örn. Girne, Karaoğlanoğlu, Atatürk Cd. No:12 Daire 3)"><%= form.address || '' %></textarea></div>
+      <div class="fld" id="addr-box" hidden><label for="f-addr">Hizmet adresi <span class="opt">usta bu adrese gelecek</span></label><textarea id="f-addr" name="address" rows="2" maxlength="250" placeholder="Mahalle, sokak, bina/kapı no, tarif"><%= form.address || '' %></textarea></div>
       <div class="fld"><label for="f-note">Not <span class="opt">isteğe bağlı</span></label><textarea id="f-note" name="note" rows="2" maxlength="500" placeholder="İşletmeye iletmek istediğin bir şey var mı?"><%= form.note || '' %></textarea></div>
       <label class="check bk-consent"><input type="checkbox" name="kvkk" value="1" required> <span class="small">Randevu için adımın ve iletişim bilgilerimin işletmeyle paylaşılmasını ve <a href="/kvkk" target="_blank" rel="noopener">gizlilik metnini</a> kabul ediyorum.</span></label>
       <div class="bk-bar">

@@ -2,7 +2,7 @@
 <%- include('../partials/phero', { cyKey: 'sahil', kicker: 'Hizmetler', ttl: 'Hangi hizmete ihtiyacın var?', sub: "Kıbrıs genelinde " + Object.values(groups).reduce((a, l) => a + l.length, 0) + " farklı hizmet. Birini seç, ustaları ve fiyatları gör.", crumbs: [['Tüm hizmetler']] }) %>
 <div class="wrap">
   <form class="search2 inpage" action="/ara" method="get" autocomplete="off" role="search">
-    <div class="s-field s-what"><%- util.icon('search', 20) %><input type="text" name="q" data-suggest placeholder="Hizmet ara: örn. su kaçağı, alçıpan, DJ…" aria-label="Hizmet ara"></div>
+    <div class="s-field s-what"><%- util.icon('search', 20) %><input type="text" name="q" data-suggest placeholder="Hizmet ara" aria-label="Hizmet ara"></div>
     <button class="btn accent">Ara</button>
   </form>
   <div class="group-grid">

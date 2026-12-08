@@ -28,7 +28,7 @@
           <form method="post" action="/admin/kullanicilar/<%= u.id %>/bakiye">
             <%- include('../partials/csrf') %>
             <label>Tutar (eksi değer düşer)</label><input type="number" name="amount" required>
-            <label>Not</label><input type="text" name="note" placeholder="Örn. Kampanya bakiyesi">
+            <label>Not</label><input type="text" name="note">
             <button class="btn sm mt">Uygula</button>
           </form>
         </div>

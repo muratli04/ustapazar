@@ -24,7 +24,7 @@
     <%- include('../partials/csrf') %>
     <h3 style="margin:0 0 10px">Yeni hizmet ekle</h3>
     <div class="row2">
-      <div class="fld"><label>Hizmet adı</label><input type="text" name="name" required maxlength="80" placeholder="Örn. Saç kesimi, Keşif, İç cephe boyama"></div>
+      <div class="fld"><label>Hizmet adı</label><input type="text" name="name" required maxlength="80"></div>
       <div class="fld"><label>Süre (dk)</label><input name="duration_min" type="number" min="5" max="600" step="5" required value="30"></div>
       <div class="fld"><label>Tampon (dk)</label><input name="buffer_min" type="number" min="0" max="120" step="5" value="0"></div>
       <div class="fld"><label>Fiyat (TL)</label><input name="price" type="number" min="0" placeholder="boş = görüşülür"></div>

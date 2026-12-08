@@ -62,7 +62,7 @@
       <div class="fld"><label>Başlangıç</label><input type="time" name="start_time"></div>
       <div class="fld"><label>Bitiş</label><input type="time" name="end_time"></div>
       <div class="fld"><label>Kim için</label><select name="staff_id"><option value="">Tüm işletme</option><% staff.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %></select></div>
-      <div class="fld"><label>Not</label><input type="text" name="note" maxlength="100" placeholder="Örn. Öğle arası"></div>
+      <div class="fld"><label>Not</label><input type="text" name="note" maxlength="100"></div>
       <div class="fld"><button class="btn secondary">Kapat</button></div>
     </form>
   </section>

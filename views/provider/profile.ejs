@@ -49,7 +49,7 @@
             <select id="f-city" name="city_id" required><% cities.forEach(c => { %><option value="<%= c.id %>" <%= p.city_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
           <div class="pf-f"><label for="f-years">Tecrübe</label><div class="affix"><input id="f-years" type="number" name="years" min="0" max="60" value="<%= p.years_experience %>"><span>yıl</span></div></div>
           <div class="pf-f span2"><label for="f-tag">Kısa slogan <em>sayfanın başlığında görünür</em></label>
-            <input id="f-tag" type="text" name="tagline" maxlength="100" value="<%= p.tagline || '' %>" placeholder="örn. Villa ve dairelerde temiz, hızlı, garantili işçilik" data-count></div>
+            <input id="f-tag" type="text" name="tagline" maxlength="100" value="<%= p.tagline || '' %>" data-count></div>
           <div class="pf-f span2"><label for="f-bio">Hakkında</label>
             <textarea id="f-bio" name="bio" maxlength="1500" rows="5" placeholder="Kaç yıldır bu işi yapıyorsun, hangi markalarla çalışıyorsun, garanti veriyor musun?" data-count><%= p.bio || '' %></textarea></div>
         </div>
@@ -60,9 +60,9 @@
         <div class="pf-grid">
           <div class="pf-f"><label for="f-wa">WhatsApp numarası</label>
             <div class="prefix wa-p"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg></span>
-              <input id="f-wa" type="tel" name="whatsapp" value="<%= p.whatsapp || '' %>" placeholder="05XX XXX XX XX"></div></div>
+              <input id="f-wa" type="tel" name="whatsapp" value="<%= p.whatsapp || '' %>"></div></div>
           <div class="pf-f"><label for="f-ig">Instagram</label>
-            <div class="prefix ig-p"><span>@</span><input id="f-ig" type="text" name="instagram" value="<%= p.instagram || '' %>" placeholder="firmaadi" maxlength="80"></div></div>
+            <div class="prefix ig-p"><span>@</span><input id="f-ig" type="text" name="instagram" value="<%= p.instagram || '' %>" maxlength="80"></div></div>
         </div>
       </section>
 
@@ -80,7 +80,7 @@
           <% rows.forEach(s => { %>
             <div class="svc-item">
               <div class="svc-top">
-                <input class="svc-name" type="text" name="svc_name" value="<%= s.name || '' %>" placeholder="Hizmet adı, örn. Split klima montajı" maxlength="80" aria-label="Hizmet adı">
+                <input class="svc-name" type="text" name="svc_name" value="<%= s.name || '' %>" placeholder="Hizmet adı" maxlength="80" aria-label="Hizmet adı">
                 <div class="affix svc-price"><input type="number" name="svc_price" value="<%= s.price || '' %>" min="0" placeholder="0" aria-label="Fiyat"><span>TL</span></div>
                 <button type="button" class="svc-del" title="Sil" aria-label="Hizmeti sil">✕</button>
               </div>
@@ -91,7 +91,7 @@
                   <option value="quote" <%= s.price_type === 'quote' ? 'selected' : '' %>>Görüşülür</option>
                 </select>
                 <input type="text" name="svc_unit" value="<%= s.unit || '' %>" placeholder="Birim (adet, m², saat)" maxlength="20" aria-label="Birim">
-                <input type="text" name="svc_note" value="<%= s.note || '' %>" placeholder="Not (örn. malzeme dahil)" maxlength="80" aria-label="Not">
+                <input type="text" name="svc_note" value="<%= s.note || '' %>" placeholder="Not" maxlength="80" aria-label="Not">
               </div>
             </div>
           <% }) %>

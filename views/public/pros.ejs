@@ -2,7 +2,7 @@
 <%- include('../partials/phero', { cyKey: 'lefkosa', kicker: 'Ustalar', ttl: "Kıbrıs'ın ustaları", sub: total ? total + ' onaylı hizmet veren. Yorumlarını ve iş fotoğraflarını incele, içine sinen ustayı seç.' : (q || cityId || catId ? 'Aramana uygun usta bulunamadı.' : 'Ustalar platforma yeni katılıyor.'), crumbs: [['Ustalar']] }) %>
 <div class="wrap">
   <form class="filters pros-filter" method="get" action="/ustalar">
-    <div><label>Ara</label><input type="text" name="q" value="<%= q %>" placeholder="Usta, firma ya da hizmet (örn. boyacı)"></div>
+    <div><label>Ara</label><input type="text" name="q" value="<%= q %>" placeholder="Usta, firma ya da hizmet"></div>
     <div><label>Şehir</label><select name="sehir"><option value="">Tüm KKTC</option><% cities.forEach(c => { %><option value="<%= c.id %>" <%= cityId === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
     <div><label>Hizmet</label><select name="kategori"><option value="">Tüm hizmetler</option><% cats.forEach(c => { %><option value="<%= c.id %>" <%= catId === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
     <div><label>Sırala</label><select name="sirala"><option value="rating" <%= sort === 'rating' ? 'selected' : '' %>>En yüksek puan</option><option value="reviews" <%= sort === 'reviews' ? 'selected' : '' %>>En çok yorum</option><option value="jobs" <%= sort === 'jobs' ? 'selected' : '' %>>En çok iş</option><option value="new" <%= sort === 'new' ? 'selected' : '' %>>Yeni katılanlar</option></select></div>

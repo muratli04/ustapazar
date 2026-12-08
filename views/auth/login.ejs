@@ -10,7 +10,7 @@
       <div><b>35+</b><span>farklı hizmet</span></div>
       <div><b>0 TL</b><span>teklif almak</span></div>
     </div>
-    <div class="la-quote"><b>Usta mısın?</b> İlk <%= freeQuotes %> teklifin ücretsiz. Kart bilgisi yok, bakiye yüklemek yok. Hemen iş almaya başla.</div>
+    <div class="la-quote"><b>Usta mısın?</b> <%= paymentsOn ? 'İlk ' + freeQuotes + ' teklifin ücretsiz' : 'Şu an teklif vermek ücretsiz' %>. Kart bilgisi yok, bakiye yüklemek yok. Hemen iş almaya başla.</div>
   </aside>
 
   <div class="login-form">
@@ -22,9 +22,9 @@
       <form method="post" action="/giris">
         <%- include('../partials/csrf') %>
         <label for="lg-email">E-posta</label>
-        <div class="field-ic"><%- I('chat', 18) %><input id="lg-email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="email" placeholder="ornek@mail.com"></div>
+        <div class="field-ic"><%- I('chat', 18) %><input id="lg-email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="email"></div>
         <label for="lg-pw">Şifre</label>
-        <div class="field-ic"><%- I('shield', 18) %><input id="lg-pw" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+        <div class="field-ic"><%- I('shield', 18) %><input id="lg-pw" type="password" name="password" required autocomplete="current-password">
           <button type="button" class="pw-toggle" onclick="var i=document.getElementById('lg-pw');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Göster':'Gizle'">Göster</button></div>
         <div class="lg-links"><a href="/sifremi-unuttum">Şifremi unuttum</a></div>
         <button class="btn accent lg block mt">Giriş yap <%- I('arrow', 18) %></button>
@@ -33,7 +33,7 @@
       <div class="or">Hesabın yok mu?</div>
       <div class="join-grid">
         <a href="/kayit"><b>Müşteri ol</b><span>Ücretsiz teklif al</span></a>
-        <a href="/hizmet-ver"><b>Usta ol</b><span class="free">İlk <%= freeQuotes %> teklif bedava</span></a>
+        <a href="/hizmet-ver"><b>Usta ol</b><span class="free"><%= paymentsOn ? 'İlk ' + freeQuotes + ' teklif bedava' : 'Teklif vermek ücretsiz' %></span></a>
       </div>
     </div>
   </div>

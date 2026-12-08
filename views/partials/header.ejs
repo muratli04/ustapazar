@@ -48,7 +48,7 @@
       <a href="/randevu"<%- _on('/randevu') %>>Randevu</a>
       <a href="/rehber"<%- _on('/rehber') %>>Rehber</a>
       <% if (!user) { %>
-        <a href="/hizmet-ver" class="hd-pro">Usta mısın? <span class="badge ok"><%= freeQuotes %> teklif bedava</span></a>
+        <a href="/hizmet-ver" class="hd-pro">Usta mısın? <span class="badge ok"><%= paymentsOn ? freeQuotes + ' teklif bedava' : 'Teklif ücretsiz' %></span></a>
         <a class="only-m" href="/giris">Giriş yap</a>
         <a class="btn accent only-m" href="/talep/yeni">Ücretsiz teklif al</a>
       <% } else if (_role === 'customer') { %>

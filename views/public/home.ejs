@@ -19,7 +19,7 @@
 
     <form class="h-search" action="/ara" method="get" autocomplete="off" role="search">
       <label class="h-f h-what"><span>Hizmet</span>
-        <input type="text" name="q" data-suggest placeholder="Örn. klima montajı, havuz bakımı" aria-label="Hizmet ara"></label>
+        <input type="text" name="q" data-suggest placeholder="Ne iş yaptıracaksın?" aria-label="Hizmet ara"></label>
       <label class="h-f h-where"><span>Bölge</span>
         <select name="sehir" aria-label="Şehir">
           <option value="">Tüm KKTC</option>
@@ -175,7 +175,7 @@
       <div>
         <p class="eyebrow">Usta mısın?</p>
         <h2><%= counts.providers >= 5 ? 'Yeni müşterilere ulaş.' : 'İlk ustalar arasında yerini al.' %></h2>
-        <p>Bölgendeki gerçek iş taleplerini gör, yalnızca istediğin işlere teklif ver. İlk <%= freeQuotes %> teklifin ücretsiz; müşteri teklifini görmezse ücret otomatik iade edilir.</p>
+        <p>Bölgendeki gerçek iş taleplerini gör, yalnızca istediğin işlere teklif ver. <% if (paymentsOn) { %>İlk <%= freeQuotes %> teklifin ücretsiz; müşteri teklifini görmezse ücret otomatik iade edilir.<% } else { %>Şu an teklif vermek ücretsiz.<% } %></p>
       </div>
       <div class="h-cta-a">
         <a class="btn accent lg" href="/hizmet-ver">Ücretsiz kayıt ol <%- I('arrow', 18) %></a>

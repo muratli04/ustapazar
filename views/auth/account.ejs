@@ -3,6 +3,7 @@
   <%- include('../partials/panel-head', { ttl: 'Hesabım', sub: 'Kişisel bilgilerini ve giriş ayarlarını buradan yönet.' }) %>
   <nav class="anchors" aria-label="Hesap bölümleri"><a href="#profil">Profil bilgileri</a><a href="#sifre">Şifre</a><a href="#guvenlik">Güvenlik</a></nav>
   <form method="post" action="/hesabim" data-once>
+    <input type="email" name="_kullanici" value="<%= user.email %>" autocomplete="username" readonly hidden>
     <%- include('../partials/csrf') %>
     <section class="card acc-sec" id="profil">
       <div class="acc-h"><span class="acc-ic"><%- util.icon('user', 20) %></span><div><h2>Profil bilgileri</h2><p>Teklif ve mesajlarda bu bilgiler kullanılır.</p></div></div>
@@ -16,7 +17,7 @@
       <div class="acc-h"><span class="acc-ic"><%- util.icon('lock', 20) %></span><div><h2>Şifre değiştir</h2><p>Değiştirmek istemiyorsan bu bölümü boş bırak.</p></div></div>
       <div class="row">
         <div class="fld"><label for="a-old">Mevcut şifre</label><input id="a-old" type="password" name="old_password" autocomplete="current-password"></div>
-        <div class="fld"><label for="a-new">Yeni şifre</label><input id="a-new" type="password" name="new_password" minlength="8" autocomplete="new-password"><div class="hint">En az 8 karakter, harf ve rakam içermeli.</div></div>
+        <div class="fld"><label for="a-new">Yeni şifre</label><input id="a-new" type="password" name="new_password" minlength="<%= user.role === 'admin' ? 12 : 8 %>" autocomplete="new-password"><div class="hint">En az <%= user.role === 'admin' ? 12 : 8 %> karakter, harf ve rakam içermeli.</div></div>
       </div>
     </section>
     <div class="save-row"><button class="btn accent lg">Değişiklikleri kaydet</button></div>

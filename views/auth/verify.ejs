@@ -25,7 +25,7 @@
       <form method="post" action="/dogrula" autocomplete="off">
         <%- include('../partials/csrf') %>
         <label for="otp-code">Doğrulama kodu</label>
-        <input id="otp-code" class="otp-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus placeholder="000000">
+        <input id="otp-code" class="otp-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
         <button class="btn accent lg block mt">Doğrula <%- I('arrow', 18) %></button>
       </form>
       <form method="post" action="/dogrula/tekrar" class="mt" style="text-align:center">

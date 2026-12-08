@@ -38,7 +38,7 @@
             <div><label class="ec-l">Sıra</label><input type="number" name="sort" value="<%= pk.sort %>"></div>
           </div>
           <div class="ec-nums two">
-            <div><label class="ec-l">Rozet</label><input type="text" name="badge" value="<%= pk.badge || '' %>" maxlength="30" placeholder="örn. En popüler"></div>
+            <div><label class="ec-l">Rozet</label><input type="text" name="badge" value="<%= pk.badge || '' %>" maxlength="30"></div>
             <div><label class="ec-l">Eski fiyat (üstü çizili)</label><div class="affix"><input type="number" name="old_price" value="<%= pk.old_price || '' %>" min="0"><span>TL</span></div></div>
           </div>
           <label class="ec-l">Kombo içeriği <span class="muted">(yalnız "Kombo paket" türünde: gün/adet)</span></label>
@@ -61,7 +61,7 @@
         <label class="ec-l">Tür</label>
         <select name="type"><% types.forEach(t => { %><option value="<%= t %>"><%= TYPE_LBL[t] %></option><% }) %></select>
         <label class="ec-l">Paket adı</label>
-        <input class="ec-name" type="text" name="name" required placeholder="örn. Öne çıkan - 14 gün">
+        <input class="ec-name" type="text" name="name" required>
         <label class="ec-l">Açıklama</label>
         <textarea name="description" rows="2" placeholder="Müşteriye ne kazandırır?"></textarea>
         <div class="ec-nums two">
@@ -69,7 +69,7 @@
           <div><label class="ec-l">Fiyat</label><div class="affix"><input type="number" name="price" min="1" required><span>TL</span></div></div>
         </div>
         <div class="ec-nums two">
-          <div><label class="ec-l">Rozet</label><input type="text" name="badge" maxlength="30" placeholder="örn. En popüler"></div>
+          <div><label class="ec-l">Rozet</label><input type="text" name="badge" maxlength="30"></div>
           <div><label class="ec-l">Eski fiyat</label><div class="affix"><input type="number" name="old_price" min="0"><span>TL</span></div></div>
         </div>
         <label class="ec-l">Kombo içeriği <span class="muted">(yalnız kombo türünde)</span></label>

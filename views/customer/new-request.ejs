@@ -26,7 +26,7 @@
           </div>
         </div>
         <div class="fld"><label for="n-det">İşi detaylı anlat <i class="rq" aria-hidden="true">*</i></label>
-        <textarea id="n-det" name="details" required minlength="20" placeholder="Örnek: 3+1 daire, 120 m². Tavanlar dahil tüm odalar boyanacak, boya ustadan olsun. Eşyalar odada kalacak."><%= v.details || '' %></textarea>
+        <textarea id="n-det" name="details" required minlength="20"><%= v.details || '' %></textarea>
         <div class="hint">En az 20 karakter. Ölçü, adet, malzeme tercihi gibi detaylar daha doğru fiyat almanı sağlar.</div></div>
         <div class="row">
           <div class="fld">
@@ -39,7 +39,7 @@
           </div>
           <div class="fld">
             <label for="n-bud">Tahmini bütçe <span class="opt">isteğe bağlı</span></label>
-            <input id="n-bud" type="text" name="budget" value="<%= v.budget || '' %>" placeholder="Örn. 5.000 - 8.000 TL">
+            <input id="n-bud" type="text" name="budget" value="<%= v.budget || '' %>">
           </div>
         </div>
 
@@ -48,7 +48,7 @@
           <p class="hint">Teklifler bu hesaba gelecek. Zaten üye misin? <a href="/giris">Giriş yap</a></p>
           <div class="row">
             <div class="fld"><label for="g-n">Ad soyad <i class="rq" aria-hidden="true">*</i></label><input id="g-n" type="text" name="g_name" autocomplete="name" value="<%= v.g_name || '' %>" required></div>
-            <div class="fld"><label for="g-p">Cep telefonu <i class="rq" aria-hidden="true">*</i></label><input id="g-p" type="tel" name="g_phone" autocomplete="tel" value="<%= v.g_phone || '' %>" placeholder="05XX XXX XX XX" required></div>
+            <div class="fld"><label for="g-p">Cep telefonu <i class="rq" aria-hidden="true">*</i></label><input id="g-p" type="tel" name="g_phone" autocomplete="tel" value="<%= v.g_phone || '' %>" required></div>
           </div>
           <div class="row">
             <div class="fld"><label for="g-e">E-posta <i class="rq" aria-hidden="true">*</i></label><input id="g-e" type="email" name="g_email" autocomplete="email" value="<%= v.g_email || '' %>" required></div>

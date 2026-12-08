@@ -18,7 +18,7 @@
         <form method="post" action="/sifremi-unuttum">
           <%- include('../partials/csrf') %>
           <label for="fg-email">E-posta</label>
-          <div class="field-ic"><%- I('chat', 18) %><input id="fg-email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="email" placeholder="ornek@mail.com"></div>
+          <div class="field-ic"><%- I('chat', 18) %><input id="fg-email" type="email" name="email" value="<%= email %>" required autofocus autocomplete="email"></div>
           <button class="btn accent lg block mt">Kod gönder <%- I('arrow', 18) %></button>
         </form>
       <% } %>

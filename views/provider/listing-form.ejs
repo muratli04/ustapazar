@@ -8,7 +8,7 @@
   <div class="card">
     <form method="post" enctype="multipart/form-data" action="<%= l ? `/pro/ilan/${l.id}/duzenle` : '/pro/ilan/yeni' %>?_csrf=<%= csrf %>" data-once>
       <div class="fld"><label for="l-t">İlan başlığı <i class="rq" aria-hidden="true">*</i></label>
-      <input id="l-t" type="text" name="title" value="<%= v.title || '' %>" maxlength="120" required placeholder="Örn. Daire boya badana - malzeme dahil, temiz işçilik">
+      <input id="l-t" type="text" name="title" value="<%= v.title || '' %>" maxlength="120" required>
       <div class="hint">Ne yaptığını ve öne çıkan özelliğini yaz (en fazla 120 karakter).</div></div>
       <div class="row">
         <div class="fld">

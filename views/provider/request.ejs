@@ -19,7 +19,7 @@
         <form method="post" action="/pro/talep/<%= r.id %>/teklif" data-once data-confirm="<%= promo ? 'Teklifin gönderilsin mi?' : freeLeft > 0 ? 'Ücretsiz teklif hakkından 1 tanesi kullanılacak. Onaylıyor musun?' : 'Teklif ücreti olarak bakiyenden ' + r.quote_fee + ' TL düşülecek. Onaylıyor musun?' %>">
           <%- include('../partials/csrf') %>
           <div class="fld"><label for="qp">Fiyatın (TL) <i class="rq" aria-hidden="true">*</i></label>
-          <input id="qp" type="number" name="price" min="1" required placeholder="Örn. 18000" inputmode="numeric"></div>
+          <input id="qp" type="number" name="price" min="1" required inputmode="numeric"></div>
           <div class="fld"><label for="qm">Müşteriye mesajın <i class="rq" aria-hidden="true">*</i></label>
           <textarea id="qm" name="message" required minlength="15" placeholder="Fiyata neler dahil, ne zaman başlayabilirsin, kaç günde bitirirsin? Kendini kısaca tanıt."></textarea><div class="hint">En az 15 karakter.</div></div>
           <button class="btn lg block mt <%= promo || freeLeft > 0 ? 'ok' : '' %>" <%= !p.approved || !canPay ? 'disabled' : '' %>><%= promo || freeLeft > 0 ? 'Ücretsiz teklif gönder' : 'Teklif gönder (' + util.tl(r.quote_fee) + ')' %></button>

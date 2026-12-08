@@ -12,8 +12,14 @@ const LOCK_AFTER = 8;          // üst üste hatalı şifre
 const LOCK_MINUTES = 15;
 
 const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e) && e.length <= 254;
-const phoneOk = (p) => /^0?5\d{9}$/.test(p.replace(/\s/g, ''));
-const normPhone = (p) => { const d = p.replace(/\D/g, ''); return d.startsWith('0') ? d : '0' + d; };
+// Telefon: cep (05XX) ya da KKTC sabit hat (0392); +90 / 0090, boşluk, tire ve parantez kabul edilir
+const normPhone = (p) => {
+  let d = String(p || '').replace(/\D/g, '').replace(/^00/, '');
+  if (d.length === 12 && d.startsWith('90')) d = d.slice(2);
+  return d.length === 10 && !d.startsWith('0') ? '0' + d : d;
+};
+const phoneOk = (p) => /^[\d\s()+.\-]+$/.test(p) && /^0(5\d{9}|392\d{7})$/.test(normPhone(p));
+const PHONE_MSG = 'Telefon geçerli değil. Cep (05XX XXX XX XX) ya da 0392 ile başlayan sabit hat yazın; +90 ile de olur.';
 // Yalnızca site içi yollar (açık yönlendirme yok)
 const safePath = (p) => (typeof p === 'string' && /^\/(?![/\\])[^\s]*$/.test(p) ? p.slice(0, 200) : null);
 const legalVersion = () => getSetting('legal_updated', '2026-11-21');
@@ -293,7 +299,7 @@ router.post('/kayit', async (req, res, next) => {
     if (req.body.website) return res.redirect('/'); // honeypot
     if (v.name.length < 3) return fail('Ad soyad en az 3 karakter olmalı.');
     if (!emailOk(v.email)) return fail('Geçerli bir e-posta gir.');
-    if (!phoneOk(v.phone)) return fail('Telefon 05XX XXX XX XX formatında olmalı.');
+    if (!phoneOk(v.phone)) return fail(PHONE_MSG);
     const prob = sec.passwordProblem(pw, { email: v.email, name: v.name });
     if (prob) return fail(prob);
     if (!req.body.kvkk) return fail('Kullanım koşullarını ve gizlilik metnini onaylamalısın.');
@@ -340,7 +346,7 @@ router.post('/hizmet-ver', async (req, res, next) => {
     if (v.name.length < 3) return fail('Ad soyad en az 3 karakter olmalı.');
     if (v.business_name.length < 2) return fail('Firma / görünen ad gir.');
     if (!emailOk(v.email)) return fail('Geçerli bir e-posta gir.');
-    if (!phoneOk(v.phone)) return fail('Telefon 05XX XXX XX XX formatında olmalı.');
+    if (!phoneOk(v.phone)) return fail(PHONE_MSG);
     const prob = sec.passwordProblem(pw, { email: v.email, name: v.name });
     if (prob) return fail(prob);
     if (!v.city_id) return fail('Bulunduğun şehri seç.');
@@ -388,7 +394,7 @@ router.post('/hesabim', (req, res) => {
   const name = String(req.body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   const phone = String(req.body.phone || '').trim();
   if (name.length < 3 || !phoneOk(phone)) {
-    req.flash('error', 'Ad veya telefon geçersiz.');
+    req.flash('error', (name.length < 3 ? 'Ad soyad en az 3 karakter olmalı.' : PHONE_MSG) + ' Hiçbir değişiklik kaydedilmedi.');
     return res.redirect('/hesabim');
   }
   if (req.body.new_password) {

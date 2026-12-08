@@ -13,7 +13,7 @@
         </div>
         <div class="row">
           <div><label>E-posta</label><input type="email" name="email" value="<%= v.email || '' %>" required></div>
-          <div><label>Cep telefonu</label><input type="tel" name="phone" value="<%= v.phone || '' %>" placeholder="05XX XXX XX XX" required></div>
+          <div><label>Cep telefonu</label><input type="tel" name="phone" value="<%= v.phone || '' %>" required></div>
         </div>
         <div class="row">
           <div><label>Şifre</label><input type="password" name="password" minlength="8" required autocomplete="new-password"><div class="hint">En az 8 karakter; harf ve rakam içermeli.</div><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div>
@@ -45,7 +45,7 @@
       <ol class="small" style="padding-left:18px">
         <li>Kategorilerini ve hizmet bölgeni seç.</li>
         <li>Bölgendeki yeni talepleri panelinde gör.</li>
-        <li>Beğendiğin işe fiyatını yaz, teklif gönder. <% if (freeQuotes > 0) { %><b>İlk <%= freeQuotes %> teklifin ücretsiz</b>, sonrasında kategoriye göre küçük bir ücret.<% } else { %>Her teklifin kategoriye göre küçük bir ücreti var.<% } %></li>
+        <li>Beğendiğin işe fiyatını yaz, teklif gönder. <% if (!paymentsOn) { %><b>Şu an teklif vermek ücretsiz.</b><% } else if (freeQuotes > 0) { %><b>İlk <%= freeQuotes %> teklifin ücretsiz</b>, sonrasında kategoriye göre küçük bir ücret.<% } else { %>Her teklifin kategoriye göre küçük bir ücreti var.<% } %></li>
         <li>Müşterinin telefonu teklif verince açılır, hemen iletişime geç.</li>
         <li>Ayrıca kendi ilanını aç: müşteriler seni doğrudan arasın. İlk ilan ücretsiz.</li>
         <li>Kuaför, klinik, servis, usta: <a href="/randevu-sistemi">online randevu sistemi</a> ile takvimini doldur. <b>İlk 2 ay ücretsiz</b>, kart gerekmez.</li>
